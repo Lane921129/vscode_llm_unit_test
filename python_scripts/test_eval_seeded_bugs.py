@@ -49,6 +49,25 @@ class TestEvalSeededBugs(unittest.TestCase):
             self.assertEqual(find_formal_test_file(root), accepted)
 
 
+    def test_manifest_locates_numbered_and_hashed_folders_without_guessing_names(self):
+        from python_scripts.eval_seeded_bugs import find_target_directory, find_formal_test_file
+        for folders in [('validators_basic', 'mac_address', 'validators_basic_2'),
+                        ('validators_basic_12345678', 'mac_address_abcdef01', 'validators_basic_87654321')]:
+            with self.subTest(folders=folders), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                directories = [root / folders[0] / folders[1], root / folders[2] / folders[1]]
+                targets = []
+                for index, directory in enumerate(directories):
+                    (directory / 'r').mkdir(parents=True)
+                    (directory / 'r/t.py').write_text('# formal test', encoding='utf-8')
+                    targets.append({'file': f'bugs/hist_{index}/validators_basic.py', 'target': 'mac_address',
+                                    'reportDirectory': directory.relative_to(root).as_posix()})
+                (root / 'batch_manifest.json').write_text(json.dumps({'targets': targets}), encoding='utf-8')
+                for index, expected in enumerate(directories):
+                    found = find_target_directory(root, f'hist_{index}', 'mac_address', 'validators_basic.py')
+                    self.assertEqual(found, expected)
+                    self.assertEqual(find_formal_test_file(found), expected / 'r/t.py')
+
     def test_apply_patch_single_hunk(self):
         orig = "def foo():\n    x = 1\n    return x\n"
         patch = """--- a/foo.py

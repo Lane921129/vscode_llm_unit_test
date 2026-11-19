@@ -478,3 +478,21 @@ test('PR19: Clear all is available while anything is shown and clears list, scop
         }
     } finally { setLanguage('zh-tw'); }
 });
+
+test('result cards open numbered and historical hashed report paths unchanged', () => {
+    try {
+        for (const language of ['zh-tw', 'en']) {
+            const ui = replay(language);
+            ui.coverage('bmi.py', 'calculate_bmi');
+            for (const relative of ['bmi/calculate_bmi', 'bmi_2/calculate_bmi_2',
+                'bmi_8a865efd/calculate_bmi_51e4a700']) {
+                const reportPath = '/fixture/' + relative + '/final_report.md';
+                ui.send({ command: 'attachResultReport', fileName: 'bmi.py:calculate_bmi', reportPath });
+                const card = ui.element('dashboard-container').children[0];
+                card.onclick!({ target: card });
+                assert.equal(ui.messages.at(-1).command, 'openTestResult');
+                assert.equal(ui.messages.at(-1).reportPath, reportPath);
+            }
+        }
+    } finally { setLanguage('zh-tw'); }
+});

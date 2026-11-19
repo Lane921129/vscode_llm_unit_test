@@ -28,6 +28,8 @@
 
 ### 使用者已確認的決策（不需再問）
 
+**2026-11-19 使用者指定 PR #20**：從最新 `lane_edition=origin/lane_edition=6961ceb` 開 `pr/20-readable-folders`，檔案／目標結果資料夾改用 label 與 `_2`、`_3` 流水號；來源核對仍使用 source.json 完整身分，target.json 內容不變，批次根名稱與撞名規則不變。保留 label 截斷與非法字元規則、原有路徑上限／預檢餘裕；舊雜湊目錄可讀。對照組命名不改；不改提示詞／預算／重試／停止／通過標準，不合併、不 push、不碰 main。只准更新純資料夾名稱差異的 golden，其他差異即停止；一個中英雙語 commit。
+
 **2026-11-16 使用者指定 PR #17**：從 `lane_edition=2581ec6` 開 `pr/17-port-11-9-14`，依序移植 #11（87c18ea）、#9（e90c1e5）、新增 v2 quality-passed、移植 #14（b9f045e／9b65391）並補 hist_09／hist_10。不合併、不 push、不碰 main；每階段一個中英雙語 commit 並先完成指定驗證。報告沿 #16 短名稱與路徑預檢；保留 #15／#15b／#16 行為。#9 設定整合六區側欄與 demo，套件 JSON 只加設定、不重新排版。quality-passed 重用 standard policy：usable、完整目標行／分支、突變門檻、審查完成且無未處理標記；審查 off 不能升級。既有 hist_01～08 不動，09／10 witness 必須真實跑兩版。計畫文件禁止修改；既有 golden 差異、新增 integration 失敗、缺分支證據或需要動 v1 品質判定即停止。舊 v2 golden 只有階段 2 明確允許 caseTableReview=off，另保留開啟 Reviewer 的新情境。固定回覆測試不得稱真實模型驗收。
 
 **2026-11-15 使用者指定 PR #16**：從 `lane_edition=origin/lane_edition=1cdae96` 開 `pr/16-short-paths`，不合併、不 push。只縮短 v2 執行產物名稱並保留舊結果讀取；v1 輸出資料夾／檔名不變。批次加入路徑估算與 60 字暫存餘裕，Windows 超過 250 字在開始前停止，其他平台只記錄。對照組在任何模型請求前檢查直譯器、coverage、所選突變引擎與路徑；失敗不建立逐目標失敗 manifest。可只為檔名差異重錄 v2 golden，但必須逐項證明其餘內容一致；v1 golden 不得改。架構計畫文件由監督維護，本輪禁止修改；預設值、提示詞、判定均不改，完成後停止。
@@ -141,12 +143,41 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 | 17 | 移植 #11／#9／#14 與 v2 高品質層 | 已驗收合併主線（06e3e85） | `lane_edition` | 2026-11-17 核對 Git |
 | 18 | 修主線 7 個未列管整合失敗、v2 單列修正、存活突變與 setup 提示補強、已核准提示詞措辭修訂 | **可送驗收**：11/18 過夜 Windows 驗證 golden v1 11/11、v2 5/5（A/B 各 3 次全過），integration 只剩既有 14 個（＋3 父）、HEAD 專屬失敗 0、階段 0 的 7 個全過；未合併、未 push | `pr/18-v2-prompt-fixes`（基底 06e3e85） | 2026-11-17 Claude Code |
 | 19 | 目標清單匯入路徑、開始測試不再隱性跑整個資料夾、單檔勾選、全部清空 | 實作完成；VM 非正式驗證通過，**待使用者 Windows 執行 `log\pr19-windows-verify.cmd`**；未合併、未 push | `pr/19-target-selection`（基底 a16a925） | 2026-11-18 Claude Code |
+| 20 | 結果資料夾流水號、舊結果相容讀取 | 完成，Windows 指定回歸通過，待使用者驗收；未合併／push | `pr/20-readable-folders`（基底 6961ceb） | 2026-11-19 Codex |
 
 評估集以架構文件 6.1 節為準：BMI、add、markupsafe、validators、learn-python、bottle、車輛管理主程式（排除副本與 `old backup/`）。
 
 ---
 
-## 2. PR #19 目標清單與開始測試的選取修正（最新）
+## 2. PR #20 結果資料夾流水號（最新）
+
+- Agent：Codex；Windows 原生，非 VM。起點 6961ceb，工作區乾淨；CodeGraph 可用，無 AOCI MCP，未呼叫，待辦見第 4 節。分支 `pr/20-readable-folders`，不合併、不 push、不碰 main。
+- 已實作：來源名稱 `<label>`／`<label>_2`，身分相同重用；目標 `<label>`／`<label>_2` 每次保留新結果。source.json／target.json 的身分與 hash 欄位、wx 保護、批次根名稱及路徑上限不變。
+- 預檢保留 25／29 字資料夾的保守餘裕（原 `_00000000` 僅為估算佔位），不放寬 240／250 字上限與 60 字暫存餘裕；僅更新註解說明。
+- 命名例：`bmi_8a865efd/calculate_bmi_251fb5b9` → `bmi/calculate_bmi`；同目標重跑為 `bmi/calculate_bmi_2`，同名異來源為 `bmi_2/calculate_bmi`；批次根仍保留原本的 `__run2`。
+- 讀取端：結果卡片沿用明確 reportPath，eval_aggregate／eval_seeded_bugs 沿用 manifest.reportDirectory，無須改產品程式；新增新／舊雜湊目錄的回歸。既有歷史 fixture 路徑、sourceKeyHash 身分斷言及預檢估算斷言保持原樣，沒有既有資料夾雜湊格式斷言需要放寬或刪除。
+- 固定回覆歷史批次：prepare 10 份 bug，實跑 10 個目標並經 BatchJournal 完成 report verification；來源資料夾為 validators_basic（到 _6，共 6 份）、validators_utils（1 份）、bottle_utils（到 _3，共 3 份）；analyze evaluatedBugs=10、missing-target-run=0。此命名測試明確設 specOracle／qualityAnalyst／caseTableReview=off；產品預設與既有功能開啟的 golden 配置未變。這是固定回覆／隔離執行回歸，不是真實模型驗收。
+
+### 驗證（本輪全部 Windows 原生，非 VM）
+
+| 指令 | 結果 | 日誌 |
+| --- | --- | --- |
+| `npm run check-types` | exit 0 | `log/pr20-types-windows.log` |
+| `npm run lint` | exit 0 | `log/pr20-lint-windows.log` |
+| `npm run test:related -- --node analysisOutput --node artifactPaths --node batchJournal --node batchPreflightJournal --node failureRecovery --node caseSetupGuardIntegration --node targetList --node shortOutputPaths --node sidebarDashboardReplay --python test_eval_aggregate --python test_eval_seeded_bugs` | Node 62/62；Python 22/22 | `log/pr20-related-final-windows.log` |
+| `npm run test:fast`（含 Webview） | Node 826/826；Python 55/55；exit 0 | `log/pr20-fast-windows.log` |
+| `npm run test:python` | 984 項，0 failure／error、4 skipped；歷史憑證掃描通過 | `log/pr20-python-windows.log` |
+| `npm run test:golden` | v1 11/11、v2 5/5 | `log/pr20-golden-final-windows.log` |
+| `npm run compile` | exit 0 | `log/pr20-compile-windows.log` |
+
+- 首輪 related 為 Node 48/50，capture-timeout 的後續目標與 tf.py 碰撞情境回傳 failed／預期 usable；Python 未進入。相同案例單案重驗：新命名 2/2、以主線 6961ceb 原命名載入 2/2；最終完整相關清單通過如上。未修改測試斷言、逾時或產品判定，未確認首輪失敗根因。帶複製功能的早期診斷探針遇到 Node Windows 原生異常（3221226505），不冒充產品測試結果；有效對照改為只保存 JSON。
+- Golden：初次 v1 比對 5 份預期名稱差異；先驗證替換已知資料夾名稱後，五份 JSON 與 actual 完全相等，其他差異 0。才在原位元組上作名稱替換，未開啟重錄。full 8 行、execution 4 行、writer-failure 4 行、stub 3 行、batch 15 行，共 34 行；逐行位置、替換及次數見 [PR20_GOLDEN_DIFF.md](PR20_GOLDEN_DIFF.md)。v2 快照零變動；未修改 golden 正規化或功能設定。
+- 尚未驗證：真實模型、實驗室批次與完整 `test:integration`（本次未要求）。本輪沒有新增 B 類決策；不需使用者另決定。
+- 下一步：使用者在 `pr/20-readable-folders` 驗收。唯一提交以本分支 HEAD 為準（`feat(pr20): use numbered result folders / 結果資料夾改用流水號`）；完成後停止，不合併、不 push。
+
+---
+
+## 2. PR #19 目標清單與開始測試的選取修正（歷史）
 
 - Agent：Claude Code。shell 是使用者筆電上的 Linux VM（Python 3.10），以下驗證為 VM 非正式結果。沒有 AOCI MCP，待辦見第 4 節。分支 `pr/19-target-selection` 從 `lane_edition` a16a925 開立；未合併、未 push；未改 v1／v2 管線、提示詞、golden、orchestrator；未動 `.codex/`、`.aoci/`、計畫文件。中英文提示需求要求新增 3 個 i18n 鍵，所以另改了 `src/i18n/{en,zh-tw}.ts`。
 - 修改檔：`src/pipeline/targetList.ts`、`src/ui/SidebarProvider.ts`、`src/ui/webviewContent.ts`、`src/i18n/{en,zh-tw}.ts`；測試 `src/test/{targetList,sidebarDashboardReplay,sidebarPreferences}.test.ts`。
@@ -1173,6 +1204,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-19（Codex／PR #20）：無 AOCI MCP，未呼叫；請具工具能力的 agent 在最終穩定後依 `git diff 6961ceb..pr/20-readable-folders --name-only` 維護一次。未修改 `.codex/`、`.aoci/`。
+
 - 2026-11-18（Claude Code／PR #19）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff a16a925..pr/19-target-selection --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
 
 - 2026-11-17（Claude Code／PR #18）：本輪無 AOCI MCP，未呼叫 rules／overview／maintain；請具工具能力的 agent 在最終穩定後依 `git diff 06e3e85..pr/18-v2-prompt-fixes --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
@@ -1285,6 +1318,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-19（Codex／PR #20，Windows）：從乾淨主線 6961ceb 開分支，完成流水號命名、來源身分重用、碰撞與 10 目標固定回覆歷史批次；analyze 定位 10/10。型別／lint／compile 通過，related Node 62、Python 22，fast Node 826／Python 55，完整 Python 984（skip 4），golden 11/5 通過；只替換 v1 快照 34 行目錄名稱，逐行證明另存。唯一 commit 為本分支 HEAD（feat(pr20): use numbered result folders / 結果資料夾改用流水號）；首輪測試波動與未驗證範圍見第 2 節。AOCI 無工具留第 4 節；不合併、不 push。
 
 - 2026-11-18（Claude Code／PR #19，VM 非正式）：匯入路徑改以 JSON 檔所在資料夾為基準（舊清單結果不變）；開始測試不再隱性跑整個資料夾、單檔部分勾選送 targets、0 個／missing 時阻擋並顯示原因；全部清空範圍擴大。新增 4 組驗收測試全過；related 101/102（1 個 VM 環境項）；fast 同 VM 基準。待 Windows 執行 `log\pr19-windows-verify.cmd`。
 

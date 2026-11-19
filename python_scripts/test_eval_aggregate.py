@@ -46,6 +46,28 @@ class EvalSetAndAggregateTests(unittest.TestCase):
             self.assertEqual(result["qualityPassedRate"], 0.5)
             self.assertEqual(result["usableRate"], 1.0)
 
+    def test_manifest_reads_numbered_and_hashed_report_directories(self):
+        for relative in ['bmi/calculate_bmi', 'bmi_2/calculate_bmi_2',
+                         'bmi_8a865efd/calculate_bmi_51e4a700']:
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                report = root / relative
+                report.mkdir(parents=True)
+                (report / 'v2_result.json').write_text(json.dumps({
+                    'version': 'case-table-result-v1', 'terminal': 'usable',
+                    'rows': {'testPassed': 1, 'total': 1},
+                    'coverage': {'available': True, 'linePercent': 75},
+                    'mutation': {'score': 50}, 'specOracle': {'used': False}}), encoding='utf-8')
+                manifest = root / 'batch_manifest.json'
+                manifest.write_text(json.dumps({'schemaVersion': 'batch-manifest-v1', 'status': 'completed',
+                    'expectedTargets': 1, 'finishedTargets': 1, 'targets': [{
+                        'file': 'bmi.py', 'target': 'calculate_bmi', 'state': 'finished',
+                        'terminalStatus': 'usable', 'reportDirectory': relative}]}), encoding='utf-8')
+                result = evaluate_batch_manifest(manifest)
+                self.assertEqual(result['retained'], 1)
+                self.assertEqual(result['avgCoverage'], 75)
+                self.assertEqual(result['avgMutationScore'], 50)
+
     def test_eval_set_v1_matches_eval_screening_sources_and_licenses(self):
         self.assertTrue(DEFAULT_EVAL_SET.is_file(), "eval/eval-set-v1.json must exist")
         eval_set = json.loads(DEFAULT_EVAL_SET.read_text(encoding="utf-8"))

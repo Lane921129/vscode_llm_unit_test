@@ -9,9 +9,9 @@ const label = (value: string, limit: number): string => value.replace(/[<>:"/\\|
 /** One bounded folder per source; full identity prevents short-name collisions. */
 function sourceDirectory(parent: string, file: string, key: string): string {
     const sourceFile = path.resolve(file), sourceKeyHash = evidenceHash(key);
-    const name = `${label(path.basename(file, '.py'), 16)}_${sourceKeyHash.slice(0, 8)}`;
+    const name = label(path.basename(file, '.py'), 16);
     for (let sequence = 1; ; sequence++) {
-        const directory = path.join(parent, sequence === 1 ? name : `${name}__${sequence}`);
+        const directory = path.join(parent, sequence === 1 ? name : `${name}_${sequence}`);
         checkOutputPath(directory, 78); // separator + target folder + artifact allowance
         try { fs.mkdirSync(directory); }
         catch (error: any) {
@@ -40,12 +40,12 @@ export function createAnalysisDirectory(base: string, date: string, file: string
         ? relative.replace(/\.py$/i, '') : `${stem}-${evidenceHash(path.resolve(file)).slice(0, 10)}`;
     const run = batchDirectory || path.join(base, `${label(projectName || stem, 16)}_${label(date, 24)}`);
     const sourceKeyHash = evidenceHash(JSON.stringify([key, target]));
-    const safeTarget = `${label(target, 20)}_${sourceKeyHash.slice(0, 8)}`;
+    const safeTarget = label(target, 20);
     checkOutputPath(run, 104);
     fs.mkdirSync(run, { recursive: true });
     const parent = sourceDirectory(run, file, key);
     for (let attempt = 1; ; attempt++) {
-        const directory = path.join(parent, attempt === 1 ? safeTarget : `${safeTarget}__run${attempt}`);
+        const directory = path.join(parent, attempt === 1 ? safeTarget : `${safeTarget}_${attempt}`);
         checkOutputPath(directory, 48);
         try { fs.mkdirSync(directory); }
         catch (error: any) { if (error.code === 'EEXIST') { continue; } throw error; }
