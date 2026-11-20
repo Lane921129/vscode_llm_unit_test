@@ -1,7 +1,7 @@
 {
   "artifacts": {
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/final_report.md": "## Final outcome: Not passed: execution or validation failed\n\n- **Target file**: sample.py\n- **Target function**: target\n- **Model identity**: local/golden-fixture\n- **Failure reason**: Target stopped after 5 recoverable failures (limit 5).\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- [Failure report and full workflow](failure_report.md)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\nNo verified, retained test cases are available.\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/function_knowledge.json": {
+    "sample_<SESSION_TIME>/sample/target/final_report.md": "## Final outcome: Not passed: execution or validation failed\n\n- **Target file**: sample.py\n- **Target function**: target\n- **Model identity**: local/golden-fixture\n- **Failure reason**: Target stopped after 5 recoverable failures (limit 5).\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- [Failure report and full workflow](failure_report.md)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\nNo verified, retained test cases are available.\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
+    "sample_<SESSION_TIME>/sample/target/loop/_run/function_knowledge.json": {
       "coverage": null,
       "dependencyEvidenceVersion": "loaded-project-sources-v1",
       "dependencyVersions": [
@@ -272,7 +272,7 @@
       "traceStatus": "deferred",
       "validationMode": "execution"
     },
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/role_events.jsonl": [
+    "sample_<SESSION_TIME>/sample/target/loop/_run/role_events.jsonl": [
       {
         "detail": {
           "target": "target"
@@ -2100,7 +2100,7 @@
         "time": "<TIME>"
       }
     ],
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/run_manifest.json": {
+    "sample_<SESSION_TIME>/sample/target/loop/_run/run_manifest.json": {
       "evidenceContracts": {
         "analystEvidence": "analysis-evidence-v2",
         "behaviorObservations": "behavior-observations-v2",

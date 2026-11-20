@@ -17,7 +17,7 @@ interface PathOptions {
 const label = (value: string, limit: number): string => value.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')
     .slice(0, limit).replace(/[. ]+$/g, '') || 'result';
 
-/** Same label bounds and eight-character hashes as analysisOutput; no directory is created. */
+/** Preserve the existing conservative folder allowance for numbered names; no directory is created. */
 export function estimateBatchOutputPath(options: PathOptions) {
     const platform = options.platform ?? process.platform;
     const paths = platform === 'win32' ? path.win32 : path.posix;

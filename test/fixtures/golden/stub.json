@@ -1,6 +1,6 @@
 {
   "artifacts": {
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/function_knowledge.json": {
+    "sample_<SESSION_TIME>/sample/target/loop/_run/function_knowledge.json": {
       "dependencyEvidenceVersion": "loaded-project-sources-v1",
       "dependencyVersions": [
         {
@@ -1111,7 +1111,7 @@
       },
       "validationMode": "full"
     },
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/role_events.jsonl": [
+    "sample_<SESSION_TIME>/sample/target/loop/_run/role_events.jsonl": [
       {
         "detail": {
           "target": "target"
@@ -1197,7 +1197,7 @@
         "time": "<TIME>"
       }
     ],
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/run_manifest.json": {
+    "sample_<SESSION_TIME>/sample/target/loop/_run/run_manifest.json": {
       "evidenceContracts": {
         "analystEvidence": "analysis-evidence-v2",
         "behaviorObservations": "behavior-observations-v2",

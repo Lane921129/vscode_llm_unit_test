@@ -119,7 +119,7 @@
           "id": 0,
           "modelRequests": 5,
           "qualificationRequests": 0,
-          "reportDirectory": "sample_af2bdbe1/first_6fad662b",
+          "reportDirectory": "sample/first",
           "stage": "target-failure-policy",
           "state": "finished",
           "stopReason": "failure-limit",
@@ -148,7 +148,7 @@
           "id": 1,
           "modelRequests": 2,
           "qualificationRequests": 0,
-          "reportDirectory": "sample_af2bdbe1/second_572aac51",
+          "reportDirectory": "sample/second",
           "state": "finished",
           "stopReason": "execution-passed",
           "target": "second",
@@ -176,7 +176,7 @@
           "id": 2,
           "modelRequests": 2,
           "qualificationRequests": 0,
-          "reportDirectory": "sample_af2bdbe1/third_61f86f66",
+          "reportDirectory": "sample/third",
           "state": "finished",
           "stopReason": "execution-passed",
           "target": "third",
@@ -186,8 +186,8 @@
       ],
       "validationMode": "execution"
     },
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/first_6fad662b/final_report.md": "## Final outcome: Not passed: execution or validation failed\n\n- **Target file**: sample.py\n- **Target function**: first\n- **Model identity**: local/golden-fixture\n- **Failure reason**: Target stopped after 5 recoverable failures (limit 5).\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- [Failure report and full workflow](failure_report.md)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\nNo verified, retained test cases are available.\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/first_6fad662b/loop/_run/function_knowledge.json": {
+    "golden-runtime_<SESSION_TIME>/sample/first/final_report.md": "## Final outcome: Not passed: execution or validation failed\n\n- **Target file**: sample.py\n- **Target function**: first\n- **Model identity**: local/golden-fixture\n- **Failure reason**: Target stopped after 5 recoverable failures (limit 5).\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- [Failure report and full workflow](failure_report.md)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\nNo verified, retained test cases are available.\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
+    "golden-runtime_<SESSION_TIME>/sample/first/loop/_run/function_knowledge.json": {
       "coverage": null,
       "dependencyEvidenceVersion": "loaded-project-sources-v1",
       "dependencyVersions": [
@@ -458,7 +458,7 @@
       "traceStatus": "deferred",
       "validationMode": "execution"
     },
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/first_6fad662b/loop/_run/role_events.jsonl": [
+    "golden-runtime_<SESSION_TIME>/sample/first/loop/_run/role_events.jsonl": [
       {
         "detail": {
           "target": "first"
@@ -2286,7 +2286,7 @@
         "time": "<TIME>"
       }
     ],
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/first_6fad662b/loop/_run/run_manifest.json": {
+    "golden-runtime_<SESSION_TIME>/sample/first/loop/_run/run_manifest.json": {
       "evidenceContracts": {
         "analystEvidence": "analysis-evidence-v2",
         "behaviorObservations": "behavior-observations-v2",
@@ -2347,8 +2347,8 @@
       "writerExpansionVersion": "writer-expansion-v2",
       "writerSeedVersion": "writer-seed-v2"
     },
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/second_572aac51/final_report.md": "## Final outcome: Execution verified; mutation not run and full quality not verified\n\n- **Target file**: sample.py\n- **Target function**: second\n- **Model identity**: local/golden-fixture\n- **Failure reason**: None\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- [Failure report and full workflow](failure_report.md)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\n[loop/1/exec1_test.py](loop/1/exec1_test.py)\n\n```python\nimport unittest\nfrom sample import second\nclass Cases(unittest.TestCase):\n    def test_value(self):\n        self.assertEqual(second(2), 3)\n```\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/second_572aac51/loop/_run/function_knowledge.json": {
+    "golden-runtime_<SESSION_TIME>/sample/second/final_report.md": "## Final outcome: Execution verified; mutation not run and full quality not verified\n\n- **Target file**: sample.py\n- **Target function**: second\n- **Model identity**: local/golden-fixture\n- **Failure reason**: None\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- [Failure report and full workflow](failure_report.md)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\n[loop/1/exec1_test.py](loop/1/exec1_test.py)\n\n```python\nimport unittest\nfrom sample import second\nclass Cases(unittest.TestCase):\n    def test_value(self):\n        self.assertEqual(second(2), 3)\n```\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
+    "golden-runtime_<SESSION_TIME>/sample/second/loop/_run/function_knowledge.json": {
       "acceptedCodeHash": "efb429b7e5dd1d21039c49c38fbfee398a2e4730879255885a1ff9109410a2c9",
       "acceptedTest": "exec1_test.py",
       "coverage": null,
@@ -2567,7 +2567,7 @@
       "traceStatus": "deferred",
       "validationMode": "execution"
     },
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/second_572aac51/loop/_run/role_events.jsonl": [
+    "golden-runtime_<SESSION_TIME>/sample/second/loop/_run/role_events.jsonl": [
       {
         "detail": {
           "target": "second"
@@ -3408,7 +3408,7 @@
         "time": "<TIME>"
       }
     ],
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/second_572aac51/loop/_run/run_manifest.json": {
+    "golden-runtime_<SESSION_TIME>/sample/second/loop/_run/run_manifest.json": {
       "evidenceContracts": {
         "analystEvidence": "analysis-evidence-v2",
         "behaviorObservations": "behavior-observations-v2",
@@ -3469,8 +3469,8 @@
       "writerExpansionVersion": "writer-expansion-v2",
       "writerSeedVersion": "writer-seed-v2"
     },
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/third_61f86f66/final_report.md": "## Final outcome: Execution verified; mutation not run and full quality not verified\n\n- **Target file**: sample.py\n- **Target function**: third\n- **Model identity**: local/golden-fixture\n- **Failure reason**: None\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- [Failure report and full workflow](failure_report.md)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\n[loop/1/exec1_test.py](loop/1/exec1_test.py)\n\n```python\nimport unittest\nfrom sample import third\nclass Cases(unittest.TestCase):\n    def test_value(self):\n        self.assertEqual(third(2), 3)\n```\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/third_61f86f66/loop/_run/function_knowledge.json": {
+    "golden-runtime_<SESSION_TIME>/sample/third/final_report.md": "## Final outcome: Execution verified; mutation not run and full quality not verified\n\n- **Target file**: sample.py\n- **Target function**: third\n- **Model identity**: local/golden-fixture\n- **Failure reason**: None\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- [Failure report and full workflow](failure_report.md)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\n[loop/1/exec1_test.py](loop/1/exec1_test.py)\n\n```python\nimport unittest\nfrom sample import third\nclass Cases(unittest.TestCase):\n    def test_value(self):\n        self.assertEqual(third(2), 3)\n```\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
+    "golden-runtime_<SESSION_TIME>/sample/third/loop/_run/function_knowledge.json": {
       "acceptedCodeHash": "308223215a351835556bc7629d50f3f4f734dcf6519be3605904d8aed5a37998",
       "acceptedTest": "exec1_test.py",
       "coverage": null,
@@ -3689,7 +3689,7 @@
       "traceStatus": "deferred",
       "validationMode": "execution"
     },
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/third_61f86f66/loop/_run/role_events.jsonl": [
+    "golden-runtime_<SESSION_TIME>/sample/third/loop/_run/role_events.jsonl": [
       {
         "detail": {
           "target": "third"
@@ -4530,7 +4530,7 @@
         "time": "<TIME>"
       }
     ],
-    "golden-runtime_<SESSION_TIME>/sample_af2bdbe1/third_61f86f66/loop/_run/run_manifest.json": {
+    "golden-runtime_<SESSION_TIME>/sample/third/loop/_run/run_manifest.json": {
       "evidenceContracts": {
         "analystEvidence": "analysis-evidence-v2",
         "behaviorObservations": "behavior-observations-v2",

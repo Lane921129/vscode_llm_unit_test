@@ -1,7 +1,7 @@
 {
   "artifacts": {
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/final_report.md": "## Final outcome: Execution verified; mutation not run and full quality not verified\n\n- **Target file**: sample.py\n- **Target function**: target\n- **Model identity**: local/golden-fixture\n- **Failure reason**: None\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\n[loop/1/exec1_test.py](loop/1/exec1_test.py)\n\n```python\nimport unittest\nfrom sample import target\nclass Cases(unittest.TestCase):\n    def test_value(self):\n        self.assertEqual(target(2), 3)\n```\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/function_knowledge.json": {
+    "sample_<SESSION_TIME>/sample/target/final_report.md": "## Final outcome: Execution verified; mutation not run and full quality not verified\n\n- **Target file**: sample.py\n- **Target function**: target\n- **Model identity**: local/golden-fixture\n- **Failure reason**: None\n- **Coverage**: N/A (Not run)\n- **Mutation score**: N/A (Not run)\n- **Requested mutation engine**: builtin (no verified measurement yet)\n- **Test method counts**: generated Unknown; added relative to baseline Unknown; rejected Unknown; currently retained Unknown.\n\n### Test cases\n\n[loop/1/exec1_test.py](loop/1/exec1_test.py)\n\n```python\nimport unittest\nfrom sample import target\nclass Cases(unittest.TestCase):\n    def test_value(self):\n        self.assertEqual(target(2), 3)\n```\n\n### Mutation cases\n\nNo completed mutation cases are bound to the test cases above.\n\n### Workflows by round\n\n- [Round 1 results](loop/1/report.md) · [Failure report](loop/1/failure_report.md)\n<!-- result-layout: function-loops-v1 -->\n",
+    "sample_<SESSION_TIME>/sample/target/loop/_run/function_knowledge.json": {
       "acceptedCodeHash": "ee555e3efdde81fcaad8d8e4b0f84ee1d24d59dd333826c2af1edf2f8046ee65",
       "acceptedTest": "exec1_test.py",
       "coverage": null,
@@ -206,7 +206,7 @@
       "traceStatus": "deferred",
       "validationMode": "execution"
     },
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/role_events.jsonl": [
+    "sample_<SESSION_TIME>/sample/target/loop/_run/role_events.jsonl": [
       {
         "detail": {
           "target": "target"
@@ -706,7 +706,7 @@
         "time": "<TIME>"
       }
     ],
-    "sample_<SESSION_TIME>/sample_af2bdbe1/target_e103b927/loop/_run/run_manifest.json": {
+    "sample_<SESSION_TIME>/sample/target/loop/_run/run_manifest.json": {
       "evidenceContracts": {
         "analystEvidence": "analysis-evidence-v2",
         "behaviorObservations": "behavior-observations-v2",
