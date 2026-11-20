@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { runCaseTablePipeline, SpecOracleSetting } from '../pipeline/caseTable/runCaseTablePipeline';
 import { readCaseTable } from '../pipeline/caseTable/caseTableStore';
 import { resolvePythonExecutable } from '../utils/pythonTestEnvironment';
+import { AnalysisStageError } from '../utils/executionFailureCategory';
 
 const root = path.resolve(__dirname, '../..');
 const python = resolvePythonExecutable(undefined, root);
@@ -17,7 +18,7 @@ const scenario = [line({ scenario: 'value below high', category: 'normal', args:
 const spec = (expect: string, basis: string) => JSON.stringify({ expect, basis });
 const callOf: Record<string, string> = { 'value below high': 'clamp(5)', 'value equal to high': 'clamp(10)' };
 
-async function run(source: string, specReplies: Record<string, string[]>, setting: SpecOracleSetting = 'auto') {
+async function run(source: string, specReplies: Record<string, (string | Error)[]>, setting: SpecOracleSetting = 'auto') {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'v2-spec-'));
     const project = path.join(directory, 'project');
     fs.mkdirSync(project);
@@ -40,6 +41,7 @@ async function run(source: string, specReplies: Record<string, string[]>, settin
                     const key = Object.keys(specReplies).find(name => user.includes(`Call: ${callOf[name]}`))!;
                     const reply = specReplies[key].shift();
                     if (reply === undefined) { throw new Error(`no spec reply for ${key}`); }
+                    if (reply instanceof Error) { throw reply; }
                     return reply;
                 }
                 scenarioRequests += 1;
@@ -106,4 +108,33 @@ test('without a docstring, or with specOracle off, no spec prediction is request
     assert.equal(off.specPrompts.length, 0);
     assert.equal(off.scenarioRequests, 1);
     assert.ok(off.table.rows.every(row => row.oracleStatus === 'observed-unconfirmed'));
+});
+
+test('a spec request that still fails with HTTP 503 after retries leaves only that row without a spec judgment', async () => {
+    const exhausted = new AnalysisStageError('model-api', 'model-request', 'API server error (HTTP 503)', { httpStatus: 503 });
+    const { result, files, table, formal } = await run(buggy(true), {
+        'value below high': Array(3).fill(spec('return 5', 'Return value, but never more than high.')),
+        'value equal to high': [exhausted]
+    });
+    assert.deepEqual(table.rows.map(row => [row.id, row.status, row.oracleStatus]),
+        [['C1', 'test-passed', 'spec-matched'], ['C2', 'test-passed', 'observed-unconfirmed']]);
+    assert.deepEqual(table.rows[1].expected, { kind: 'return', value: '9', source: 'observed', confirmedBySpec: false });
+    assert.match(formal, /def test_c2[\s\S]*self\.assertEqual\(result, 9\)/);
+    assert.equal(result.stage!.terminal, 'usable');
+    const summary = JSON.parse(files('v2_result.json')!);
+    assert.deepEqual(summary.specOracle.requestFailures, { count: 1, reasonCodes: { 'http-503': 1 }, rowIds: ['C2'] });
+    assert.deepEqual(summary.optionalModelFailures.count, 0);
+    assert.match(files('final_report.md')!, /Spec requests failed[^\n]*1 rows without a spec judgment \(C2; http-503 ×1\)/);
+});
+
+test('a spec request failure that is not a model failure still aborts the target', async () => {
+    await assert.rejects(run(buggy(true), {
+        'value below high': Array(3).fill(spec('return 5', 'Return value, but never more than high.')),
+        'value equal to high': [new Error('spec tool crashed')]
+    }), /spec tool crashed/);
+    const budget = new AnalysisStageError('timeout', 'target-budget', 'target deadline reached', { reasonCode: 'target-deadline' });
+    await assert.rejects(run(buggy(true), {
+        'value below high': Array(3).fill(spec('return 5', 'Return value, but never more than high.')),
+        'value equal to high': [budget]
+    }), (error: unknown) => error === budget);
 });

@@ -141,12 +141,40 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 | 17 | 移植 #11／#9／#14 與 v2 高品質層 | 已驗收合併主線（06e3e85） | `lane_edition` | 2026-11-17 核對 Git |
 | 18 | 修主線 7 個未列管整合失敗、v2 單列修正、存活突變與 setup 提示補強、已核准提示詞措辭修訂 | **可送驗收**：11/18 過夜 Windows 驗證 golden v1 11/11、v2 5/5（A/B 各 3 次全過），integration 只剩既有 14 個（＋3 父）、HEAD 專屬失敗 0、階段 0 的 7 個全過；未合併、未 push | `pr/18-v2-prompt-fixes`（基底 06e3e85） | 2026-11-17 Claude Code |
 | 19 | 目標清單匯入路徑、開始測試不再隱性跑整個資料夾、單檔勾選、全部清空 | 實作完成；VM 非正式驗證通過，**待使用者 Windows 執行 `log\pr19-windows-verify.cmd`**；未合併、未 push | `pr/19-target-selection`（基底 a16a925） | 2026-11-18 Claude Code |
+| 21 | 429／503 退避加長（Retry-After、5／10／20 秒、最多 4 次）、v2 規格預測與其他選用模型請求失敗只影響該列或該輪 | **可送驗收**：11/20～21 Windows 驗證全過（types／lint／fast 833／related 121／golden v1 11/11、v2 5/5／compile）；未合併、未 push | `pr/21-transient-model-failures`（基底 6961ceb） | 2026-11-21 Claude Code |
 
 評估集以架構文件 6.1 節為準：BMI、add、markupsafe、validators、learn-python、bottle、車輛管理主程式（排除副本與 `old backup/`）。
 
 ---
 
-## 2. PR #19 目標清單與開始測試的選取修正（最新）
+## 2. PR #21 供應商暫時性錯誤與選用模型請求失敗（最新）
+
+- Agent：Claude Code。shell 是使用者筆電上的 Linux VM（Python 3.10），以下驗證為 VM 非正式結果；沒有 AOCI MCP，待辦見第 4 節。分支 `pr/21-transient-model-failures` 從 `lane_edition` 6961ceb 開立；一個 commit，未合併、未 push。未改 v1／v2 提示詞、通過標準、停止條件，golden 未更新。
+- 修改檔：`src/llm/connectionTimeout.ts`、`src/orchestrator.ts`（生成請求傳入 signal 與剩餘時間）、`src/ui/SidebarProvider.ts`（模型資格探測傳入 signal）、`src/pipeline/caseTable/{optionalModelFailure(新),oracleDecision,reviewCaseTable,runRowStage,runCaseTablePipeline}.ts`；測試 `src/test/{connectionTimeout,caseSpecOracleIntegration,caseRowStageIntegration,caseTableOptionalFailure(新)}.test.ts`。
+
+### 做法
+- 重試：只有 429／503 走長退避。Retry-After（秒數或 HTTP 日期，上限 60 秒）優先；否則 5／10／20 秒乘原抖動（0.5～1 倍），最多 4 次（呼叫端只允許 1 次時維持 1 次）。等待用 AbortSignal 可中斷；退避超過「請求剩餘時間與目標預算剩餘時間的較小值」就不等，直接以最後一次結果結束（不延長預算）。每次重試照舊經 `onRetry` 記錄，`maxAttempts` 報 4。其他狀態碼與網路錯誤維持 750ms 起跳、最多 3 次。
+- 共用判斷 `optionalModelRequestFailure`：AnalysisStageError 且類別為 model-api／model-format／timeout、非 `target-budget` 階段、未取消時才算「選用請求失敗」；原因碼取 diagnostic.reasonCode，否則 `http-<狀態碼>`，再否則類別名。PR 617fcfb 的審查失敗判斷改用同一函式（順帶修正：目標期限到期的 timeout 不再被審查步驟吞掉）。
+- 規格預測：某列任一次預測請求失敗 → 該列沒有規格判斷、以觀測值寫入（observed-unconfirmed），記錄原因，其他列照常比對。
+
+### 第 3 項檢查結果（其他選用步驟）
+| 步驟 | 修改前 | 修改後 |
+| --- | --- | --- |
+| 前置設定（主列與存活突變列的 writer-row-setup） | 請求失敗沒有 try，整個目標 failed | 該列 `capture-failed`（`setup-request-failed`）；存活突變輪另計一次無改善 |
+| 單列修正（bug-fixer-row，主列與存活突變列） | 請求失敗沒有 try，整個目標 failed | 停止該列修正，該列保持原失敗狀態 |
+| 存活突變 Quality Analyst | catch 全吞，連取消與預算錯誤也吞掉 | 只有模型類失敗算該輪無改善；取消、預算、非模型錯誤照舊中止 |
+| 覆蓋率優先的補充情境請求（analyst-scenario 第二次） | 請求失敗整個目標 failed | 不加補充列，保留既有列繼續 |
+| 案例表審查（617fcfb 已處理） | 已只影響審查 | 改用共用判斷，不再吞目標期限 timeout |
+- 以上皆記錄於 `v2_result.json` 的 `optionalModelFailures`（count、reasonCodes、rows）與 `final_report.md` 一行；規格預測另記於 `specOracle.requestFailures`（count、reasonCodes、rowIds）。
+
+### 驗證（VM 非正式，2026-11-20）
+- check-types、lint 通過；test:fast 769/775，失敗 6 個皆為既有 VM 專屬基準失敗（突變逾時校準、runner/TS wire contract、Python/TS 評估一致、AST float/string、AST container-name、formal roles wire contract）。
+- related（connectionTimeout、cloudApi、caseSpecOracle、caseTable*、runnerDiagnostics、reviewFailureAndThinking，加跑 caseRowStageIntegration）：因 VM 單次 180 秒限制分三組直接跑，86＋24＋6＝116/116 通過。
+- v2 golden 5/5，`test/fixtures` 無變動。v1 golden 與 compile（win32 esbuild）在 VM 無法驗證，**待使用者在 Windows 執行 `log\pr21-windows-verify.cmd`**。
+- **Windows 原生驗證（使用者執行 `log\pr21-windows-verify.cmd`，2026-11-20 23:57～11-21 00:21，HEAD af5601b，程式同本 commit）**：check-types、lint exit 0；test:fast Node 833/833、Python 54 OK；test:related（14 個 Node 檔）121/121；test:golden v1 11/11、v2 5/5；compile（esbuild）完成。全部 exit 0。
+- 覆蓋率補充情境請求失敗的處理沒有專屬測試（需覆蓋率實測情境），僅經型別檢查與既有 testFocus／golden 回歸。
+
+## 2. PR #19 目標清單與開始測試的選取修正（歷史）
 
 - Agent：Claude Code。shell 是使用者筆電上的 Linux VM（Python 3.10），以下驗證為 VM 非正式結果。沒有 AOCI MCP，待辦見第 4 節。分支 `pr/19-target-selection` 從 `lane_edition` a16a925 開立；未合併、未 push；未改 v1／v2 管線、提示詞、golden、orchestrator；未動 `.codex/`、`.aoci/`、計畫文件。中英文提示需求要求新增 3 個 i18n 鍵，所以另改了 `src/i18n/{en,zh-tw}.ts`。
 - 修改檔：`src/pipeline/targetList.ts`、`src/ui/SidebarProvider.ts`、`src/ui/webviewContent.ts`、`src/i18n/{en,zh-tw}.ts`；測試 `src/test/{targetList,sidebarDashboardReplay,sidebarPreferences}.test.ts`。
@@ -1173,6 +1201,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-20（Claude Code／PR #21）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 6961ceb..pr/21-transient-model-failures --name-only` 維護一次（新增 `src/pipeline/caseTable/optionalModelFailure.ts`）。未修改 `.codex/`／`.aoci/`。
+
 - 2026-11-18（Claude Code／PR #19）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff a16a925..pr/19-target-selection --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
 
 - 2026-11-17（Claude Code／PR #18）：本輪無 AOCI MCP，未呼叫 rules／overview／maintain；請具工具能力的 agent 在最終穩定後依 `git diff 06e3e85..pr/18-v2-prompt-fixes --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
@@ -1285,6 +1315,10 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-21 01:05（Claude Code／PR #21 Windows 驗證分析）：使用者執行 pr21-windows-verify.cmd，六步全 exit 0：fast 833/833＋Python 54、related 121/121、golden v1 11/11、v2 5/5、compile 完成。判定 PR #21 可送驗收。
+
+- 2026-11-20（Claude Code／PR #21，VM 非正式）：429／503 長退避（Retry-After 上限 60 秒、5／10／20 秒、最多 4 次、可取消、受目標預算限制）；規格預測、前置設定、單列修正、Quality Analyst、覆蓋率補充情境的模型類請求失敗只影響該列或該輪並寫入 v2_result／final_report。types／lint 過、fast 769/775（6 既有 VM 失敗）、related 116/116、v2 golden 5/5；v1 golden 與 compile 待 Windows。
 
 - 2026-11-18（Claude Code／PR #19，VM 非正式）：匯入路徑改以 JSON 檔所在資料夾為基準（舊清單結果不變）；開始測試不再隱性跑整個資料夾、單檔部分勾選送 targets、0 個／missing 時阻擋並顯示原因；全部清空範圍擴大。新增 4 組驗收測試全過；related 101/102（1 個 VM 環境項）；fast 同 VM 基準。待 Windows 執行 `log\pr19-windows-verify.cmd`。
 

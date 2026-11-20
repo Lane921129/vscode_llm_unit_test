@@ -19,6 +19,7 @@ import { getRowFixPrompt, parseRowFixResponse, ROW_FIX_MAX_ATTEMPTS } from '../.
 import { getSurvivorRowCorrectionPrompt, getSurvivorRowPrompt, parseSurvivorReply } from '../../roles/qualityAnalyst';
 import { currentStopPolicy } from '../stopPolicy';
 import { SurvivorRowEvidence } from './designFindings';
+import { OptionalModelFailureRecord, optionalModelRequestFailure } from './optionalModelFailure';
 import type { CaseTableQualityAssessment } from './caseTableQuality';
 
 export type RowStageTerminal = 'usable' | 'quality-passed' | 'failed';
@@ -43,6 +44,19 @@ function rowSetupPromptInput(row: CaseRow, facts: CaseTableFacts, targetName: st
         mockedDependencies: [...new Set(row.mocks.map(mock => mock.dependency))] };
 }
 
+/** One optional per-row request: a model failure is recorded and yields undefined so only this row or round is affected;
+ * cancellation, the target budget and non-model failures still propagate. */
+async function askOptional(options: RowStageOptions, step: OptionalModelFailureRecord['step'], rowId: string,
+    system: string, user: string, role: 'writer-row-setup' | 'bug-fixer-row'): Promise<string | undefined> {
+    try { return await options.ask(system, user, { role }); } catch (error) {
+        const reasonCode = optionalModelRequestFailure(error);
+        if (!reasonCode) { throw error; }
+        options.onOptionalModelFailure?.({ rowId, step, reasonCode });
+        options.log(`[v2] ${rowId}: ${step} request failed (${reasonCode}); only this row is affected.`);
+        return undefined;
+    }
+}
+
 export interface RowStageOptions {
     runtime: RowRuntime;
     facts: CaseTableFacts;
@@ -62,6 +76,8 @@ export interface RowStageOptions {
     initialSetups?: ReadonlyMap<string, string>;
     /** PR #13b: file suffix for followup/supplementary rounds (e.g. '_followup'). */
     fileSuffix?: string;
+    /** Optional per-row/round model requests that failed for a model reason (the row or round continues without them). */
+    onOptionalModelFailure?: (record: OptionalModelFailureRecord) => void;
     /** Same case_row_validator check as the scenario rows; survivor candidates that fail it are never captured. */
     validateRows?: (rows: CaseRow[]) => Promise<CaseRow[]>;
     /** PR #8 hook: decide the expected value after capture; default keeps the observed outcome. */
@@ -113,8 +129,9 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         let setup: string | undefined;
         if (needsSetup(row.call) || facts.methodKind === 'instance') {
             const prompt = getRowSetupPrompt(rowSetupPromptInput(row, facts, runtime.target));
-            setup = parseRowSetupResponse(await options.ask(prompt.system, prompt.user, { role: 'writer-row-setup' }),
-                { requireInstance: facts.methodKind === 'instance' }) ?? undefined;
+            const setupReply = await askOptional(options, 'row-setup', row.id, prompt.system, prompt.user, 'writer-row-setup');
+            if (setupReply === undefined) { rows[index] = transitionCaseRow(row, 'capture-failed', 'setup-request-failed'); continue; }
+            setup = parseRowSetupResponse(setupReply, { requireInstance: facts.methodKind === 'instance' }) ?? undefined;
             if (!setup) { rows[index] = transitionCaseRow(row, 'capture-failed', 'setup-unavailable'); continue; }
             if (!await validateRowSetup(runtime, setup, row.id)) {
                 rows[index] = transitionCaseRow(row, 'capture-failed', 'setup-forbidden-mutation');
@@ -141,7 +158,9 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             attempt += 1;
             const prompt = getRowFixPrompt({ signature: facts.signature, scenario: row.scenario, methodName: row.testMethod!,
                 method, error: run.error || 'The test did not call the function under test.' });
-            const fixed = parseRowFixResponse(await options.ask(prompt.system, prompt.user, { role: 'bug-fixer-row' }), row.testMethod!);
+            const fixReply = await askOptional(options, 'row-fix', row.id, prompt.system, prompt.user, 'bug-fixer-row');
+            if (fixReply === undefined) { break; }
+            const fixed = parseRowFixResponse(fixReply, row.testMethod!);
             const verdict = fixed ? await fixPreservesContract(runtime, method, fixed, row.testMethod!, callees)
                 : { accepted: false, violations: ['method-missing'] };
             if (!verdict.accepted) {
@@ -223,7 +242,10 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
                         { firstIndex: nextCaseRowIndex(rows) });
                 }
             } catch (askError) {
-                options.log(`[v2] Quality Analyst request failed: ${(askError as Error)?.message}`);
+                const reasonCode = optionalModelRequestFailure(askError);
+                if (!reasonCode) { throw askError; }
+                options.onOptionalModelFailure?.({ rowId: `mutant:${survivor.id}`, step: 'quality-analyst', reasonCode });
+                options.log(`[v2] Quality Analyst request failed (${reasonCode}); this round counts as no improvement.`);
                 noImprovementCount += 1;
                 continue;
             }
@@ -261,8 +283,13 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             let setup: string | undefined;
             if (needsSetup(row.call) || facts.methodKind === 'instance') {
                 const setupPrompt = getRowSetupPrompt(rowSetupPromptInput(row, facts, runtime.target));
-                setup = parseRowSetupResponse(await options.ask(setupPrompt.system, setupPrompt.user, { role: 'writer-row-setup' }),
-                    { requireInstance: facts.methodKind === 'instance' }) ?? undefined;
+                const setupReply = await askOptional(options, 'row-setup', row.id, setupPrompt.system, setupPrompt.user, 'writer-row-setup');
+                if (setupReply === undefined) {
+                    rows[rowIndex] = transitionCaseRow(row, 'capture-failed', 'setup-request-failed');
+                    noImprovementCount += 1;
+                    continue;
+                }
+                setup = parseRowSetupResponse(setupReply, { requireInstance: facts.methodKind === 'instance' }) ?? undefined;
                 if (!setup) {
                     rows[rowIndex] = transitionCaseRow(row, 'capture-failed', 'setup-unavailable');
                     noImprovementCount += 1;
@@ -306,7 +333,9 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
                 attempt += 1;
                 const fixPrompt = getRowFixPrompt({ signature: facts.signature, scenario: row.scenario, methodName: row.testMethod!,
                     method, error: run.error || 'The test did not call the function under test.' });
-                const fixed = parseRowFixResponse(await options.ask(fixPrompt.system, fixPrompt.user, { role: 'bug-fixer-row' }), row.testMethod!);
+                const fixReply = await askOptional(options, 'row-fix', row.id, fixPrompt.system, fixPrompt.user, 'bug-fixer-row');
+                if (fixReply === undefined) { break; }
+                const fixed = parseRowFixResponse(fixReply, row.testMethod!);
                 const verdict = fixed ? await fixPreservesContract(runtime, method, fixed, row.testMethod!, callees)
                     : { accepted: false, violations: ['method-missing'] };
                 if (!verdict.accepted) {

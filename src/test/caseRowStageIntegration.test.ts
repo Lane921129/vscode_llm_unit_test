@@ -8,13 +8,14 @@ import { observedExpectation } from '../pipeline/caseTable/runRowStage';
 import { fixPreservesContract, runTestFile } from '../pipeline/caseTable/rowExecution';
 import { parseRowFixResponse } from '../roles/bugFixer';
 import { resolvePythonExecutable } from '../utils/pythonTestEnvironment';
+import { AnalysisStageError } from '../utils/executionFailureCategory';
 
 const root = path.resolve(__dirname, '../..');
 const python = resolvePythonExecutable(undefined, root);
 const line = (fields: Record<string, string>) => JSON.stringify({ kwargs: '{}', mocks: '', requirement: '', ...fields });
 const SOURCE = 'class Box:\n    def __init__(self, size):\n        self.size = size\n\n    def grow(self, extra):\n        if extra < 0:\n            raise ValueError("negative")\n        return self.size + extra\n\n\ndef double(value):\n    return value * 2\n';
 
-async function run(target: string, replies: string[], extra: Partial<Parameters<typeof runCaseTablePipeline>[0]> = {}) {
+async function run(target: string, replies: (string | Error)[], extra: Partial<Parameters<typeof runCaseTablePipeline>[0]> = {}) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'v2-rows-'));
     const project = path.join(directory, 'project');
     fs.mkdirSync(project);
@@ -31,6 +32,7 @@ async function run(target: string, replies: string[], extra: Partial<Parameters<
                     ollama: { promptEvalCount: 40, evalCount: 12, completionReason: 'stop' } });
                 const reply = replies.shift();
                 if (reply === undefined) { throw new Error('unexpected request'); }
+                if (reply instanceof Error) { throw reply; }
                 return reply;
             },
             ...extra
@@ -40,7 +42,11 @@ async function run(target: string, replies: string[], extra: Partial<Parameters<
             ? fs.readFileSync(eventsFile, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
         const knowledgeFile = path.join(result.directory, 'function_knowledge.json');
         const knowledge = fs.existsSync(knowledgeFile) ? JSON.parse(fs.readFileSync(knowledgeFile, 'utf8')) : null;
-        return { result, prompts, remaining: replies.length, events, knowledge };
+        const summaryFile = path.join(result.directory, 'v2_result.json');
+        const summary = fs.existsSync(summaryFile) ? JSON.parse(fs.readFileSync(summaryFile, 'utf8')) : null;
+        const reportFile = path.join(result.directory, 'final_report.md');
+        const report = fs.existsSync(reportFile) ? fs.readFileSync(reportFile, 'utf8') : '';
+        return { result, prompts, remaining: replies.length, events, knowledge, summary, report };
     } finally { fs.rmSync(directory, { recursive: true, force: true }); }
 }
 
@@ -175,4 +181,45 @@ test('a passing method that never executes the real target is not counted as tar
             + '    def test_c1(self):\n        target_module.double = lambda *a, **k: 4\n        self.assertEqual(target_module.double(*(2,), **{}), 4)\n');
         assert.deepEqual([fake.passed, fake.targetObserved], [true, false], 'unittest passes, but the real target never ran');
     } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
+const http503 = () => new AnalysisStageError('model-api', 'model-request', 'API server error (HTTP 503)', { httpStatus: 503 });
+
+test('a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable', async () => {
+    const { result, remaining, summary, report } = await run('Box.grow', [
+        [line({ scenario: '加三', category: 'normal', args: '(3,)' }), line({ scenario: '加一', category: 'normal', args: '(1,)' })].join('\n'),
+        http503(),
+        '```python\ninstance = target_module.Box(2)\nargs = (1,)\nkwargs = {}\n```'
+    ]);
+    assert.equal(remaining, 0);
+    assert.deepEqual(result.rows.map(row => [row.id, row.status, row.reason ?? null]),
+        [['C1', 'capture-failed', 'setup-request-failed'], ['C2', 'test-passed', null]]);
+    assert.equal(result.stage!.terminal, 'usable');
+    assert.deepEqual(summary.optionalModelFailures, { count: 1, reasonCodes: { 'http-503': 1 },
+        rows: [{ rowId: 'C1', step: 'row-setup', reasonCode: 'http-503' }] });
+    assert.match(report, /Optional model requests failed[^\n]*1 \(C1 row-setup; http-503 ×1\)/);
+});
+
+test('a row setup request that fails for a non-model reason still aborts the target', async () => {
+    await assert.rejects(run('Box.grow', [
+        [line({ scenario: '加三', category: 'normal', args: '(3,)' })].join('\n'),
+        new Error('setup tool crashed')
+    ]), /setup tool crashed/);
+});
+
+test('a row fix request that fails with HTTP 503 ends that row\'s fixes; the other row is still measured', async () => {
+    const wrong = { kind: 'return' as const, value: '999' };
+    const { result, prompts, summary } = await run('double', [
+        [line({ scenario: '二的兩倍', category: 'normal', args: '(2,)' }), line({ scenario: '零', category: 'boundary', args: '(0,)' })].join('\n'),
+        http503()
+    ], {
+        decideExpected: async (row, capture) => {
+            const observed = observedExpectation(row, capture);
+            return row.id === 'C1' ? { row: { ...observed.row, expected: { ...wrong, source: 'spec', confirmedBySpec: true } }, expectation: wrong } : observed;
+        }
+    });
+    assert.equal(prompts.length, 2, 'no second fix request after the failed one');
+    assert.deepEqual(result.rows.map(row => [row.id, row.status]), [['C1', 'test-failed'], ['C2', 'test-passed']]);
+    assert.equal(result.stage!.terminal, 'usable');
+    assert.deepEqual(summary.optionalModelFailures.rows, [{ rowId: 'C1', step: 'row-fix', reasonCode: 'http-503' }]);
 });

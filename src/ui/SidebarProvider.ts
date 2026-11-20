@@ -1001,7 +1001,7 @@ export class MutationViewProvider implements vscode.WebviewViewProvider {
                                                 return fetch(next.url, { method: 'POST', headers: next.headers,
                                                     body: JSON.stringify(next.body), signal });
                                             },
-                                            { maxAttempts: 2, isCancelled: () => signal.aborted }
+                                            { maxAttempts: 2, isCancelled: () => signal.aborted, signal }
                                         )), qualificationTimeoutMs, qualificationAbort.signal);
                                     return response.ok ? getGoogleGeneratedText(payload) : undefined;
                                 };

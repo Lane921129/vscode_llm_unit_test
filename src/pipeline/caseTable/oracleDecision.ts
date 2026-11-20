@@ -17,6 +17,7 @@ import { RowExpectation } from './rowToTest';
 import { observedExpectation } from './runRowStage';
 import { SpecSources, basisVerified } from './specSources';
 import { SPEC_PREDICTION_COUNT, SPEC_PREDICTION_TEMPERATURE, SpecPrediction, getSpecPredictionCorrectionPrompt, getSpecPredictionPrompt, parseSpecPrediction } from '../../roles/specOracle';
+import { OptionalModelFailureRecord, optionalModelRequestFailure } from './optionalModelFailure';
 
 export interface OracleComparison {
     parsed: boolean;
@@ -53,12 +54,22 @@ export function createSpecDecider(options: SpecDeciderOptions) {
         return parseSpecPrediction(await options.ask(correction.system, correction.user, { role: 'analyst-spec-correction', temperature: SPEC_PREDICTION_TEMPERATURE }));
     }
 
-    return async function decideExpected(row: CaseRow, capture: CaptureReport): Promise<{ row: CaseRow; expectation: RowExpectation | null }> {
+    /** Rows whose spec requests failed for a model reason: they keep the observed value (observed-unconfirmed). */
+    const requestFailures: OptionalModelFailureRecord[] = [];
+
+    async function decideExpected(row: CaseRow, capture: CaptureReport): Promise<{ row: CaseRow; expectation: RowExpectation | null }> {
         const predictions: SpecPrediction[] = [];
         let missing = false;
-        for (let attempt = 0; attempt < k; attempt++) {
-            const prediction = await predictOnce(row);
-            if (prediction) { predictions.push(prediction); } else { missing = true; }
+        try {
+            for (let attempt = 0; attempt < k; attempt++) {
+                const prediction = await predictOnce(row);
+                if (prediction) { predictions.push(prediction); } else { missing = true; }
+            }
+        } catch (error) {
+            const reasonCode = optionalModelRequestFailure(error);
+            if (!reasonCode) { throw error; }
+            requestFailures.push({ rowId: row.id, step: 'spec-prediction', reasonCode });
+            return observedExpectation(row, capture);
         }
         const recorded: CasePrediction[] = predictions.map(item => ({ ...item, basisVerified: basisVerified(item.basis, options.spec) }));
         const observed = observedExpectation({ ...row, predictions: recorded }, capture);
@@ -76,5 +87,6 @@ export function createSpecDecider(options: SpecDeciderOptions) {
                 oracleStatus: 'spec-mismatch' }, expectation: null };
         }
         return { row: { ...observed.row, oracleStatus: 'needs-review' }, expectation: observed.expectation };
-    };
+    }
+    return Object.assign(decideExpected, { requestFailures });
 }
