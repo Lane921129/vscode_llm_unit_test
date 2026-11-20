@@ -20,6 +20,7 @@ import { CaseTableFacts, readCaseTableFacts } from './caseTableFacts';
 import { writeCaseTable } from './caseTableStore';
 import { RequirementEntry, parseRequirements, writeRequirementsCoverage } from './requirements';
 import { writeDesignFindings } from './designFindings';
+import { OptionalModelFailureRecord, optionalModelRequestFailure, summarizeOptionalModelFailures } from './optionalModelFailure';
 import { CaseTableQualityAssessment, writeCaseTableQuality } from './caseTableQuality';
 import { reviewCaseTable, appendCaseTableReviewReport } from './reviewCaseTable';
 import { CASE_SCENARIO_ROW_LIMIT, getCaseRowCorrectionPrompt, getCaseScenarioPrompt, parseCaseRows } from '../../roles/semanticAnalyzer';
@@ -287,12 +288,16 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const specOracleUsed = options.specOracle === 'auto' && hasSpecSource(spec);
     state.specOracleUsed = specOracleUsed;
     let specMismatch: SpecMismatchSummary | undefined;
+    /** Optional model requests that failed for a model reason; each only affected its row or round. */
+    const optionalFailures: OptionalModelFailureRecord[] = [];
+    let specDecider: ReturnType<typeof createSpecDecider> | undefined;
     if (options.runRows !== false && validBeforeRows > 0) {
         const runtime = { python: options.pythonExecutable, sourceFile: path.resolve(options.filePath), target: options.funcName,
             importPaths: [...new Set([path.dirname(path.resolve(options.filePath)), path.resolve(options.projectRoot)])],
             artifacts: path.join(directory, ROW_RUN_DIRECTORY), knownSecrets: options.knownSecrets };
-        const decideExpected = options.decideExpected
-            ?? (specOracleUsed ? createSpecDecider({ spec, functionName: options.funcName, ask, python: options.pythonExecutable }) : undefined);
+        specDecider = !options.decideExpected && specOracleUsed
+            ? createSpecDecider({ spec, functionName: options.funcName, ask, python: options.pythonExecutable }) : undefined;
+        const decideExpected = options.decideExpected ?? specDecider;
         const qualityAnalystEnabled = typeof options.qualityAnalyst === 'boolean'
             ? options.qualityAnalyst
             : readQualityAnalystSetting(options.qualityAnalyst) !== 'off';
@@ -302,6 +307,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             qualityAnalyst: qualityAnalystEnabled,
             testFocus,
             validateRows: validateProposedRows,
+            onOptionalModelFailure: record => { optionalFailures.push(record); },
             ...(decideExpected ? { decideExpected } : {})
         });
         finalRows = stage.rows;
@@ -321,7 +327,14 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                     uncoveredBranches: uncoveredStr,
                     rowLimit: remainingLimit
                 });
-                const suppResponse = await ask(suppPrompt.system, suppPrompt.user, { role: 'analyst-scenario' });
+                // The follow-up round is optional: a model failure keeps the existing rows (an empty reply adds none).
+                let suppResponse = '';
+                try { suppResponse = await ask(suppPrompt.system, suppPrompt.user, { role: 'analyst-scenario' }); } catch (error) {
+                    const reasonCode = optionalModelRequestFailure(error);
+                    if (!reasonCode) { throw error; }
+                    optionalFailures.push({ rowId: 'coverage-followup', step: 'coverage-followup', reasonCode });
+                    options.log(`[v2] coverage-first follow-up request failed (${reasonCode}); keeping the existing rows.`);
+                }
                 const suppParsed = parseCaseRows(suppResponse, {
                     origin: 'analyst',
                     requirementIds,
@@ -347,6 +360,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                                 qualityAnalyst: qualityAnalystEnabled,
                                 testFocus,
                                 validateRows: validateProposedRows,
+                                onOptionalModelFailure: record => { optionalFailures.push(record); },
                                 fileSuffix: '_followup',
                                 initialPassing: stage.passing,
                                 initialSetups: stage.setups,
@@ -382,7 +396,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     }, null, 2) + '\n', 'utf8');
     if (stage) {
         postResultCard(options, directory, finalRows, stage, specMismatch!.specMismatchCount);
-        writeStageResult(directory, options.funcName, finalRows, stage, modelRequests, specOracleUsed, specMismatch!, testFocus);
+        writeStageResult(directory, options.funcName, finalRows, stage, modelRequests, specOracleUsed, specMismatch!, testFocus, undefined,
+            { spec: specDecider?.requestFailures ?? [], optional: optionalFailures });
         writeBatchRecords(directory, options.filePath, options.funcName, roleEvents, { terminal: stage.terminal, reasonCode: stage.reasonCode,
             specMismatchCount: specMismatch!.specMismatchCount, qualityAssessment: stage.qualityAssessment, diagnostic: stage.mutation?.diagnostic, caseTableResult: {
                 mutationScore: stage.mutation?.score ?? null, lineCoveragePercent: stage.coverage?.available ? stage.coverage.linePercent : null,
@@ -478,7 +493,12 @@ function writeBatchRecords(directory: string, file: string, target: string,
 }
 
 function writeStageResult(directory: string, target: string, rows: CaseRow[], stage: RowStageResult, modelRequests: number,
-    specOracleUsed: boolean, specMismatch: SpecMismatchSummary, testFocus: TestFocus = 'full', diagnostic?: unknown): void {
+    specOracleUsed: boolean, specMismatch: SpecMismatchSummary, testFocus: TestFocus = 'full', diagnostic?: unknown,
+    failures: { spec: OptionalModelFailureRecord[]; optional: OptionalModelFailureRecord[] } = { spec: [], optional: [] }): void {
+    const specFailures = summarizeOptionalModelFailures(failures.spec);
+    const optionalFailures = summarizeOptionalModelFailures(failures.optional);
+    const codes = (summary: ReturnType<typeof summarizeOptionalModelFailures>) =>
+        Object.entries(summary.reasonCodes).map(([code, n]) => `${code} ×${n}`).join(', ');
     const count = (status: string) => rows.filter(row => row.status === status).length;
     const run = stage.mutation?.run;
     const summary = {
@@ -493,7 +513,10 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             survived: run.counts.survived, executed: run.counts.executed } : { score: null, failure: stage.mutation?.failure ?? null },
         coverage: stage.coverage ?? null,
         specOracle: { used: specOracleUsed, specMismatchCount: specMismatch.specMismatchCount, needsReviewCount: specMismatch.needsReviewCount,
-            mismatchTestFile: specMismatch.testFile ? path.basename(specMismatch.testFile) : null },
+            mismatchTestFile: specMismatch.testFile ? path.basename(specMismatch.testFile) : null,
+            // Rows whose spec requests failed for a model reason: no spec judgment, observed value kept (observed-unconfirmed).
+            requestFailures: { count: specFailures.count, reasonCodes: specFailures.reasonCodes, rowIds: specFailures.rows.map(item => item.rowId) } },
+        optionalModelFailures: optionalFailures,
         modelRequests
     };
     fs.writeFileSync(path.join(directory, CASE_TABLE_RESULT_FILE), JSON.stringify(summary, null, 2) + '\n', 'utf8');
@@ -507,7 +530,12 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             : stage.coverage.branchesCovered ? 'all covered' : `missing ${stage.coverage.missingBranches.join(', ')}`}`
             : `unavailable (${stage.coverage?.reasonCode ?? 'not-measured'})`}`,
         `- Spec oracle: ${specOracleUsed ? 'on' : 'off'}; spec mismatches: ${specMismatch.specMismatchCount} (see spec_mismatch.md); `
-            + `needs manual review: ${specMismatch.needsReviewCount}`, '',
+            + `needs manual review: ${specMismatch.needsReviewCount}`,
+        ...(specFailures.count ? [`- Spec requests failed / 規格預測請求失敗: ${specFailures.count} rows without a spec judgment `
+            + `(${specFailures.rows.map(item => item.rowId).join(', ')}; ${codes(specFailures)}); they keep the observed value.`] : []),
+        ...(optionalFailures.count ? [`- Optional model requests failed / 選用步驟請求失敗: ${optionalFailures.count} `
+            + `(${optionalFailures.rows.map(item => `${item.rowId} ${item.step}`).join(', ')}; ${codes(optionalFailures)}); only those rows or rounds were affected.`] : []),
+        '',
         '| Row | Category | Status | Expected from | Scenario |', '| --- | --- | --- | --- | --- |',
         ...rows.map(row => `| ${row.id} | ${row.category} | ${row.status}${row.reason ? ` (${row.reason})` : ''} | ${row.oracleStatus ?? '-'} | `
             + `${row.scenario.replace(/\|/g, '\\|')} |`)

@@ -13,6 +13,8 @@ export type FetchLike<TResponse> = (
 
 export interface StatusResponse {
     status: number;
+    /** Read only for Retry-After on 429/503. */
+    headers?: { get(name: string): string | null } | null;
     /** A discarded retry must release its connection without awaiting cleanup. */
     body?: { cancel(): Promise<unknown> } | null;
 }
@@ -98,6 +100,20 @@ export const RETRYABLE_PROVIDER_STATUS_CODES = new Set([408, 429, 500, 502, 503,
 export const GENERATION_RETRY_MAX_ATTEMPTS = 3;
 const RETRY_BASE_DELAY_MS = 750;
 const RETRY_MAX_DELAY_MS = 8_000;
+/** Rate limit and overload: the provider needs seconds, not the sub-second backoff used for other transient failures. */
+export const OVERLOAD_PROVIDER_STATUS_CODES = new Set([429, 503]);
+export const OVERLOAD_RETRY_MAX_ATTEMPTS = 4;
+export const OVERLOAD_RETRY_DELAYS_MS = [5_000, 10_000, 20_000] as const;
+export const RETRY_AFTER_MAX_MS = 60_000;
+
+/** Retry-After as delta-seconds or an HTTP date, capped at 60 seconds; undefined when absent or unreadable. */
+export function parseRetryAfterMs(value: string | null | undefined, now = Date.now()): number | undefined {
+    const text = typeof value === 'string' ? value.trim() : '';
+    if (!text) { return undefined; }
+    const milliseconds = /^\d+(?:\.\d+)?$/.test(text) ? Number(text) * 1000 : Date.parse(text) - now;
+    if (!Number.isFinite(milliseconds)) { return undefined; }
+    return Math.min(RETRY_AFTER_MAX_MS, Math.max(0, Math.round(milliseconds)));
+}
 
 /** Convert the user's per-generation allowance into one absolute deadline. */
 export function deadlineAtFromTimeoutSeconds(timeoutSeconds: number, now = Date.now()): number {
@@ -156,15 +172,31 @@ export interface ProviderRetryEvent {
     maxAttempts: number;
     delayMs: number;
     reason: string;
+    /** Set when the delay came from the provider's Retry-After header. */
+    retryAfter?: boolean;
 }
 
 export interface ProviderRetryOptions {
     maxAttempts?: number;
-    wait?: (milliseconds: number) => Promise<void>;
+    /** Receives the caller's signal so a long backoff ends as soon as the request is cancelled. */
+    wait?: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
     random?: () => number;
     onRetry?: (event: ProviderRetryEvent) => void;
     /** Avoid retrying cancellation/timeout errors supplied by the caller. */
     isCancelled?: () => boolean;
+    /** Aborting it interrupts a backoff wait; the next check then stops retrying. */
+    signal?: AbortSignal;
+    /** Remaining request/target allowance. A backoff that does not fit ends retrying as the last attempt would. */
+    remainingMs?: () => number;
+}
+
+function abortableWait(milliseconds: number, signal?: AbortSignal): Promise<void> {
+    return new Promise<void>(resolve => {
+        if (signal?.aborted) { resolve(); return; }
+        const done = () => { clearTimeout(timer); signal?.removeEventListener('abort', done); resolve(); };
+        const timer = setTimeout(done, milliseconds);
+        signal?.addEventListener('abort', done, { once: true });
+    });
 }
 
 /**
@@ -180,8 +212,11 @@ export async function retryTransientProviderRequest<TResponse extends StatusResp
     options: ProviderRetryOptions = {}
 ): Promise<TResponse> {
     const maxAttempts = Math.max(1, options.maxAttempts ?? GENERATION_RETRY_MAX_ATTEMPTS);
-    const wait = options.wait ?? (milliseconds => new Promise<void>(resolve => setTimeout(resolve, milliseconds)));
+    const wait = options.wait ?? abortableWait;
     const random = options.random ?? Math.random;
+    const cancelled = () => Boolean(options.isCancelled?.() || options.signal?.aborted);
+    // A backoff longer than the remaining request/target allowance would only end in a timeout; stop instead.
+    const fits = (delayMs: number) => options.remainingMs === undefined || delayMs < options.remainingMs();
 
     let attempt = 1;
     while (true) {
@@ -189,38 +224,52 @@ export async function retryTransientProviderRequest<TResponse extends StatusResp
         // time in backoff. Do not launch one more request after that deadline.
         // Keep the first attempt unchanged so an already-aborted caller retains
         // its original, actionable abort error.
-        if (attempt > 1 && options.isCancelled?.()) {
+        if (attempt > 1 && cancelled()) {
             throw new Error('Provider request was cancelled or exceeded its deadline');
         }
         try {
             const response = await request();
-            if (!RETRYABLE_PROVIDER_STATUS_CODES.has(response.status) || attempt >= maxAttempts) {
+            // 429/503 get up to four attempts (unless the caller allows only one); other statuses keep their limit.
+            const overload = OVERLOAD_PROVIDER_STATUS_CODES.has(response.status);
+            const limit = overload && maxAttempts > 1 ? Math.max(maxAttempts, OVERLOAD_RETRY_MAX_ATTEMPTS) : maxAttempts;
+            if (!RETRYABLE_PROVIDER_STATUS_CODES.has(response.status) || attempt >= limit) {
                 return response;
             }
+            const retryAfterMs = overload ? parseRetryAfterMs(response.headers?.get?.('retry-after')) : undefined;
+            const delayMs = retryAfterMs ?? (overload ? overloadRetryDelay(attempt, random) : retryDelay(attempt, random));
+            if (!fits(delayMs)) { return response; }
             discardProviderResponse(response);
-            const delayMs = retryDelay(attempt, random);
             options.onRetry?.({
                 retryAttempt: attempt + 1,
-                maxAttempts,
+                maxAttempts: limit,
                 delayMs,
-                reason: `HTTP ${response.status}`
+                reason: `HTTP ${response.status}`,
+                ...(retryAfterMs !== undefined ? { retryAfter: true } : {})
             });
-            await wait(delayMs);
+            await wait(delayMs, options.signal);
         } catch (error) {
-            if (error instanceof AnalysisStageError || options.isCancelled?.() || attempt >= maxAttempts) {
+            if (error instanceof AnalysisStageError || cancelled() || attempt >= maxAttempts) {
                 throw error;
             }
             const delayMs = retryDelay(attempt, random);
+            if (!fits(delayMs)) { throw error; }
             options.onRetry?.({
                 retryAttempt: attempt + 1,
                 maxAttempts,
                 delayMs,
                 reason: 'network error'
             });
-            await wait(delayMs);
+            await wait(delayMs, options.signal);
         }
         attempt++;
     }
+}
+
+/** 5, 10, 20 seconds for the 1st, 2nd and 3rd failed attempt, with the same jitter as retryDelay. */
+function overloadRetryDelay(failedAttempt: number, random: () => number): number {
+    const base = OVERLOAD_RETRY_DELAYS_MS[Math.min(OVERLOAD_RETRY_DELAYS_MS.length - 1, Math.max(0, failedAttempt - 1))];
+    const jitter = Math.max(0, Math.min(1, random()));
+    return Math.round(base * (0.5 + jitter * 0.5));
 }
 
 function retryDelay(failedAttempt: number, random: () => number): number {

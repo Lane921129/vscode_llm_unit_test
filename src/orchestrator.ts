@@ -1346,6 +1346,9 @@ async function requestLlmApiUnlocked(
                 isCancelled: () => controller.signal.aborted
                     || isExecutionCancelled()
                     || remainingDeadlineMs(deadlineAt) <= 0,
+                // Long 429/503 backoffs stop on cancellation and never outlast the request or target allowance.
+                signal: controller.signal,
+                remainingMs: () => Math.min(remainingDeadlineMs(deadlineAt), currentTargetBudget()?.remainingMs() ?? Number.POSITIVE_INFINITY),
                 onRetry: event => { requestPhase = 'backoff'; log(
                     localize("[供應商重試] {0}；等待 {1}ms 後重試 ", event.reason, event.delayMs)
                     + `(${event.retryAttempt}/${event.maxAttempts})。`

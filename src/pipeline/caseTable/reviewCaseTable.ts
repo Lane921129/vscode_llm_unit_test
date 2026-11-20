@@ -5,17 +5,12 @@ import { CaseRow, nextCaseRowIndex } from './caseTable';
 import { RequirementEntry } from './requirements';
 import { getCaseTableReviewPrompt, getCaseTableReviewCorrectionPrompt, parseCaseTableReview, CaseTableReviewAction } from '../../roles/caseTableReviewer';
 import { reportCell } from './coverageReports';
-import { AnalysisStageError } from '../../utils/executionFailureCategory';
-import { isExecutionCancelled } from '../executionContext';
+import { optionalModelRequestFailure } from './optionalModelFailure';
 
 /** The review is optional: a failed model answer (e.g. output-token-limit, model API error) leaves the
- * table as it was and only blocks quality-passed. Cancellation, budget and every non-model failure still propagate. */
-function reviewRequestFailure(error: unknown): string | undefined {
-    if (isExecutionCancelled() || !(error instanceof AnalysisStageError)) { return undefined; }
-    if (error.category !== 'model-api' && error.category !== 'model-format' && error.category !== 'timeout') { return undefined; }
-    const reasonCode = (error.diagnostic as { reasonCode?: unknown } | undefined)?.reasonCode;
-    return typeof reasonCode === 'string' && reasonCode ? reasonCode : error.category;
-}
+ * table as it was and only blocks quality-passed. Cancellation, the target budget (including its deadline)
+ * and every non-model failure still propagate. */
+const reviewRequestFailure = optionalModelRequestFailure;
 
 export async function reviewCaseTable(input: {
     directory: string; rows: CaseRow[]; source: string; requirements: RequirementEntry[];

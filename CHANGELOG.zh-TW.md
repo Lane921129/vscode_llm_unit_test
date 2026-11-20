@@ -2,6 +2,11 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-20 PR #21（供應商暫時性錯誤與選用模型請求失敗不再拖垮目標）
+- 429／503 改為最多 4 次：有 Retry-After（秒數或日期，上限 60 秒）照等，否則 5／10／20 秒加原抖動；等待可取消、不超過剩餘目標預算；408／500／502／504 行為不變。
+- v2 規格預測請求在重試用盡後的模型類失敗（model-api／model-format／timeout）只讓該列沒有規格判斷、沿用觀測值（observed-unconfirmed），目標繼續；取消、預算用盡與非模型錯誤照舊中止。
+- 同樣處理前置設定（該列 capture-failed／setup-request-failed）、單列修正（停止該列修正）、存活突變 Quality Analyst（該輪算無改善，不再吞掉取消與預算錯誤）與覆蓋率補充情境（保留原列）。
+- `v2_result.json`（`specOracle.requestFailures`、`optionalModelFailures`）與 `final_report.md` 記錄失敗列數與原因碼。
 ## 2026-11-19 PR #20（結果資料夾流水號）
 - 來源／目標結果資料夾改用名稱與 _2、_3 流水號；來源沿 source.json 重用，身分 hash、wx 保護、批次根與路徑界限不變。
 - 補新舊結果讀取、截斷碰撞及 10 個歷史目標固定回覆批次回歸；對照組命名與 v1／v2 提示詞、判定不變。
