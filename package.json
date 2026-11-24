@@ -184,6 +184,19 @@
             "%contributes.configuration.properties.llmUnitTest.caseTableReview.enumDescriptions.1%"
           ]
         },
+        "llmUnitTest.edgeVariants": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "default": "auto",
+          "description": "%contributes.configuration.properties.llmUnitTest.edgeVariants.description%",
+          "enumDescriptions": [
+            "%contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.0%",
+            "%contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1%"
+          ]
+        },
         "llmUnitTest.qualityAnalyst": {
           "type": "string",
           "enum": [

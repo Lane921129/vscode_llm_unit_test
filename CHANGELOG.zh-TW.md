@@ -2,6 +2,21 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-24 PR #22 階段 3（列層級偵測評估、歷史 bug 整合測試與 edgeVariants golden）
+- `python_scripts/eval_seeded_bugs.py` 的 `analyze` 新增列層級偵測（`rowLevelDetection`）：以 `case_capture_runner.py` 在乾淨版本重跑 `spec-mismatch`／`needs-review` 列，同時報告目標層與列層級偵測率及命中的列與來源；`test_eval_seeded_bugs.py` 補上重現 `html_quote` 無關 mismatch 不計入偵測之測試。
+- 新增 `src/test/historicalEdgeVariantsIntegration.test.ts`：以真實 Python 與固定回覆對 `eval/historical_bugs` 的 `hist_01`（`mac_address` 結尾換行）、`hist_04`（`iban` 小寫）與 `hist_10`（`tob(None)`）驗證產生變化列、執行並僅於 bug 版標記。
+- `src/test/caseTableGolden.test.ts` 新增 `edgeVariants: 'auto'` 的 `bmi-edge-variants` v2 golden 快照；既有 5 份 v2 golden 維持 `edgeVariants: 'off'` 零差異。
+
+## 2026-11-24 PR #22 階段 2（docstring 範例、關係比對與非預期內建例外）
+- 新增 `python_scripts/case_docstring_examples.py` 與 `src/pipeline/caseTable/docstringExamples.ts`：解析 docstring 中的 `>>>` doctest 與 `Examples` 區段為 `origin: "docstring-example"` 列；`case_capture_runner.py`、`case_oracle_compare.py` 與 `rowToTest.ts` 支援 `ValidationError(...)` 類型與 args 比對；不符範例直接判為 `spec-mismatch`（來源 `docstring-example`）且不進正式測試。
+- `src/roles/specOracle.ts` 新增盲測關係比對提示 `getRelationPrompt`／`getRelationCorrectionPrompt`（已登記 `docs/v2_提示詞_待審.md` 標記待審 PR #22），`oracleDecision.ts` 對 `edge-variant` 列以 `k = 3, temperature = 0.7` 比對原輸入與變化後輸入應同或應異；一致且 basis 原文可驗證但實測矛盾者判為 `spec-mismatch`（來源 `relation`），basis 缺漏判為 `needs-review`。
+- `oracleDecision.ts` 新增非預期內建例外檢查：具 `Returns`／回傳型別註記且未於 docstring 提及 `TypeError`、`AttributeError`、`IndexError`、`KeyError` 時，變化列拋出上述例外判為 `needs-review`（來源 `unexpected-exception`）；`spec_mismatch.md` 與 `spec_mismatch.json` 新增 `Source`／`oracleSource` 欄。
+
+## 2026-11-24 PR #22 階段 1（常見遺忘邊界清單）
+- 新增 `python_scripts/case_variants.py` 與 `src/pipeline/caseTable/caseVariants.ts`：依既有列參數字面值與靜態 facts 自動產生常見遺忘邊界變化列（字串換行／空白／大小寫／非 ASCII 同形字元／混用分隔符／空字串、`bytes→bytearray`、`None`、數字分支常數 `c±1` 與 `0`/`-1`、預設參數顯式傳入與布林反向），不呼叫模型。
+- `case_row_validator.py` 與 `case_capture_runner.py` 安全支援 `bytearray(...)` 字面值；變化列經 validator 驗證、去重並依算子優先順序輪流涵蓋參數上限 16 列，`needs-setup` 不產生變化。
+- 新增 `llmUnitTest.edgeVariants`（`auto | off`，預設 `auto`）與進階設定側欄中英文選單，並於 `docs/v2_邊界變化算子說明.md` 記錄各算子之通用測試原則。
+
 ## 2026-11-20 PR #21（供應商暫時性錯誤與選用模型請求失敗不再拖垮目標）
 - 429／503 改為最多 4 次：有 Retry-After（秒數或日期，上限 60 秒）照等，否則 5／10／20 秒加原抖動；等待可取消、不超過剩餘目標預算；408／500／502／504 行為不變。
 - v2 規格預測請求在重試用盡後的模型類失敗（model-api／model-format／timeout）只讓該列沒有規格判斷、沿用觀測值（observed-unconfirmed），目標繼續；取消、預算用盡與非模型錯誤照舊中止。

@@ -95,7 +95,7 @@ test('historical prepare drives ten fixed-reply targets into numbered folders re
             let requests = 0;
             const result = await runCaseTablePipeline({ filePath: path.join(prepared, file), funcName: target,
                 projectRoot: prepared, outputPath: root, sessionDate: 'fixed', batchDirectory: directory, pythonExecutable: python,
-                specOracle: 'off', qualityAnalyst: 'off', caseTableReview: 'off',
+                specOracle: 'off', qualityAnalyst: 'off', caseTableReview: 'off', edgeVariants: 'off',
                 mutation: { engine: 'builtin', workers: 1, stageSeconds: 30 }, log: () => {},
                 requestModel: async () => {
                     assert.equal(++requests, 1, 'folder regression needs only its fixed scenario');

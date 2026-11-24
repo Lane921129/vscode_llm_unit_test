@@ -99,6 +99,92 @@ export function getSpecPredictionPrompt(spec: SpecSources, row: CaseRow, functio
     return { system: SYSTEM, user: [...specLines(spec, row, functionName), '', ...FORMAT, 'Output only that one JSON line.'].join('\n') };
 }
 
+export type RelationAnswer = 'same' | 'different' | 'unspecified';
+export interface RelationPrediction {
+    relation: RelationAnswer;
+    basis: string;
+}
+
+const RELATION_SYSTEM = [
+    'You compare two calls to a Python function according to its specification.',
+    'You cannot see the implementation. Use only the docstring, type annotations and requirements given.'
+].join('\n');
+
+const RELATION_FORMAT = [
+    'According to the specification, should the two calls produce the same outcome or different outcomes?',
+    'Answer with one JSON object on one line:',
+    '- "relation": "same", "different", or "unspecified"',
+    '- "basis": copy word for word one passage from the docstring or from a single requirement that decides the answer (use "" only when relation is "unspecified"); do not reword or combine sentences',
+    'Example:',
+    '{"relation":"same","basis":"Values above high are clamped to high."}'
+];
+
+function relationSpecLines(spec: SpecSources, originalRow: CaseRow, variantRow: CaseRow, functionName: string): string[] {
+    const origCall = needsSetup(originalRow.call) ? `Inputs: ${originalRow.call.needsSetup}` : `Original call: ${formatSpecCall(functionName, originalRow.call.args, originalRow.call.kwargs)}`;
+    const varCall = needsSetup(variantRow.call) ? `Variant inputs: ${variantRow.call.needsSetup}` : `Variant call: ${formatSpecCall(functionName, variantRow.call.args, variantRow.call.kwargs)}`;
+    return [
+        `Function: ${spec.signature}`,
+        '',
+        'Docstring:',
+        spec.docstring ?? '(none)',
+        '',
+        'Type annotations:',
+        ...(spec.annotations.length || spec.returns
+            ? [...spec.annotations.map(item => `- ${item.name}: ${item.annotation}`), ...(spec.returns ? [`- returns: ${spec.returns}`] : [])]
+            : ['(none)']),
+        '',
+        'Requirements:',
+        ...(spec.requirements.length ? spec.requirements.map(entry => `${entry.id}: ${entry.text}`) : ['(none)']),
+        '',
+        origCall,
+        varCall,
+        'Mocked dependencies:',
+        ...(variantRow.mocks.length ? variantRow.mocks.map(mock => `- ${mock.dependency} ${mock.behavior === 'raise' ? 'raises' : 'returns'} ${mock.value}`) : ['(none)'])
+    ];
+}
+
+export function getRelationPrompt(spec: SpecSources, originalRow: CaseRow, variantRow: CaseRow, functionName: string): { system: string; user: string } {
+    return { system: RELATION_SYSTEM, user: [...relationSpecLines(spec, originalRow, variantRow, functionName), '', ...RELATION_FORMAT, 'Output only that one JSON line.'].join('\n') };
+}
+
+export type RelationProblem = 'invalid-json' | 'relation-format' | 'basis-empty';
+const RELATION_PROBLEMS: Record<RelationProblem, string> = {
+    'invalid-json': 'it is not one valid JSON object',
+    'relation-format': '"relation" must be "same", "different", or "unspecified"',
+    'basis-empty': '"basis" must be non-empty when relation is "same" or "different"'
+};
+
+export function diagnoseRelationPrediction(response: string): RelationProblem | null {
+    if (parseRelationPrediction(response)) { return null; }
+    const line = response.split(/\r?\n/).map(item => item.trim()).find(item => item.startsWith('{'));
+    let value: unknown;
+    try { value = line ? JSON.parse(line) : undefined; } catch { value = undefined; }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) { return 'invalid-json'; }
+    const { relation } = value as Record<string, unknown>;
+    if (relation !== 'same' && relation !== 'different' && relation !== 'unspecified') { return 'relation-format'; }
+    return 'basis-empty';
+}
+
+export function getRelationCorrectionPrompt(spec: SpecSources, originalRow: CaseRow, variantRow: CaseRow, functionName: string, previous: string,
+    problem: RelationProblem = diagnoseRelationPrediction(previous) ?? 'invalid-json'): { system: string; user: string } {
+    const shown = previous.length > 300 ? previous.slice(0, 300) : previous;
+    return { system: RELATION_SYSTEM, user: [...relationSpecLines(spec, originalRow, variantRow, functionName), '',
+        `Your previous answer could not be used: ${shown}`, `Problem: ${RELATION_PROBLEMS[problem]}.`, ...RELATION_FORMAT, 'Output only one corrected JSON line.'].join('\n') };
+}
+
+export function parseRelationPrediction(response: string): RelationPrediction | null {
+    const line = response.split(/\r?\n/).map(item => item.trim()).find(item => item.startsWith('{'));
+    if (!line) { return null; }
+    let value: unknown;
+    try { value = JSON.parse(line); } catch { return null; }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) { return null; }
+    const { relation, basis } = value as Record<string, unknown>;
+    if (relation !== 'same' && relation !== 'different' && relation !== 'unspecified') { return null; }
+    if (typeof basis !== 'string') { return null; }
+    if (relation !== 'unspecified' && !basis.trim()) { return null; }
+    return { relation, basis: basis.trim() };
+}
+
 export type SpecPredictionProblem = 'invalid-json' | 'expect-format' | 'basis-empty';
 
 const SPEC_PROBLEMS: Record<SpecPredictionProblem, string> = {

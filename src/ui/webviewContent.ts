@@ -4,7 +4,7 @@ import { MAX_EXECUTION_TIMEOUT_SECONDS } from '../pipeline/executionTimingSettin
 import { planAnalysisTargetBudget } from '../pipeline/targetBudget';
 
 export function getWebviewContent(t: (key: string, ...args: any[]) => string, currentLang: string = 'auto', currentStrategy: string = 'auto', ollamaBaseUrl: string = 'http://127.0.0.1:11434', validationMode: string = 'full', mutationEngine: string = 'builtin', mutationWorkers: number = 2, requireRoleQualification: boolean = false,
-    pipeline: { version: string; specOracle: string; qualityAnalyst?: string; caseTableReview?: string; requirementsFile: string } = { version: 'v1', specOracle: 'auto', qualityAnalyst: 'auto', requirementsFile: '' },
+    pipeline: { version: string; specOracle: string; qualityAnalyst?: string; caseTableReview?: string; edgeVariants?: string; requirementsFile: string } = { version: 'v1', specOracle: 'auto', qualityAnalyst: 'auto', requirementsFile: '' },
     thinkingMode: string = 'provider-default') {
     const attribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const isV2 = pipeline.version === 'v2-case-table';
@@ -449,6 +449,11 @@ export function getWebviewContent(t: (key: string, ...args: any[]) => string, cu
                 <select id="case-table-review">
                     <option value="auto" ${pipeline.caseTableReview === 'off' ? '' : 'selected'}>${t('ui.caseTableReviewAuto')}</option>
                     <option value="off" ${pipeline.caseTableReview === 'off' ? 'selected' : ''}>${t('ui.caseTableReviewOff')}</option>
+                </select>
+                <label for="edge-variants">${t('ui.edgeVariants')}</label>
+                <select id="edge-variants">
+                    <option value="auto" ${pipeline.edgeVariants === 'off' ? '' : 'selected'}>${t('ui.edgeVariantsAuto')}</option>
+                    <option value="off" ${pipeline.edgeVariants === 'off' ? 'selected' : ''}>${t('ui.edgeVariantsOff')}</option>
                 </select>
             </div>
 
@@ -1711,6 +1716,10 @@ export function getWebviewContent(t: (key: string, ...args: any[]) => string, cu
         document.getElementById('case-table-review').onchange = (e) => {
             if (analysisRunning) return;
             vscode.postMessage({ command: 'setPipelineSetting', key: 'caseTableReview', value: e.target.value });
+        };
+        document.getElementById('edge-variants').onchange = (e) => {
+            if (analysisRunning) return;
+            vscode.postMessage({ command: 'setPipelineSetting', key: 'edgeVariants', value: e.target.value });
         };
         document.getElementById('quality-analyst').onchange = (e) => {
             if (analysisRunning) return;

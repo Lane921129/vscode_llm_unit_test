@@ -23,6 +23,8 @@ import { writeDesignFindings } from './designFindings';
 import { OptionalModelFailureRecord, optionalModelRequestFailure, summarizeOptionalModelFailures } from './optionalModelFailure';
 import { CaseTableQualityAssessment, writeCaseTableQuality } from './caseTableQuality';
 import { reviewCaseTable, appendCaseTableReviewReport } from './reviewCaseTable';
+import { EdgeVariantsSetting, generateEdgeVariants } from './caseVariants';
+import { extractDocstringExamples } from './docstringExamples';
 import { CASE_SCENARIO_ROW_LIMIT, getCaseRowCorrectionPrompt, getCaseScenarioPrompt, parseCaseRows } from '../../roles/semanticAnalyzer';
 import { RowStageResult, RowStageOptions, rowTestContext, runRowStage } from './runRowStage';
 import { collectSpecSources, hasSpecSource } from './specSources';
@@ -100,6 +102,8 @@ export interface CaseTablePipelineOptions {
     /** PR #10 Quality Analyst survivor loop (default 'auto'; 'off' disables). */
     qualityAnalyst?: QualityAnalystSetting | boolean;
     caseTableReview?: 'auto' | 'off';
+    /** PR #22: programmatic forgotten edge-variant rows (default 'auto'; 'off' disables). */
+    edgeVariants?: EdgeVariantsSetting;
     /** PR #8 hook passed to the row stage. */
     decideExpected?: RowStageOptions['decideExpected'];
     /** Sidebar result card updates (updateCoverage / updateOutcome with a caseTable summary). */
@@ -280,10 +284,18 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         directory, rows: outcome.rows, source: facts.source, requirements, ask,
         validate: validateProposedRows
     });
-    let finalRows = reviewedRows;
+    const docstringRows = options.edgeVariants === 'off' || options.specOracle === 'off' ? [] : await extractDocstringExamples({
+        rows: reviewedRows, facts, runTool, validateRows: validateProposedRows
+    });
+    const baseRows = [...reviewedRows, ...docstringRows];
+    const variantRows = options.edgeVariants === 'off' ? [] : await generateEdgeVariants({
+        rows: baseRows, facts, runTool, validateRows: validateProposedRows
+    });
+    const preparedRows = [...baseRows, ...variantRows];
+    let finalRows = preparedRows;
     state.rows = finalRows;
     let stage: RowStageResult | undefined;
-    const validBeforeRows = reviewedRows.filter(row => row.status === 'proposed').length;
+    const validBeforeRows = preparedRows.filter(row => row.status === 'proposed').length;
     const spec = collectSpecSources(facts, requirements);
     const specOracleUsed = options.specOracle === 'auto' && hasSpecSource(spec);
     state.specOracleUsed = specOracleUsed;
@@ -295,14 +307,19 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         const runtime = { python: options.pythonExecutable, sourceFile: path.resolve(options.filePath), target: options.funcName,
             importPaths: [...new Set([path.dirname(path.resolve(options.filePath)), path.resolve(options.projectRoot)])],
             artifacts: path.join(directory, ROW_RUN_DIRECTORY), knownSecrets: options.knownSecrets };
-        specDecider = !options.decideExpected && specOracleUsed
-            ? createSpecDecider({ spec, functionName: options.funcName, ask, python: options.pythonExecutable }) : undefined;
+        const needsDecider = specOracleUsed
+            || (options.specOracle !== 'off' && (docstringRows.length > 0 || (variantRows.length > 0 && Boolean(spec.returns?.trim()))));
+        specDecider = !options.decideExpected && needsDecider
+            ? createSpecDecider({
+                spec, functionName: options.funcName, ask, python: options.pythonExecutable,
+                rowsById: new Map(preparedRows.map(r => [r.id, r]))
+            }) : undefined;
         const decideExpected = options.decideExpected ?? specDecider;
         const qualityAnalystEnabled = typeof options.qualityAnalyst === 'boolean'
             ? options.qualityAnalyst
             : readQualityAnalystSetting(options.qualityAnalyst) !== 'off';
         stage = await runRowStage({
-            runtime, facts, rows: reviewedRows, ask, log: options.log,
+            runtime, facts, rows: preparedRows, ask, log: options.log,
             mutation: options.mutation ?? { engine: 'builtin', workers: 2, stageSeconds: 120 },
             qualityAnalyst: qualityAnalystEnabled,
             testFocus,

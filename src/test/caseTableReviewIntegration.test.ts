@@ -22,6 +22,7 @@ test('default case-table review additions execute and receive spec predictions; 
             const roles: string[] = [];
             const result = await runCaseTablePipeline({ filePath: file, funcName: 'inc', projectRoot: directory,
                 outputPath: path.join(directory, 'out'), sessionDate: 'review', specOracle: 'auto', qualityAnalyst: 'off',
+                edgeVariants: 'off',
                 ...(enabled ? {} : { caseTableReview: 'off' as const }),
                 pythonExecutable: resolvePythonExecutable(undefined, path.resolve(__dirname, '../..')), log: () => {},
                 mutation: { engine: 'builtin', workers: 1, stageSeconds: 30 },

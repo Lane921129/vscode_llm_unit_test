@@ -11,13 +11,19 @@
  */
 import { pythonToolPath } from '../pythonTools';
 import { runSpawn } from '../../utils/processRunner';
-import { CasePrediction, CaseRow } from './caseTable';
+import { CaseOutcome, CasePrediction, CaseRow } from './caseTable';
 import { CaptureReport } from './rowExecution';
 import { RowExpectation } from './rowToTest';
 import { observedExpectation } from './runRowStage';
-import { SpecSources, basisVerified } from './specSources';
-import { SPEC_PREDICTION_COUNT, SPEC_PREDICTION_TEMPERATURE, SpecPrediction, getSpecPredictionCorrectionPrompt, getSpecPredictionPrompt, parseSpecPrediction } from '../../roles/specOracle';
+import { SpecSources, basisVerified, hasSpecSource } from './specSources';
+import {
+    RelationPrediction, SPEC_PREDICTION_COUNT, SPEC_PREDICTION_TEMPERATURE, SpecPrediction,
+    getRelationCorrectionPrompt, getRelationPrompt, getSpecPredictionCorrectionPrompt, getSpecPredictionPrompt,
+    parseRelationPrediction, parseSpecPrediction
+} from '../../roles/specOracle';
 import { OptionalModelFailureRecord, optionalModelRequestFailure } from './optionalModelFailure';
+
+const UNEXPECTED_BUILTIN_EXCEPTIONS = new Set(['TypeError', 'AttributeError', 'IndexError', 'KeyError']);
 
 export interface OracleComparison {
     parsed: boolean;
@@ -34,6 +40,19 @@ export interface SpecDeciderOptions {
     compare?: (request: object) => Promise<OracleComparison>;
     python: string;
     k?: number;
+    rowsById?: ReadonlyMap<string, CaseRow>;
+}
+
+export function isUnexpectedBuiltinException(spec: SpecSources, row: CaseRow, capture: CaptureReport): boolean {
+    if (row.origin !== 'variant' && row.category !== 'edge-variant') { return false; }
+    if (capture.actual?.kind !== 'raise' || !UNEXPECTED_BUILTIN_EXCEPTIONS.has(capture.actual.value)) { return false; }
+    const doc = spec.docstring ?? '';
+    const hasReturnContract = Boolean(spec.returns?.trim())
+        || /\bReturns?\s*:/i.test(doc)
+        || /\bReturn\b/i.test(doc)
+        || spec.requirements.some(r => /\breturns?\b/i.test(r.text));
+    if (!hasReturnContract) { return false; }
+    return !doc.includes(capture.actual.value) && !spec.requirements.some(r => r.text.includes(capture.actual!.value));
 }
 
 export function createSpecDecider(options: SpecDeciderOptions) {
@@ -56,8 +75,102 @@ export function createSpecDecider(options: SpecDeciderOptions) {
 
     /** Rows whose spec requests failed for a model reason: they keep the observed value (observed-unconfirmed). */
     const requestFailures: OptionalModelFailureRecord[] = [];
+    const capturedActuals = new Map<string, CaseOutcome>();
+
+    async function predictRelationOnce(originalRow: CaseRow, variantRow: CaseRow): Promise<RelationPrediction | null> {
+        const prompt = getRelationPrompt(options.spec, originalRow, variantRow, options.functionName);
+        const first = await options.ask(prompt.system, prompt.user, { role: 'analyst-spec', temperature: SPEC_PREDICTION_TEMPERATURE });
+        const parsed = parseRelationPrediction(first);
+        if (parsed) { return parsed; }
+        const correction = getRelationCorrectionPrompt(options.spec, originalRow, variantRow, options.functionName, first);
+        return parseRelationPrediction(await options.ask(correction.system, correction.user, { role: 'analyst-spec-correction', temperature: SPEC_PREDICTION_TEMPERATURE }));
+    }
+
+    function applyUnexpectedExceptionFallback(row: CaseRow, capture: CaptureReport, observed: { row: CaseRow; expectation: RowExpectation }): { row: CaseRow; expectation: RowExpectation } {
+        if (isUnexpectedBuiltinException(options.spec, row, capture)) {
+            return { row: { ...observed.row, oracleStatus: 'needs-review', oracleSource: 'unexpected-exception' }, expectation: observed.expectation };
+        }
+        return observed;
+    }
 
     async function decideExpected(row: CaseRow, capture: CaptureReport): Promise<{ row: CaseRow; expectation: RowExpectation | null }> {
+        if (capture.actual) { capturedActuals.set(row.id, capture.actual); }
+        const baseObserved = observedExpectation(row, capture);
+
+        if (row.origin === 'docstring-example' && row.docstringExpected) {
+            const comparison = await compare({ actual: capture.actual, actualMro: capture.exception?.mro ?? [], predictions: [row.docstringExpected] });
+            const recorded: CasePrediction[] = [{ ...row.docstringExpected, basis: 'docstring example', basisVerified: true }];
+            if (comparison.matchesActual) {
+                return {
+                    row: { ...baseObserved.row, predictions: recorded, expected: { ...capture.actual!, source: 'spec', confirmedBySpec: true },
+                        oracleStatus: 'spec-matched', oracleSource: 'docstring-example' },
+                    expectation: baseObserved.expectation
+                };
+            }
+            return {
+                row: { ...baseObserved.row, predictions: recorded, expected: { ...row.docstringExpected, source: 'spec', confirmedBySpec: true },
+                    oracleStatus: 'spec-mismatch', oracleSource: 'docstring-example' },
+                expectation: null
+            };
+        }
+
+        if ((row.origin === 'variant' || row.category === 'edge-variant') && row.parentRowId) {
+            const parentRow = options.rowsById?.get(row.parentRowId);
+            const parentActual = capturedActuals.get(row.parentRowId);
+            if (!hasSpecSource(options.spec) || !parentRow || !parentActual) {
+                return applyUnexpectedExceptionFallback(row, capture, baseObserved);
+            }
+            const relationPredictions: RelationPrediction[] = [];
+            let missingRelation = false;
+            try {
+                for (let attempt = 0; attempt < k; attempt++) {
+                    const pred = await predictRelationOnce(parentRow, row);
+                    if (pred) { relationPredictions.push(pred); } else { missingRelation = true; }
+                }
+            } catch (error) {
+                const reasonCode = optionalModelRequestFailure(error);
+                if (!reasonCode) { throw error; }
+                requestFailures.push({ rowId: row.id, step: 'spec-prediction', reasonCode });
+                return applyUnexpectedExceptionFallback(row, capture, baseObserved);
+            }
+            const recorded: CasePrediction[] = relationPredictions.map(item => ({
+                kind: parentActual.kind, value: `relation:${item.relation}`, basis: item.basis,
+                basisVerified: basisVerified(item.basis, options.spec)
+            }));
+            const observedWithRel = observedExpectation({ ...row, predictions: recorded }, capture);
+            const consistent = !missingRelation && relationPredictions.length === k
+                && relationPredictions.every(item => item.relation === relationPredictions[0].relation);
+            if (!consistent || relationPredictions[0].relation === 'unspecified') {
+                return applyUnexpectedExceptionFallback(row, capture, observedWithRel);
+            }
+            if (!recorded.every(item => item.basisVerified)) {
+                return { row: { ...observedWithRel.row, oracleStatus: 'needs-review', oracleSource: 'relation' }, expectation: observedWithRel.expectation };
+            }
+            const comparison = await compare({ actual: capture.actual, actualMro: capture.exception?.mro ?? [], predictions: [parentActual] });
+            const relation = relationPredictions[0].relation;
+            const contradicts = (relation === 'same' && !comparison.matchesActual) || (relation === 'different' && comparison.matchesActual);
+            if (contradicts) {
+                return {
+                    row: {
+                        ...observedWithRel.row,
+                        ...(relation === 'same' ? { expected: { ...parentActual, source: 'spec' as const, confirmedBySpec: true } } : {}),
+                        oracleStatus: 'spec-mismatch',
+                        oracleSource: 'relation'
+                    },
+                    expectation: null
+                };
+            }
+            return {
+                row: { ...observedWithRel.row, expected: { ...capture.actual!, source: 'spec', confirmedBySpec: true },
+                    oracleStatus: 'spec-matched', oracleSource: 'relation' },
+                expectation: observedWithRel.expectation
+            };
+        }
+
+        if (!hasSpecSource(options.spec)) {
+            return baseObserved;
+        }
+
         const predictions: SpecPrediction[] = [];
         let missing = false;
         try {
@@ -69,7 +182,7 @@ export function createSpecDecider(options: SpecDeciderOptions) {
             const reasonCode = optionalModelRequestFailure(error);
             if (!reasonCode) { throw error; }
             requestFailures.push({ rowId: row.id, step: 'spec-prediction', reasonCode });
-            return observedExpectation(row, capture);
+            return baseObserved;
         }
         const recorded: CasePrediction[] = predictions.map(item => ({ ...item, basisVerified: basisVerified(item.basis, options.spec) }));
         const observed = observedExpectation({ ...row, predictions: recorded }, capture);
@@ -78,15 +191,15 @@ export function createSpecDecider(options: SpecDeciderOptions) {
         if (!comparison.consistent) { return { row: { ...observed.row, oracleStatus: 'prediction-unstable' }, expectation: observed.expectation }; }
         if (!comparison.actualLiteral) { return observed; }
         if (comparison.matchesActual) {
-            return { row: { ...observed.row, expected: { ...capture.actual!, source: 'spec', confirmedBySpec: true }, oracleStatus: 'spec-matched' },
+            return { row: { ...observed.row, expected: { ...capture.actual!, source: 'spec', confirmedBySpec: true }, oracleStatus: 'spec-matched', oracleSource: 'spec-oracle' },
                 expectation: observed.expectation };
         }
         if (recorded.every(item => item.basisVerified)) {
             const spec = predictions[0];
             return { row: { ...observed.row, expected: { kind: spec.kind, value: spec.value, source: 'spec', confirmedBySpec: true },
-                oracleStatus: 'spec-mismatch' }, expectation: null };
+                oracleStatus: 'spec-mismatch', oracleSource: 'spec-oracle' }, expectation: null };
         }
-        return { row: { ...observed.row, oracleStatus: 'needs-review' }, expectation: observed.expectation };
+        return { row: { ...observed.row, oracleStatus: 'needs-review', oracleSource: 'spec-oracle' }, expectation: observed.expectation };
     }
     return Object.assign(decideExpected, { requestFailures });
 }

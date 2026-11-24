@@ -13,11 +13,13 @@ export const CASE_TABLE_VERSION = 'case-table-v1';
 /** Scenario text doubles as test method name/comment source, so it stays short. */
 export const SCENARIO_MAX_LENGTH = 80;
 
-export const CASE_CATEGORIES = ['normal', 'boundary', 'error', 'dependency-failure', 'state'] as const;
+export const CASE_CATEGORIES = ['normal', 'boundary', 'error', 'dependency-failure', 'state', 'edge-variant'] as const;
 export type CaseCategory = typeof CASE_CATEGORIES[number];
 
-export const CASE_ORIGINS = ['analyst', 'reviewer', 'quality-analyst'] as const;
+export const CASE_ORIGINS = ['analyst', 'reviewer', 'quality-analyst', 'variant', 'docstring-example'] as const;
 export type CaseOrigin = typeof CASE_ORIGINS[number];
+export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception'] as const;
+export type SpecMismatchSource = typeof SPEC_MISMATCH_SOURCES[number];
 export const EXPECTED_SOURCES = ['spec', 'observed'] as const;
 export type ExpectedSource = typeof EXPECTED_SOURCES[number];
 export const OUTCOME_KINDS = ['return', 'raise'] as const;
@@ -69,12 +71,17 @@ export interface CaseRow {
     call: CaseCall;
     mocks: CaseMock[];
     requirementId?: string;
+    /** For origin='variant': parent row id and mutation operator name. */
+    parentRowId?: string;
+    operator?: string;
     /** Reviewer flags are recorded and never change the usable gate. */
     reviewFlags?: string[];
     predictions?: CasePrediction[];
+    docstringExpected?: CaseOutcome;
     actual?: CaseOutcome;
     expected?: CaseExpected;
     oracleStatus?: OracleStatus;
+    oracleSource?: SpecMismatchSource;
     status: CaseRowStatus;
     /** Reason code when the row is invalid or failed. */
     reason?: string;

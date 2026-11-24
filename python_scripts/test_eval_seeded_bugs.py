@@ -533,6 +533,100 @@ class TestEvalSeededBugs(unittest.TestCase):
                 self.assertEqual(bug_src, apply_patch(clean_src, bug['patch']))
                 self.assertNotEqual(clean_src, bug_src)
 
+    def test_row_level_detection_rejects_unrelated_html_quote_mismatch(self):
+        from python_scripts.eval_seeded_bugs import evaluate_row_level_detection
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            clean_file = root / 'clean_mod.py'
+            clean_file.write_text(
+                "def html_quote(string):\n"
+                "    return string.replace('&', '&amp;').replace('<', '&lt;').replace('\\n', '&#10;')\n",
+                encoding='utf-8'
+            )
+            target_dir = root / 'bug_result'
+            target_dir.mkdir()
+            # Unrelated spec-mismatch row: clean and bug both return '&amp;' for '&'
+            # Genuine row: clean returns '&#10;' while bug returns '\n'
+            (target_dir / 'case_table.json').write_text(json.dumps({
+                'version': 'case-table-v1',
+                'target': 'html_quote',
+                'rows': [
+                    {
+                        'id': 'C1', 'origin': 'analyst', 'scenario': 'amp', 'category': 'normal',
+                        'call': {'args': "('&',)", 'kwargs': '{}'}, 'mocks': [],
+                        'actual': {'kind': 'return', 'value': "'&amp;'"},
+                        'oracleStatus': 'spec-mismatch', 'oracleSource': 'spec-oracle', 'status': 'captured'
+                    }
+                ]
+            }), encoding='utf-8')
+            unrelated = evaluate_row_level_detection(target_dir, clean_file, 'html_quote', sys.executable)
+            self.assertFalse(unrelated['detectedMismatch'])
+            self.assertEqual(unrelated['caughtRows'], [])
+
+            (target_dir / 'case_table.json').write_text(json.dumps({
+                'version': 'case-table-v1',
+                'target': 'html_quote',
+                'rows': [
+                    {
+                        'id': 'C2', 'origin': 'variant', 'parentRowId': 'C1', 'operator': 'str-trailing-newline',
+                        'scenario': 'newline', 'category': 'edge-variant',
+                        'call': {'args': "('\\n',)", 'kwargs': '{}'}, 'mocks': [],
+                        'actual': {'kind': 'return', 'value': "'\\n'"},
+                        'oracleStatus': 'spec-mismatch', 'oracleSource': 'relation', 'status': 'captured'
+                    }
+                ]
+            }), encoding='utf-8')
+            caught = evaluate_row_level_detection(target_dir, clean_file, 'html_quote', sys.executable)
+            self.assertTrue(caught['detectedMismatch'])
+            self.assertEqual(len(caught['caughtRows']), 1)
+            self.assertEqual(caught['caughtRows'][0]['rowId'], 'C2')
+            self.assertEqual(caught['caughtRows'][0]['oracleSource'], 'relation')
+
+    def test_row_level_detection_replays_rows_that_mock_module_helpers(self):
+        # A row that mocks a module-level helper must be replayed with the clean copy's
+        # dependency facts; otherwise the capture runner reports unknown-dependency and
+        # the row is silently lost (undercounting row-level detection).
+        from python_scripts.eval_seeded_bugs import evaluate_row_level_detection
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            clean_file = root / 'clean_mod.py'
+            clean_file.write_text(
+                "def _decode(value):\n"
+                "    return value\n"
+                "\n"
+                "def split_pair(header):\n"
+                "    user, pwd = _decode(header).split(':', 1)\n"
+                "    return user, pwd\n",
+                encoding='utf-8'
+            )
+            target_dir = root / 'bug_result'
+            target_dir.mkdir()
+            (target_dir / 'case_table.json').write_text(json.dumps({
+                'version': 'case-table-v1',
+                'target': 'split_pair',
+                'rows': [
+                    {
+                        'id': 'C1', 'origin': 'analyst', 'scenario': 'pair', 'category': 'normal',
+                        'call': {'args': "('x',)", 'kwargs': '{}'},
+                        'mocks': [{'dependency': '_decode', 'behavior': 'return', 'value': "'user:pass'"}],
+                        'actual': {'kind': 'return', 'value': "('pass', 'user')"},
+                        'oracleStatus': 'spec-mismatch', 'oracleSource': 'spec-oracle', 'status': 'captured'
+                    },
+                    {
+                        'id': 'C2', 'origin': 'analyst', 'scenario': 'unknown mock', 'category': 'normal',
+                        'call': {'args': "('x',)", 'kwargs': '{}'},
+                        'mocks': [{'dependency': 'not_a_dependency', 'behavior': 'return', 'value': "'a:b'"}],
+                        'actual': {'kind': 'return', 'value': "('b', 'a')"},
+                        'oracleStatus': 'spec-mismatch', 'oracleSource': 'spec-oracle', 'status': 'captured'
+                    }
+                ]
+            }), encoding='utf-8')
+            res = evaluate_row_level_detection(target_dir, clean_file, 'split_pair', sys.executable)
+            self.assertTrue(res['detectedMismatch'])
+            self.assertEqual([r['rowId'] for r in res['caughtRows']], ['C1'])
+            self.assertEqual([r['rowId'] for r in res['replayFailures']], ['C2'])
+            self.assertEqual(res['replayFailures'][0]['reason'], 'unknown-dependency')
+
 
 if __name__ == '__main__':
     unittest.main()

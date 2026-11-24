@@ -301,3 +301,26 @@ test('PR #9: caseTableReview dropdown is shown in v2, hidden in v1, and writes s
     pipelineSelect.onchange?.({ target: { value: 'v1' } });
     assert.equal(v2Settings.style.display, 'none', 'v2-settings must be hidden when switching back to v1');
 });
+
+test('PR #22: edgeVariants dropdown is shown in v2, hidden in v1, and writes setting', () => {
+    const env = createMockEnvironment();
+    const pipelineSelect = env.elements.get('pipeline-version');
+    const v2Settings = env.elements.get('v2-review-settings');
+    const edgeVariantsSelect = env.elements.get('edge-variants');
+    assert.ok(pipelineSelect);
+    assert.ok(v2Settings);
+    assert.ok(edgeVariantsSelect, 'edge-variants dropdown must exist in DOM');
+
+    assert.equal(v2Settings.style.display, 'none');
+    pipelineSelect.value = 'v2-case-table';
+    pipelineSelect.onchange?.({ target: { value: 'v2-case-table' } });
+    assert.equal(v2Settings.style.display, 'block');
+
+    edgeVariantsSelect.value = 'off';
+    edgeVariantsSelect.onchange?.({ target: { value: 'off' } });
+    assert.ok(env.messages.find(m => m.command === 'setPipelineSetting' && m.key === 'edgeVariants' && m.value === 'off'));
+
+    edgeVariantsSelect.value = 'auto';
+    edgeVariantsSelect.onchange?.({ target: { value: 'auto' } });
+    assert.ok(env.messages.find(m => m.command === 'setPipelineSetting' && m.key === 'edgeVariants' && m.value === 'auto'));
+});
