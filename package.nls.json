@@ -58,5 +58,8 @@
   "contributes.configuration.properties.llmUnitTest.targetBudget.description": "Shared total budget per target, never reset by role/strategy changes or retries. Input tokens are estimates per request, not provider billing. Exhaustion retains verified results and marks the run incomplete.",
   "contributes.configuration.properties.llmUnitTest.caseTableReview.description": "v2 only: review input scenarios and record questionable rows.",
   "contributes.configuration.properties.llmUnitTest.caseTableReview.enumDescriptions.0": "Review the case table (default).",
-  "contributes.configuration.properties.llmUnitTest.caseTableReview.enumDescriptions.1": "Do not request a case-table Reviewer."
+  "contributes.configuration.properties.llmUnitTest.caseTableReview.enumDescriptions.1": "Do not request a case-table Reviewer.",
+  "contributes.configuration.properties.llmUnitTest.edgeVariants.description": "v2 only: programmatically generate common forgotten edge-case input variants.",
+  "contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.0": "Generate edge-case variants (default).",
+  "contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1": "Do not generate edge-case variants."
 }

@@ -70,9 +70,27 @@ def exception_reference(exc_type, module):
     return None
 
 
+def _eval_literal_node(node):
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'bytearray':
+        if len(node.args) == 1 and not node.keywords:
+            inner = _eval_literal_node(node.args[0])
+            if isinstance(inner, (bytes, bytearray, list, tuple)):
+                return bytearray(inner)
+        raise ValueError('unsupported bytearray call')
+    if isinstance(node, ast.Tuple):
+        return tuple(_eval_literal_node(elt) for elt in node.elts)
+    if isinstance(node, ast.List):
+        return [_eval_literal_node(elt) for elt in node.elts]
+    if isinstance(node, ast.Set):
+        return {_eval_literal_node(elt) for elt in node.elts}
+    if isinstance(node, ast.Dict):
+        return {_eval_literal_node(k): _eval_literal_node(v) for k, v in zip(node.keys, node.values) if k is not None}
+    return ast.literal_eval(node)
+
+
 def _literal(text, reason):
     try:
-        return ast.literal_eval(text)
+        return _eval_literal_node(ast.parse(str(text).strip(), mode='eval').body)
     except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
         raise CaptureFailure(reason, str(text)[:80])
 

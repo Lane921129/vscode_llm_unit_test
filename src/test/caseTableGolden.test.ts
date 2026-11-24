@@ -31,6 +31,7 @@ const scenarios: Array<{
     qualityAnalyst?: 'auto' | 'off';
     testFocus?: TestFocus;
     caseTableReview?: 'auto' | 'off';
+    edgeVariants?: 'auto' | 'off';
     replies: string[];
 }> = [
     {
@@ -103,6 +104,7 @@ for (const scenario of scenarios) {
             fs.copyFileSync(scenario.source, file);
             const replies = [...scenario.replies];
             const result = await runCaseTablePipeline({ caseTableReview: scenario.caseTableReview ?? 'off',
+                edgeVariants: scenario.edgeVariants ?? 'off',
                 filePath: file, funcName: scenario.target, projectRoot: project, outputPath: path.join(directory, 'out'),
                 sessionDate: 'golden', pythonExecutable: python, specOracle: 'off', qualityAnalyst: scenario.qualityAnalyst ?? 'off',
                 testFocus: scenario.testFocus,

@@ -2,6 +2,11 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-24 PR #22 階段 1（常見遺忘邊界清單）
+- 新增 `python_scripts/case_variants.py` 與 `src/pipeline/caseTable/caseVariants.ts`：依既有列參數字面值與靜態 facts 自動產生常見遺忘邊界變化列（字串換行／空白／大小寫／非 ASCII 同形字元／混用分隔符／空字串、`bytes→bytearray`、`None`、數字分支常數 `c±1` 與 `0`/`-1`、預設參數顯式傳入與布林反向），不呼叫模型。
+- `case_row_validator.py` 與 `case_capture_runner.py` 安全支援 `bytearray(...)` 字面值；變化列經 validator 驗證、去重並依算子優先順序輪流涵蓋參數上限 16 列，`needs-setup` 不產生變化。
+- 新增 `llmUnitTest.edgeVariants`（`auto | off`，預設 `auto`）與進階設定側欄中英文選單，並於 `docs/v2_邊界變化算子說明.md` 記錄各算子之通用測試原則。
+
 ## 2026-11-20 PR #21（供應商暫時性錯誤與選用模型請求失敗不再拖垮目標）
 - 429／503 改為最多 4 次：有 Retry-After（秒數或日期，上限 60 秒）照等，否則 5／10／20 秒加原抖動；等待可取消、不超過剩餘目標預算；408／500／502／504 行為不變。
 - v2 規格預測請求在重試用盡後的模型類失敗（model-api／model-format／timeout）只讓該列沒有規格判斷、沿用觀測值（observed-unconfirmed），目標繼續；取消、預算用盡與非模型錯誤照舊中止。

@@ -55,7 +55,7 @@ test('real v2 quality and off targets update cards and verified batch tiers; cha
             batch.begin(id);
             const result = await runCaseTablePipeline({ filePath: source, funcName: 'inc', projectRoot: directory,
                 outputPath: directory, batchDirectory: output, sessionDate: `quality-${id}`, pythonExecutable: python,
-                qualityAnalyst: 'off', specOracle: 'off', ...(id ? { caseTableReview: 'off' as const } : {}),
+                qualityAnalyst: 'off', specOracle: 'off', edgeVariants: 'off', ...(id ? { caseTableReview: 'off' as const } : {}),
                 log: () => {}, postMessage: message => messages.push(message),
                 onTargetDirectory: report => batch.attach(id, report),
                 mutation: { engine: 'builtin', workers: 1, stageSeconds: 30 },

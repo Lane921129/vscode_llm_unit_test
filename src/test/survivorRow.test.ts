@@ -141,7 +141,7 @@ test('pipeline discards indistinguishable survivor row with survivor-row-indisti
     ];
 
     try {
-        const result = await runCaseTablePipeline({ caseTableReview: 'off',
+        const result = await runCaseTablePipeline({ caseTableReview: 'off', edgeVariants: 'off',
             filePath: path.join(project, 'clamp.py'), funcName: 'clamp_value', projectRoot: project,
             outputPath: path.join(directory, 'out'), sessionDate: 'survivor', pythonExecutable: python,
             specOracle: 'off', qualityAnalyst: true, log: () => undefined,
@@ -196,7 +196,7 @@ test('distinguishable survivor row improves mutation score and is merged', async
     ];
 
     try {
-        const result = await runCaseTablePipeline({ caseTableReview: 'off',
+        const result = await runCaseTablePipeline({ caseTableReview: 'off', edgeVariants: 'off',
             filePath: path.join(project, 'grade.py'), funcName: 'score_grade', projectRoot: project,
             outputPath: path.join(directory, 'out'), sessionDate: 'survivor', pythonExecutable: python,
             specOracle: 'off', qualityAnalyst: true, log: () => undefined,
@@ -249,7 +249,7 @@ test('survivor rows stop at qualityNoImprovementLimit or max 3 attempts', async 
     ];
 
     try {
-        const result = await runCaseTablePipeline({ caseTableReview: 'off',
+        const result = await runCaseTablePipeline({ caseTableReview: 'off', edgeVariants: 'off',
             filePath: path.join(project, 'sign.py'), funcName: 'check_sign', projectRoot: project,
             outputPath: path.join(directory, 'out'), sessionDate: 'survivor', pythonExecutable: python,
             specOracle: 'off', qualityAnalyst: true, log: () => undefined,
@@ -283,7 +283,7 @@ async function runClamp(name: string, qualityReplies: string[]) {
         line({ scenario: 'below low', category: 'boundary', args: '(-1, 0, 10)' })].join('\n'), ...qualityReplies];
     const prompts: string[] = [];
     try {
-        const result = await runCaseTablePipeline({ caseTableReview: 'off',
+        const result = await runCaseTablePipeline({ caseTableReview: 'off', edgeVariants: 'off',
             filePath: path.join(project, 'clamp.py'), funcName: 'clamp_value', projectRoot: project,
             outputPath: path.join(directory, 'out'), sessionDate: 'survivor', pythonExecutable: python,
             specOracle: 'off', qualityAnalyst: true, log: () => undefined,

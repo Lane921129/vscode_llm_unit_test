@@ -23,6 +23,7 @@ import { writeDesignFindings } from './designFindings';
 import { OptionalModelFailureRecord, optionalModelRequestFailure, summarizeOptionalModelFailures } from './optionalModelFailure';
 import { CaseTableQualityAssessment, writeCaseTableQuality } from './caseTableQuality';
 import { reviewCaseTable, appendCaseTableReviewReport } from './reviewCaseTable';
+import { EdgeVariantsSetting, generateEdgeVariants } from './caseVariants';
 import { CASE_SCENARIO_ROW_LIMIT, getCaseRowCorrectionPrompt, getCaseScenarioPrompt, parseCaseRows } from '../../roles/semanticAnalyzer';
 import { RowStageResult, RowStageOptions, rowTestContext, runRowStage } from './runRowStage';
 import { collectSpecSources, hasSpecSource } from './specSources';
@@ -100,6 +101,8 @@ export interface CaseTablePipelineOptions {
     /** PR #10 Quality Analyst survivor loop (default 'auto'; 'off' disables). */
     qualityAnalyst?: QualityAnalystSetting | boolean;
     caseTableReview?: 'auto' | 'off';
+    /** PR #22: programmatic forgotten edge-variant rows (default 'auto'; 'off' disables). */
+    edgeVariants?: EdgeVariantsSetting;
     /** PR #8 hook passed to the row stage. */
     decideExpected?: RowStageOptions['decideExpected'];
     /** Sidebar result card updates (updateCoverage / updateOutcome with a caseTable summary). */
@@ -280,10 +283,14 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         directory, rows: outcome.rows, source: facts.source, requirements, ask,
         validate: validateProposedRows
     });
-    let finalRows = reviewedRows;
+    const variantRows = options.edgeVariants === 'off' ? [] : await generateEdgeVariants({
+        rows: reviewedRows, facts, runTool, validateRows: validateProposedRows
+    });
+    const preparedRows = [...reviewedRows, ...variantRows];
+    let finalRows = preparedRows;
     state.rows = finalRows;
     let stage: RowStageResult | undefined;
-    const validBeforeRows = reviewedRows.filter(row => row.status === 'proposed').length;
+    const validBeforeRows = preparedRows.filter(row => row.status === 'proposed').length;
     const spec = collectSpecSources(facts, requirements);
     const specOracleUsed = options.specOracle === 'auto' && hasSpecSource(spec);
     state.specOracleUsed = specOracleUsed;
@@ -302,7 +309,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             ? options.qualityAnalyst
             : readQualityAnalystSetting(options.qualityAnalyst) !== 'off';
         stage = await runRowStage({
-            runtime, facts, rows: reviewedRows, ask, log: options.log,
+            runtime, facts, rows: preparedRows, ask, log: options.log,
             mutation: options.mutation ?? { engine: 'builtin', workers: 2, stageSeconds: 120 },
             qualityAnalyst: qualityAnalystEnabled,
             testFocus,

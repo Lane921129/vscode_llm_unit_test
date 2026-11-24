@@ -143,14 +143,27 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 | 17 | 移植 #11／#9／#14 與 v2 高品質層 | 已驗收合併主線（06e3e85） | `lane_edition` | 2026-11-17 核對 Git |
 | 18 | 修主線 7 個未列管整合失敗、v2 單列修正、存活突變與 setup 提示補強、已核准提示詞措辭修訂 | **可送驗收**：11/18 過夜 Windows 驗證 golden v1 11/11、v2 5/5（A/B 各 3 次全過），integration 只剩既有 14 個（＋3 父）、HEAD 專屬失敗 0、階段 0 的 7 個全過；未合併、未 push | `pr/18-v2-prompt-fixes`（基底 06e3e85） | 2026-11-17 Claude Code |
 | 19 | 目標清單匯入路徑、開始測試不再隱性跑整個資料夾、單檔勾選、全部清空 | 實作完成；VM 非正式驗證通過，**待使用者 Windows 執行 `log\pr19-windows-verify.cmd`**；未合併、未 push | `pr/19-target-selection`（基底 a16a925） | 2026-11-18 Claude Code |
-| 21 | 429／503 退避加長（Retry-After、5／10／20 秒、最多 4 次）、v2 規格預測與其他選用模型請求失敗只影響該列或該輪 | **可送驗收**：11/20～21 Windows 驗證全過（types／lint／fast 833／related 121／golden v1 11/11、v2 5/5／compile）；未合併、未 push | `pr/21-transient-model-failures`（基底 6961ceb） | 2026-11-21 Claude Code |
+| 21 | 429／503 退避加長（Retry-After、5／10／20 秒、最多 4 次）、v2 規格預測與其他選用模型請求失敗只影響該列或該輪 | **已驗收並合併至主線（1001e7f）** | `lane_edition` | 2026-11-21 Claude Code |
+| 22 | 常見遺忘邊界清單、docstring 範例、關係比對與逐列偵測評估 | 階段 1 完成待續接階段 2；fast 833/54、Python 992 OK、golden 11/5 零差異 | `pr/22-edge-variants`（基底 1001e7f） | 2026-11-24 Antigravity |
 | 20 | 結果資料夾流水號、舊結果相容讀取 | 完成，Windows 指定回歸通過，待使用者驗收；未合併／push | `pr/20-readable-folders`（基底 6961ceb） | 2026-11-19 Codex |
 
 評估集以架構文件 6.1 節為準：BMI、add、markupsafe、validators、learn-python、bottle、車輛管理主程式（排除副本與 `old backup/`）。
 
 ---
 
-## 2. PR #21 供應商暫時性錯誤與選用模型請求失敗（最新）
+## 2. PR #22 常見遺忘邊界清單、docstring 範例與關係比對（最新）
+
+- Agent：Antigravity（Windows 原生）；起點 `lane_edition = 1001e7f`，分支 `pr/22-edge-variants`。無 AOCI MCP，待辦見第 4 節。不合併、不 push、不碰 `main`、不改計畫文件／v1／既有 golden／`eval/historical_bugs`／`eval/seeded_bugs`／`eval/eval_screening` 既有內容。
+- [x] **階段 1：常見遺忘邊界清單**：
+  - 新增 `python_scripts/case_variants.py` 與 `src/pipeline/caseTable/caseVariants.ts`；依 `status === 'proposed'` 且非 `needsSetup` 之既有列參數字面值與 `facts`（參數預設值、型別註記、分支條件常數）產生變化列（`category: 'edge-variant'`、`origin: 'variant'`、記錄 `parentRowId` 與 `operator`）。
+  - 涵蓋字串（`\n`、前後空白、`swapcase`、`upper`、`lower`、`ſ`/`K` 同形字元、空字串、混用分隔符）、`bytes→bytearray(...)`、任一位置／關鍵字參數 `None`、數字分支常數 `c-1`/`c`/`c+1`（float 用相對 `±1e-9`）與 `0`/`-1`、有預設值參數明確傳入預設值與布林反向。去重後依算子優先順序輪流涵蓋不同參數，每個目標上限 16 列。
+  - `case_row_validator.py` 與 `case_capture_runner.py` 安全支援 `bytearray(...)` 字面值；`caseTable.ts`／`caseTableStore.ts`／`caseTable.test.ts` 同步新增與驗證 `edge-variant`、`variant`、`parentRowId`、`operator`。
+  - 新增設定 `llmUnitTest.edgeVariants`（`auto | off`，預設 `auto`）與進階設定側欄中英文選單；於 `docs/v2_邊界變化算子說明.md` 記錄各算子對應的常見錯誤類型與通用測試原則。
+  - 階段 1 驗證（Windows 原生）：`check-types`、`lint`、`test:webview`、`compile` 均 exit 0；`test:fast` Node 833/833、Python 54/54；`test:related`（`caseTable`、`caseVariants`、`sidebarSimplification`、`verificationRunner`、`test_case_variants`）Node 76/76、Python 8/8；`test:golden` v1 11/11、v2 5/5 零差異（既有 5 份 v2 golden 明確 `edgeVariants: 'off'`）；`test:python` 992 tests OK（skipped=4）＋歷史秘密掃描通過。
+
+---
+
+## 2. PR #21 供應商暫時性錯誤與選用模型請求失敗（歷史）
 
 - Agent：Claude Code。shell 是使用者筆電上的 Linux VM（Python 3.10），以下驗證為 VM 非正式結果；沒有 AOCI MCP，待辦見第 4 節。分支 `pr/21-transient-model-failures` 從 `lane_edition` 6961ceb 開立；一個 commit，未合併、未 push。未改 v1／v2 提示詞、通過標準、停止條件，golden 未更新。
 - 修改檔：`src/llm/connectionTimeout.ts`、`src/orchestrator.ts`（生成請求傳入 signal 與剩餘時間）、`src/ui/SidebarProvider.ts`（模型資格探測傳入 signal）、`src/pipeline/caseTable/{optionalModelFailure(新),oracleDecision,reviewCaseTable,runRowStage,runCaseTablePipeline}.ts`；測試 `src/test/{connectionTimeout,caseSpecOracleIntegration,caseRowStageIntegration,caseTableOptionalFailure(新)}.test.ts`。
@@ -1231,6 +1244,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-24（Antigravity／PR #22）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 1001e7f..pr/22-edge-variants --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
+
 - 2026-11-20（Claude Code／PR #21）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 6961ceb..pr/21-transient-model-failures --name-only` 維護一次（新增 `src/pipeline/caseTable/optionalModelFailure.ts`）。未修改 `.codex/`／`.aoci/`。
 - 2026-11-19（Codex／PR #20）：無 AOCI MCP，未呼叫；請具工具能力的 agent 在最終穩定後依 `git diff 6961ceb..pr/20-readable-folders --name-only` 維護一次。未修改 `.codex/`、`.aoci/`。
 
@@ -1346,6 +1361,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-24（Antigravity／PR #22 階段 1，Windows 原生）：從 `lane_edition` (`1001e7f`) 開立 `pr/22-edge-variants`，新增程式化常見遺忘邊界變化產生器（`python_scripts/case_variants.py`、17 種算子、`src/pipeline/caseTable/caseVariants.ts`、`llmUnitTest.edgeVariants` 設定與側欄進階下拉、`docs/v2_邊界變化算子說明.md`）；現有非變化列整合測試與 5 份 v2 golden 情境明確設定 `edgeVariants: 'off'` 維持零差異。Windows 8 項驗證全數通過（`check-types`、`lint`、`test:fast` 833/54、`test:related` 76/8、`test:python` 992 OK/4 skipped + 歷史掃描、`test:webview`、`test:golden` 11/5 零差異、`compile`）。
 
 - 2026-11-21 01:05（Claude Code／PR #21 Windows 驗證分析）：使用者執行 pr21-windows-verify.cmd，六步全 exit 0：fast 833/833＋Python 54、related 121/121、golden v1 11/11、v2 5/5、compile 完成。判定 PR #21 可送驗收。
 
