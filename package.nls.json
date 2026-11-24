@@ -61,5 +61,14 @@
   "contributes.configuration.properties.llmUnitTest.caseTableReview.enumDescriptions.1": "Do not request a case-table Reviewer.",
   "contributes.configuration.properties.llmUnitTest.edgeVariants.description": "v2 only: programmatically generate common forgotten edge-case input variants.",
   "contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.0": "Generate edge-case variants (default).",
-  "contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1": "Do not generate edge-case variants."
+  "contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1": "Do not generate edge-case variants.",
+  "contributes.configuration.properties.llmUnitTest.extendedVariants.description": "v2 only: generate extended input boundary variants (containers, iterators, IEEE floats, ASCII str/bytes).",
+  "contributes.configuration.properties.llmUnitTest.extendedVariants.enumDescriptions.0": "Enable extended variants when edgeVariants is enabled (default).",
+  "contributes.configuration.properties.llmUnitTest.extendedVariants.enumDescriptions.1": "Disable extended variants.",
+  "contributes.configuration.properties.llmUnitTest.callChecks.description": "v2 only: run call-behavior checks (repeat-call, argument-mutation, mock call counts) during capture.",
+  "contributes.configuration.properties.llmUnitTest.callChecks.enumDescriptions.0": "Enable call-behavior checks (default).",
+  "contributes.configuration.properties.llmUnitTest.callChecks.enumDescriptions.1": "Disable call-behavior checks.",
+  "contributes.configuration.properties.llmUnitTest.staticChecks.description": "v2 only: run AST-based static bug checks on the target function.",
+  "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.0": "Enable static bug checks (default).",
+  "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1": "Disable static bug checks."
 }

@@ -2,6 +2,12 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-24 PR #24（Bug 清單擴充：輸入變化、呼叫行為檢查、靜態檢查、通用防護候選）
+- 新增 `data/bug_patterns/extended_catalog.json`（`extended-catalog-v1`）與 `docs/bug清單擴充說明.md`；四處字面值白名單（`case_variants`、`case_row_validator`、`case_capture_runner`、`rowToTest`）一致支援 `iter(<list|tuple>)`、`float('nan')`/`float('inf')`/`float('-inf')` 並每次重新求值。
+- `case_variants.py` 於既有算子後附加 E07～E14 共 16 個擴充算子（每目標上限提高至 24），由 `llmUnitTest.extendedVariants`（預設 `auto`）控制；`edgeVariants: 'off'` 時一併關閉。
+- `case_capture_runner.py` 與 `runRowStage.ts` 新增 `llmUnitTest.callChecks`（預設 `auto`）：實作 `repeatCall`、`argumentMutation`（具 docstring/需求 in-place 關鍵字豁免）與 `mockCalls`（正式測試加 `assert_called`/`call_count`），產出 `call_checks.json` 並附於 `spec_mismatch.md`。
+- 新增純 AST 靜態檢查 `python_scripts/static_bug_checks.py`（`P01`～`P05`、`P07`、`P10`，由 `llmUnitTest.staticChecks` 控制，輸出 `static_findings.json` 並附於 `final_report.md` 與 `spec_mismatch.md`）；擴充 `eval_seeded_bugs.py` 支援 `repeat-call`/`argument-mutation` 重驗與 `staticDetected`；完成獨立腳本 `python_scripts/guard_candidates.py`（O01，待 PR #23 合併後接入）。
+
 ## 2026-11-24 PR #22 階段 3（列層級偵測評估、歷史 bug 整合測試與 edgeVariants golden）
 - `python_scripts/eval_seeded_bugs.py` 的 `analyze` 新增列層級偵測（`rowLevelDetection`）：以 `case_capture_runner.py` 在乾淨版本重跑 `spec-mismatch`／`needs-review` 列，同時報告目標層與列層級偵測率及命中的列與來源；`test_eval_seeded_bugs.py` 補上重現 `html_quote` 無關 mismatch 不計入偵測之測試。
 - 新增 `src/test/historicalEdgeVariantsIntegration.test.ts`：以真實 Python 與固定回覆對 `eval/historical_bugs` 的 `hist_01`（`mac_address` 結尾換行）、`hist_04`（`iban` 小寫）與 `hist_10`（`tob(None)`）驗證產生變化列、執行並僅於 bug 版標記。

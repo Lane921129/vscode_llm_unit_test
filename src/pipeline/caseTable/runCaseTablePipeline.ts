@@ -23,8 +23,9 @@ import { writeDesignFindings } from './designFindings';
 import { OptionalModelFailureRecord, optionalModelRequestFailure, summarizeOptionalModelFailures } from './optionalModelFailure';
 import { CaseTableQualityAssessment, writeCaseTableQuality } from './caseTableQuality';
 import { reviewCaseTable, appendCaseTableReviewReport } from './reviewCaseTable';
-import { EdgeVariantsSetting, generateEdgeVariants } from './caseVariants';
+import { CallChecksSetting, EdgeVariantsSetting, ExtendedVariantsSetting, StaticChecksSetting, generateEdgeVariants } from './caseVariants';
 import { extractDocstringExamples } from './docstringExamples';
+import { formatStaticFindingsMarkdown, runStaticBugChecks, StaticBugFinding, writeStaticFindingsArtifact } from './staticBugChecks';
 import { CASE_SCENARIO_ROW_LIMIT, getCaseRowCorrectionPrompt, getCaseScenarioPrompt, parseCaseRows } from '../../roles/semanticAnalyzer';
 import { RowStageResult, RowStageOptions, rowTestContext, runRowStage } from './runRowStage';
 import { collectSpecSources, hasSpecSource } from './specSources';
@@ -104,6 +105,12 @@ export interface CaseTablePipelineOptions {
     caseTableReview?: 'auto' | 'off';
     /** PR #22: programmatic forgotten edge-variant rows (default 'auto'; 'off' disables). */
     edgeVariants?: EdgeVariantsSetting;
+    /** PR #24: extended input boundary variants (default 'auto'; disabled when edgeVariants is 'off'). */
+    extendedVariants?: ExtendedVariantsSetting;
+    /** PR #24: call-behavior checks during capture (default 'auto'; 'off' disables). */
+    callChecks?: CallChecksSetting;
+    /** PR #24: pure-AST static bug checks on target function (default 'auto'; 'off' disables). */
+    staticChecks?: StaticChecksSetting;
     /** PR #8 hook passed to the row stage. */
     decideExpected?: RowStageOptions['decideExpected'];
     /** Sidebar result card updates (updateCoverage / updateOutcome with a caseTable summary). */
@@ -288,9 +295,19 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         rows: reviewedRows, facts, runTool, validateRows: validateProposedRows
     });
     const baseRows = [...reviewedRows, ...docstringRows];
+    const extendedVariantsSetting: ExtendedVariantsSetting = options.edgeVariants === 'off' ? 'off' : (options.extendedVariants ?? 'auto');
+    const callChecksSetting: CallChecksSetting = options.callChecks ?? 'auto';
+    const staticChecksSetting: StaticChecksSetting = options.staticChecks ?? 'auto';
     const variantRows = options.edgeVariants === 'off' ? [] : await generateEdgeVariants({
-        rows: baseRows, facts, runTool, validateRows: validateProposedRows
+        rows: baseRows, facts, runTool, validateRows: validateProposedRows,
+        extendedVariants: extendedVariantsSetting
     });
+    const staticFindings: StaticBugFinding[] | undefined = staticChecksSetting === 'off'
+        ? undefined
+        : await runStaticBugChecks({ source, target: options.funcName, runTool });
+    if (staticFindings) {
+        writeStaticFindingsArtifact(directory, options.funcName, staticFindings);
+    }
     const preparedRows = [...baseRows, ...variantRows];
     let finalRows = preparedRows;
     state.rows = finalRows;
@@ -318,11 +335,14 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         const qualityAnalystEnabled = typeof options.qualityAnalyst === 'boolean'
             ? options.qualityAnalyst
             : readQualityAnalystSetting(options.qualityAnalyst) !== 'off';
+        const requirementsText = requirements.map(entry => `${entry.id}: ${entry.text}`).join('\n');
         stage = await runRowStage({
             runtime, facts, rows: preparedRows, ask, log: options.log,
             mutation: options.mutation ?? { engine: 'builtin', workers: 2, stageSeconds: 120 },
             qualityAnalyst: qualityAnalystEnabled,
             testFocus,
+            callChecks: callChecksSetting,
+            requirementsText,
             validateRows: validateProposedRows,
             onOptionalModelFailure: record => { optionalFailures.push(record); },
             ...(decideExpected ? { decideExpected } : {})
@@ -376,12 +396,15 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                                 mutation: options.mutation ?? { engine: 'builtin', workers: 2, stageSeconds: 120 },
                                 qualityAnalyst: qualityAnalystEnabled,
                                 testFocus,
+                                callChecks: callChecksSetting,
+                                requirementsText,
                                 validateRows: validateProposedRows,
                                 onOptionalModelFailure: record => { optionalFailures.push(record); },
                                 fileSuffix: '_followup',
                                 initialPassing: stage.passing,
                                 initialSetups: stage.setups,
                                 initialSurvivorRows: stage.survivorRows,
+                                initialCallChecks: stage.callChecks,
                                 ...(decideExpected ? { decideExpected } : {})
                             });
                             finalRows = stage.rows;
@@ -394,7 +417,10 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                 }
             }
         }
-        specMismatch = writeSpecMismatchArtifacts(directory, options.funcName, finalRows, rowTestContext(runtime, facts), stage.setups);
+        specMismatch = writeSpecMismatchArtifacts(directory, options.funcName, finalRows, rowTestContext(runtime, facts), stage.setups, {
+            ...(callChecksSetting !== 'off' ? { callChecks: stage.callChecks ?? [] } : {}),
+            ...(staticFindings ? { staticFindings } : {})
+        });
         options.log(`[v2] spec oracle ${specOracleUsed ? 'on' : 'off'}: ${specMismatch.specMismatchCount} spec mismatches, `
             + `${specMismatch.needsReviewCount} rows need manual review.`);
     }
@@ -430,7 +456,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         + (requirementsCoverage.hasRequirementsFile ? `${requirementsCoverage.covered}/${requirementsCoverage.total} requirements have a passing row.\n`
             : '無需求檔 / No requirements file\n')
         + `See ${REQUIREMENTS_COVERAGE_MD} and ${REQUIREMENTS_COVERAGE_JSON}.\n`
-        + (findings ? `\n## 設計疑點 / Design findings\n\n${findings.length} possible redundant conditions or dead-code findings; see ${DESIGN_FINDINGS_MD}.\n` : ''), 'utf8');
+        + (findings ? `\n## 設計疑點 / Design findings\n\n${findings.length} possible redundant conditions or dead-code findings; see ${DESIGN_FINDINGS_MD}.\n` : '')
+        + (staticFindings ? `\n${formatStaticFindingsMarkdown(staticFindings)}` : ''), 'utf8');
     if (options.caseTableReview !== 'off') { appendCaseTableReviewReport(directory, finalRows); }
     const valid = validBeforeRows;
     options.log(`[v2] case_table.json: ${valid} valid rows, ${reviewedRows.length - valid} invalid rows, `

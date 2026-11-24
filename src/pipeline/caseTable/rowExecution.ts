@@ -30,12 +30,32 @@ export interface CaptureRequestRow {
     mocks: CaseMock[];
 }
 
+export interface ArgumentMutationRecord {
+    param: string;
+    before: string;
+    after: string;
+}
+
+export interface MockCallRecord {
+    dependency: string;
+    count: number;
+    calls: string[];
+}
+
+export interface RepeatCallRecord {
+    first: { kind: 'return' | 'raise'; value: string };
+    second: { kind: 'return' | 'raise'; value: string };
+}
+
 export interface CaptureReport {
     id: string;
     status: 'captured' | 'capture-failed';
     reason?: string;
     actual?: { kind: 'return' | 'raise'; value: string };
     exception?: { name: string; mro: string[]; reference: ExceptionReference | null };
+    repeatCall?: RepeatCallRecord;
+    argumentMutation?: ArgumentMutationRecord[];
+    mockCalls?: MockCallRecord[];
 }
 
 export interface RowRuntime {
@@ -58,9 +78,10 @@ function environment(runtime: RowRuntime): NodeJS.ProcessEnv {
     return buildGeneratedTestEnvironment(process.env, runtime.importPaths);
 }
 
-export async function captureRow(runtime: RowRuntime, row: CaptureRequestRow, dependencies: readonly CaseTableDependency[]): Promise<CaptureReport> {
+export async function captureRow(runtime: RowRuntime, row: CaptureRequestRow, dependencies: readonly CaseTableDependency[],
+    options?: { callChecks?: boolean }): Promise<CaptureReport> {
     const request = { version: 'case-capture-request-v1', file: runtime.sourceFile, target: runtime.target,
-        importPaths: runtime.importPaths, dependencies, row };
+        importPaths: runtime.importPaths, dependencies, row, ...(options?.callChecks ? { callChecks: true } : {}) };
     const run = await runRowProcess(runtime.python, ['-B', pythonToolPath('caseCapture')],
         { cwd: runtime.artifacts, env: environment(runtime), timeout: CAPTURE_TIMEOUT_MS, input: JSON.stringify(request) }, 'capture', { rowId: row.id, knownSecrets: runtime.knownSecrets });
     if (run.code !== 0) { throw runnerCrashed('capture', run.code, { ...run, rowId: row.id, knownSecrets: runtime.knownSecrets }); }

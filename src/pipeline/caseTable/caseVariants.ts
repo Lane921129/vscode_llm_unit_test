@@ -12,8 +12,12 @@ import { CaseTableFacts } from './caseTableFacts';
 export const CASE_VARIANTS_REQUEST_VERSION = 'case-variants-request-v1';
 export const CASE_VARIANTS_VERSION = 'case-variants-v1';
 export const EDGE_VARIANTS_LIMIT = 16;
+export const EXTENDED_VARIANTS_LIMIT = 24;
 
 export type EdgeVariantsSetting = 'auto' | 'off';
+export type ExtendedVariantsSetting = 'auto' | 'off';
+export type CallChecksSetting = 'auto' | 'off';
+export type StaticChecksSetting = 'auto' | 'off';
 
 interface RawVariantEntry {
     id: string;
@@ -36,9 +40,12 @@ export async function generateEdgeVariants(options: {
     facts: CaseTableFacts;
     runTool: PythonToolRunner;
     validateRows: (proposed: CaseRow[]) => Promise<CaseRow[]>;
+    extendedVariants?: ExtendedVariantsSetting;
     limit?: number;
 }): Promise<CaseRow[]> {
-    const { rows, facts, runTool, validateRows, limit = EDGE_VARIANTS_LIMIT } = options;
+    const { rows, facts, runTool, validateRows, extendedVariants = 'off' } = options;
+    const extended = extendedVariants !== 'off';
+    const limit = options.limit ?? (extended ? EXTENDED_VARIANTS_LIMIT : EDGE_VARIANTS_LIMIT);
     const serializedRows = rows.map(row => needsSetup(row.call)
         ? { id: row.id, status: row.status, needsSetup: row.call.needsSetup, mocks: row.mocks }
         : { id: row.id, status: row.status, args: row.call.args, kwargs: row.call.kwargs, mocks: row.mocks });
@@ -47,6 +54,7 @@ export async function generateEdgeVariants(options: {
         rows: serializedRows,
         facts: { parameters: facts.parameters, branches: facts.branches },
         firstIndex: nextCaseRowIndex(rows),
+        extendedVariants: extended,
         limit
     };
     const result = await runTool(pythonToolPath('caseVariants'), [], JSON.stringify(request));

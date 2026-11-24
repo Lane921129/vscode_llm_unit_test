@@ -119,12 +119,25 @@ def target_definition(source, target):
 
 
 def _eval_literal_node(node):
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'bytearray':
-        if len(node.args) == 1 and not node.keywords:
-            inner = _eval_literal_node(node.args[0])
-            if isinstance(inner, (bytes, bytearray, list, tuple)):
-                return bytearray(inner)
-        raise ValueError('unsupported bytearray call')
+    if isinstance(node, ast.Call):
+        if isinstance(node.func, ast.Name):
+            if node.func.id == 'bytearray' and len(node.args) == 1 and not node.keywords:
+                inner = _eval_literal_node(node.args[0])
+                if isinstance(inner, (bytes, bytearray, list, tuple)):
+                    return bytearray(inner)
+                raise ValueError('unsupported bytearray call')
+            if node.func.id == 'iter' and len(node.args) == 1 and not node.keywords:
+                if isinstance(node.args[0], (ast.List, ast.Tuple)):
+                    return iter(_eval_literal_node(node.args[0]))
+                raise ValueError('unsupported iter call')
+            if node.func.id == 'float' and len(node.args) == 1 and not node.keywords:
+                inner = _eval_literal_node(node.args[0])
+                if isinstance(inner, str) and inner in ('nan', 'inf', '-inf'):
+                    return float(inner)
+                raise ValueError('unsupported float call')
+            if node.func.id == 'set' and not node.args and not node.keywords:
+                return set()
+        raise ValueError('unsupported call in literal')
     if isinstance(node, ast.Tuple):
         return tuple(_eval_literal_node(elt) for elt in node.elts)
     if isinstance(node, ast.List):

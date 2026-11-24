@@ -7,8 +7,11 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { CaseRow, needsSetup } from './caseTable';
 import { buildCaseTableTestFile, buildRowTestMethod, RowTestContext } from './rowToTest';
+import { RowCallCheckRecord } from './runRowStage';
+import { formatStaticFindingsMarkdown, StaticBugFinding } from './staticBugChecks';
 
 export const SPEC_MISMATCH_TEST_FILE = 'test_spec_mismatch.py';
+export const CALL_CHECKS_FILE = 'call_checks.json';
 const BUILTIN_EXCEPTIONS = new Set(['ArithmeticError', 'AssertionError', 'AttributeError', 'Exception', 'FileNotFoundError', 'ImportError',
     'IndexError', 'KeyError', 'LookupError', 'NotImplementedError', 'OSError', 'OverflowError', 'PermissionError', 'RecursionError',
     'RuntimeError', 'StopIteration', 'TimeoutError', 'TypeError', 'UnicodeError', 'ValueError', 'ZeroDivisionError']);
@@ -24,7 +27,8 @@ function input(row: CaseRow): string {
 }
 
 export function writeSpecMismatchArtifacts(directory: string, target: string, rows: readonly CaseRow[], context: RowTestContext,
-    setups: ReadonlyMap<string, string>): SpecMismatchSummary {
+    setups: ReadonlyMap<string, string>,
+    extras?: { callChecks?: readonly RowCallCheckRecord[]; staticFindings?: readonly StaticBugFinding[] }): SpecMismatchSummary {
     const mismatches = rows.filter(row => row.oracleStatus === 'spec-mismatch');
     const review = rows.filter(row => row.oracleStatus === 'needs-review');
     const entry = (row: CaseRow) => ({ id: row.id, scenario: row.scenario, category: row.category, input: input(row),
@@ -45,14 +49,42 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
                 + `${cell(row.predictions?.[0]?.basis ?? '-')}${row.predictions?.length && row.predictions.every(item => item.basisVerified) ? '' : ' (unverified)'} | `
                 + `${row.actual ? `${row.actual.kind} ${cell(row.actual.value)}` : '-'} |`;
         })] : ['(none)'];
-    fs.writeFileSync(path.join(directory, 'spec_mismatch.md'), [
+    const mdParts = [
         `# Spec mismatch: ${target}`, '',
         'Rows where every prediction agreed, the quoted basis exists in the specification, and the real result differs.',
         'These rows are not in the formal tests; their spec values are in test_spec_mismatch.py.', '',
         ...table(mismatches, true), '', '## Needs manual review', '',
         'Predictions agreed but the basis could not be found in the docstring or requirements; the formal test uses the observed value.', '',
         ...table(review, false), ''
-    ].join('\n'), 'utf8');
+    ];
+    if (extras?.callChecks) {
+        fs.writeFileSync(path.join(directory, CALL_CHECKS_FILE), JSON.stringify({
+            version: 'call-checks-v1', target, rows: [...extras.callChecks]
+        }, null, 2) + '\n', 'utf8');
+        const hints: string[] = [];
+        for (const rec of extras.callChecks) {
+            if (rec.repeatCall) {
+                hints.push(`- \`${rec.rowId}\` repeat-call: first \`${rec.repeatCall.first.kind} ${rec.repeatCall.first.value}\` vs second \`${rec.repeatCall.second.kind} ${rec.repeatCall.second.value}\``);
+            }
+            if (rec.argumentMutation?.length) {
+                for (const m of rec.argumentMutation) {
+                    hints.push(`- \`${rec.rowId}\` argument-mutation (\`${m.param}\`): \`${cell(m.before)}\` -> \`${cell(m.after)}\``);
+                }
+            }
+            if (rec.mockCalls?.length) {
+                for (const mc of rec.mockCalls) {
+                    if (mc.count === 0) {
+                        hints.push(`- \`${rec.rowId}\` mock \`${mc.dependency}\` was never called (count=0)`);
+                    }
+                }
+            }
+        }
+        mdParts.push('## 呼叫行為提示', '', ...(hints.length ? hints : ['(none)']), '');
+    }
+    if (extras?.staticFindings) {
+        mdParts.push(formatStaticFindingsMarkdown(extras.staticFindings));
+    }
+    fs.writeFileSync(path.join(directory, 'spec_mismatch.md'), mdParts.join('\n'), 'utf8');
     let testFile: string | null = null;
     const methods = mismatches.filter(row => row.expected && (!needsSetup(row.call) || setups.has(row.id)) && (context.methodKind !== 'instance' || setups.has(row.id)))
         .map(row => buildRowTestMethod(row, context, { kind: row.expected!.kind, value: row.expected!.value,

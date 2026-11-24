@@ -18,11 +18,13 @@ operator priority while rotating across parameters.
 """
 import ast
 import json
+import math
 import sys
 
 REQUEST_VERSION = 'case-variants-request-v1'
 REPORT_VERSION = 'case-variants-v1'
 DEFAULT_LIMIT = 16
+EXTENDED_DEFAULT_LIMIT = 24
 MAX_SCENARIO_LENGTH = 80
 
 # Ordered from highest to lowest priority.
@@ -44,6 +46,23 @@ OPERATOR_PRIORITY = (
     'num-branch-plus-one',
     'num-zero',
     'num-minus-one',
+    # PR #24 extended operators (appended after PR #22 operators)
+    'seq-empty',
+    'seq-single',
+    'list-to-iterator',
+    'list-to-tuple',
+    'tuple-to-list',
+    'num-int-to-float',
+    'num-negate',
+    'num-large',
+    'float-nan',
+    'float-inf',
+    'bool-as-int',
+    'dict-drop-key',
+    'seq-duplicate',
+    'seq-reverse',
+    'str-to-bytes',
+    'bytes-to-str',
 )
 _OPERATOR_RANK = {op: idx for idx, op in enumerate(OPERATOR_PRIORITY)}
 
@@ -68,19 +87,38 @@ class RequestError(Exception):
     pass
 
 
+class _IterLiteral:
+    """Internal representation of an `iter([...])` call for formatting and deduplication."""
+    def __init__(self, items):
+        self.items = list(items)
+
+
 def safe_eval_literal(text):
-    """Evaluate Python literal text, also allowing bytearray(b'...') / bytearray([...])."""
+    """Evaluate Python literal text, allowing bytearray(...), iter(<list|tuple>), and float('nan'|'inf'|'-inf')."""
     node = ast.parse(text.strip(), mode='eval').body
     return _eval_ast_node(node)
 
 
 def _eval_ast_node(node):
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'bytearray':
-        if len(node.args) == 1 and not node.keywords:
-            inner = _eval_ast_node(node.args[0])
-            if isinstance(inner, (bytes, bytearray, list, tuple)):
-                return bytearray(inner)
-        raise ValueError('unsupported bytearray call')
+    if isinstance(node, ast.Call):
+        if isinstance(node.func, ast.Name):
+            if node.func.id == 'bytearray' and len(node.args) == 1 and not node.keywords:
+                inner = _eval_ast_node(node.args[0])
+                if isinstance(inner, (bytes, bytearray, list, tuple)):
+                    return bytearray(inner)
+                raise ValueError('unsupported bytearray call')
+            if node.func.id == 'iter' and len(node.args) == 1 and not node.keywords:
+                if isinstance(node.args[0], (ast.List, ast.Tuple)):
+                    return iter(_eval_ast_node(node.args[0]))
+                raise ValueError('unsupported iter call')
+            if node.func.id == 'float' and len(node.args) == 1 and not node.keywords:
+                inner = _eval_ast_node(node.args[0])
+                if isinstance(inner, str) and inner in ('nan', 'inf', '-inf'):
+                    return float(inner)
+                raise ValueError('unsupported float call')
+            if node.func.id == 'set' and not node.args and not node.keywords:
+                return set()
+        raise ValueError('unsupported call in literal')
     if isinstance(node, ast.Tuple):
         return tuple(_eval_ast_node(elt) for elt in node.elts)
     if isinstance(node, ast.List):
@@ -94,14 +132,28 @@ def _eval_ast_node(node):
 
 def format_literal(value):
     """Format a Python value back to literal source accepted by safe_eval_literal and Python."""
+    if isinstance(value, _IterLiteral):
+        return f'iter({format_literal(value.items)})'
     if isinstance(value, bytearray):
         return f'bytearray({repr(bytes(value))})'
+    if isinstance(value, float):
+        if math.isnan(value):
+            return "float('nan')"
+        if math.isinf(value):
+            return "float('inf')" if value > 0 else "float('-inf')"
+        return repr(value)
     if isinstance(value, tuple):
         if len(value) == 0:
             return '()'
         if len(value) == 1:
             return f'({format_literal(value[0])},)'
         return '(' + ', '.join(format_literal(v) for v in value) + ')'
+    if isinstance(value, list):
+        return '[' + ', '.join(format_literal(v) for v in value) + ']'
+    if isinstance(value, set):
+        if not value:
+            return 'set()'
+        return '{' + ', '.join(format_literal(v) for v in value) + '}'
     if isinstance(value, dict):
         items = [f'{format_literal(k)}: {format_literal(v)}' for k, v in value.items()]
         return '{' + ', '.join(items) + '}'
@@ -110,11 +162,15 @@ def format_literal(value):
 
 def _canonical_key(value):
     """Type-preserving canonical key for deduplicating call arguments."""
+    if isinstance(value, _IterLiteral):
+        return ('iter', tuple(_canonical_key(v) for v in value.items))
     if isinstance(value, bool):
         return ('bool', value)
     if isinstance(value, int):
         return ('int', value)
     if isinstance(value, float):
+        if math.isnan(value):
+            return ('float', 'nan')
         return ('float', repr(value))
     if isinstance(value, bytearray):
         return ('bytearray', bytes(value))
@@ -126,8 +182,10 @@ def _canonical_key(value):
         return ('tuple', tuple(_canonical_key(v) for v in value))
     if isinstance(value, list):
         return ('list', tuple(_canonical_key(v) for v in value))
+    if isinstance(value, set):
+        return ('set', tuple(sorted((_canonical_key(v) for v in value), key=repr)))
     if isinstance(value, dict):
-        return ('dict', tuple(sorted((_canonical_key(k), _canonical_key(v)) for k, v in value.items())))
+        return ('dict', tuple(sorted(((_canonical_key(k), _canonical_key(v)) for k, v in value.items()), key=repr)))
     return (type(value).__qualname__, repr(value))
 
 
@@ -212,7 +270,85 @@ def _number_mutations(val, branch_constants, annotation=None):
     return [(op, v) for op, v in out if _canonical_key(v) != _canonical_key(val)]
 
 
-def _value_mutations(val, branch_constants, annotation=None):
+def _extended_value_mutations(val):
+    out = []
+    if isinstance(val, list):
+        if len(val) > 0:
+            out.append(('seq-empty', []))
+        if len(val) >= 2:
+            out.append(('seq-single', [val[0]]))
+        out.append(('list-to-iterator', _IterLiteral(val)))
+        out.append(('list-to-tuple', tuple(val)))
+        if len(val) >= 1:
+            out.append(('seq-duplicate', [val[0]] + list(val)))
+        if len(val) >= 2:
+            rev = list(reversed(val))
+            if rev != val:
+                out.append(('seq-reverse', rev))
+    elif isinstance(val, tuple):
+        if len(val) > 0:
+            out.append(('seq-empty', ()))
+        if len(val) >= 2:
+            out.append(('seq-single', (val[0],)))
+        out.append(('list-to-iterator', _IterLiteral(val)))
+        out.append(('tuple-to-list', list(val)))
+        if len(val) >= 1:
+            out.append(('seq-duplicate', (val[0],) + val))
+        if len(val) >= 2:
+            rev = tuple(reversed(val))
+            if rev != val:
+                out.append(('seq-reverse', rev))
+    elif isinstance(val, set):
+        if len(val) > 0:
+            out.append(('seq-empty', set()))
+        if len(val) >= 2:
+            first_elem = sorted(val, key=repr)[0]
+            out.append(('seq-single', {first_elem}))
+    elif isinstance(val, dict):
+        if len(val) > 0:
+            out.append(('seq-empty', {}))
+        try:
+            ordered_keys = sorted(val.keys())
+        except TypeError:
+            ordered_keys = list(val.keys())
+        if len(val) >= 2:
+            first_key = ordered_keys[0]
+            out.append(('seq-single', {first_key: val[first_key]}))
+        if len(val) >= 1:
+            drop_key = ordered_keys[0]
+            out.append(('dict-drop-key', {k: v for k, v in val.items() if k != drop_key}))
+    elif isinstance(val, bool):
+        out.append(('bool-as-int', 1 if val else 0))
+    elif isinstance(val, int):
+        out.append(('num-int-to-float', float(val)))
+        if val != 0:
+            out.append(('num-negate', -val))
+        if val != 1000000000000000000:
+            out.append(('num-large', 1000000000000000000))
+        if val == 0:
+            out.append(('bool-as-int', False))
+        elif val == 1:
+            out.append(('bool-as-int', True))
+    elif isinstance(val, float):
+        if not math.isnan(val) and not math.isinf(val) and val != 0.0:
+            out.append(('num-negate', -val))
+        if val != 1000000000000000000:
+            out.append(('num-large', 1000000000000000000))
+        if not math.isnan(val):
+            out.append(('float-nan', float('nan')))
+        if not (math.isinf(val) and val > 0):
+            out.append(('float-inf', float('inf')))
+    elif isinstance(val, str):
+        if val.isascii():
+            out.append(('str-to-bytes', val.encode('ascii')))
+    elif isinstance(val, (bytes, bytearray)):
+        raw = bytes(val)
+        if all(b < 128 for b in raw):
+            out.append(('bytes-to-str', raw.decode('ascii')))
+    return out
+
+
+def _value_mutations(val, branch_constants, annotation=None, extended=False):
     out = []
     if isinstance(val, str):
         out.extend(_string_mutations(val))
@@ -224,6 +360,8 @@ def _value_mutations(val, branch_constants, annotation=None):
         out.extend(_number_mutations(val, branch_constants, annotation))
     if val is not None:
         out.append(('arg-none', None))
+    if extended:
+        out.extend(_extended_value_mutations(val))
     return out
 
 
@@ -260,7 +398,9 @@ def generate_variants(request):
     first_index = request.get('firstIndex', 1)
     if not isinstance(first_index, int) or first_index < 1:
         raise RequestError('invalid-first-index')
-    limit = request.get('limit', DEFAULT_LIMIT)
+    extended = bool(request.get('extendedVariants', False))
+    default_limit = EXTENDED_DEFAULT_LIMIT if extended else DEFAULT_LIMIT
+    limit = request.get('limit', default_limit)
     if not isinstance(limit, int) or limit < 0:
         raise RequestError('invalid-limit')
 
@@ -327,7 +467,7 @@ def generate_variants(request):
             p_name = p_info['name'] if p_info else f'arg{pos_idx}'
             annotation = p_info.get('annotation') if p_info else None
             param_key = f'pos:{pos_idx}'
-            for op, new_val in _value_mutations(val, branch_constants, annotation):
+            for op, new_val in _value_mutations(val, branch_constants, annotation, extended=extended):
                 new_args = args_val[:pos_idx] + (new_val,) + args_val[pos_idx + 1:]
                 add_candidate(param_key, parent_idx, row, op, new_args, dict(kwargs_val), p_name)
 
@@ -336,7 +476,7 @@ def generate_variants(request):
             p_info = _param_info_by_name(parameters, kw_name)
             annotation = p_info.get('annotation') if p_info else None
             param_key = f'kw:{kw_name}'
-            for op, new_val in _value_mutations(val, branch_constants, annotation):
+            for op, new_val in _value_mutations(val, branch_constants, annotation, extended=extended):
                 new_kwargs = dict(kwargs_val)
                 new_kwargs[kw_name] = new_val
                 add_candidate(param_key, parent_idx, row, op, args_val, new_kwargs, kw_name)

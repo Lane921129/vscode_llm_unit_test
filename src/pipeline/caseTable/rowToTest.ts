@@ -29,6 +29,8 @@ export interface RowExpectation {
     value: string;
     /** How the test names the raised class; null falls back to Exception plus a name check. */
     exceptionReference?: ExceptionReference | null;
+    /** Optional observed mock call counts for formal test assertions (PR #24 Section 3.3). */
+    mockCalls?: readonly { dependency: string; count: number; calls: string[] }[];
 }
 
 export const ROW_TEST_CLASS = 'TestCaseTable';
@@ -48,10 +50,11 @@ function exceptionExpression(name: string): string {
     return name.includes('.') ? `target_module.${name}` : name;
 }
 
-function patchLines(row: CaseRow, context: RowTestContext): { open: string[]; configure: string[] } {
+function patchLines(row: CaseRow, context: RowTestContext): { open: string[]; configure: string[]; depVars: Map<string, string> } {
     const byName = new Map(context.dependencies.map(dependency => [dependency.name, dependency]));
     const roots = new Map<string, { variable: string; create: boolean }>();
     const configure: string[] = [];
+    const depVars = new Map<string, string>();
     for (const entry of row.mocks) {
         const dependency = byName.get(entry.dependency);
         if (!dependency) { throw new Error(`row-test-unknown-dependency: ${entry.dependency}`); }
@@ -60,13 +63,14 @@ function patchLines(row: CaseRow, context: RowTestContext): { open: string[]; co
         const chain = dependency.chain.map(step => step === '()' ? '.return_value' : `.${step}`).join('');
         const assigned = entry.behavior === 'raise' ? `side_effect = ${exceptionExpression(entry.value)}` : `return_value = ${entry.value}`;
         configure.push(`${root.variable}${chain}.${assigned}`);
+        depVars.set(entry.dependency, `${root.variable}${chain}`);
     }
     const open = [...roots.entries()].map(([patch, root]) => {
         const parts = patch.split('.');
         const parent = parts.length > 1 ? `target_module.${parts.slice(0, -1).join('.')}` : 'target_module';
         return `mock.patch.object(${parent}, '${parts[parts.length - 1]}'${root.create ? ', create=True' : ''}) as ${root.variable}`;
     });
-    return { open, configure };
+    return { open, configure, depVars };
 }
 
 function callExpression(row: CaseRow, context: RowTestContext): string {
@@ -83,7 +87,7 @@ export function buildRowTestMethod(row: CaseRow, context: RowTestContext, expect
     const body: string[] = [];
     const indent = (lines: string[], depth: number) => lines.map(line => line ? ' '.repeat(depth) + line : line);
     if (setup) { body.push(...setup.replace(/\r\n?/g, '\n').split('\n').map(line => line.replace(/\s+$/, ''))); }
-    const { open, configure } = patchLines(row, context);
+    const { open, configure, depVars } = patchLines(row, context);
     const call = callExpression(row, context);
     const inner: string[] = [...configure];
     let assertion: string[] = [];
@@ -95,9 +99,23 @@ export function buildRowTestMethod(row: CaseRow, context: RowTestContext, expect
         if (!reference) { assertion = [`self.assertEqual(type(raised.exception).__name__, ${JSON.stringify(expected.value)})`]; }
     } else {
         inner.push(`result = ${call}`);
-        assertion = expected.value.startsWith('ValidationError(')
-            ? [`self.assertEqual(repr(result), ${JSON.stringify(expected.value)})`]
-            : [`self.assertEqual(result, ${expected.value})`];
+        if (expected.value === "float('nan')" || expected.value === 'float("nan")') {
+            assertion = ['self.assertTrue(math.isnan(result))'];
+        } else if (expected.value.startsWith('ValidationError(')) {
+            assertion = [`self.assertEqual(repr(result), ${JSON.stringify(expected.value)})`];
+        } else {
+            assertion = [`self.assertEqual(result, ${expected.value})`];
+        }
+    }
+    if (expected.mockCalls?.length) {
+        for (const mc of expected.mockCalls) {
+            const expr = depVars.get(mc.dependency);
+            if (!expr) { continue; }
+            if (mc.count > 0) {
+                inner.push(`${expr}.assert_called()`);
+            }
+            inner.push(`self.assertEqual(${expr}.call_count, ${mc.count})`);
+        }
     }
     if (open.length) {
         body.push(`with ${open.join(', ')}:`, ...indent(inner, 4));
@@ -112,9 +130,11 @@ export function buildCaseTableTestFile(context: RowTestContext, methods: readonl
     if (!PYTHON_NAME.test(context.moduleName) || context.moduleName.includes('.')) {
         throw new Error(`row-test-invalid-module: ${context.moduleName}`);
     }
+    const needsMath = methods.some(m => m.includes('math.isnan('));
     return [
         'import unittest',
         'from unittest import mock',
+        ...(needsMath ? ['import math'] : []),
         ...(context.isAsync ? ['import asyncio'] : []),
         `import ${context.moduleName} as target_module`,
         '',

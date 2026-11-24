@@ -589,6 +589,8 @@ def evaluate_row_level_detection(target_dir: Path,
         bug_actual = row.get('actual')
         if not bug_actual:
             continue
+        oracle_source = row.get('oracleSource') or ('docstring-example' if row.get('origin') == 'docstring-example' else 'spec-oracle')
+        needs_call_checks = oracle_source in ('repeat-call', 'argument-mutation')
         req = {
             'version': 'case-capture-request-v1',
             'file': str(clean_source_file),
@@ -600,7 +602,8 @@ def evaluate_row_level_detection(target_dir: Path,
                 'args': call['args'],
                 'kwargs': call['kwargs'],
                 'mocks': row.get('mocks', []),
-            }
+            },
+            **({'callChecks': True} if needs_call_checks else {})
         }
         try:
             proc = subprocess.run(
@@ -618,12 +621,19 @@ def evaluate_row_level_detection(target_dir: Path,
             replay_failures.append({'rowId': row.get('id'), 'reason': rep.get('reason') or rep.get('status') or 'no-report',
                                     'detail': str(rep.get('detail') or '')[:200]})
             continue
-        if rep.get('actual') != bug_actual:
-            source = row.get('oracleSource') or ('docstring-example' if row.get('origin') == 'docstring-example' else 'spec-oracle')
+        caught = False
+        if oracle_source == 'repeat-call':
+            caught = not bool(rep.get('repeatCall'))
+        elif oracle_source == 'argument-mutation':
+            caught = not bool(rep.get('argumentMutation'))
+        else:
+            caught = rep.get('actual') != bug_actual
+
+        if caught:
             caught_rows.append({
                 'rowId': row.get('id'),
                 'oracleStatus': oracle_status,
-                'oracleSource': source,
+                'oracleSource': oracle_source,
                 'cleanActual': rep.get('actual'),
                 'bugActual': bug_actual
             })
@@ -639,6 +649,93 @@ def evaluate_row_level_detection(target_dir: Path,
         'caughtRows': caught_rows,
         'replayFailures': replay_failures
     }
+
+
+def _map_clean_line_to_bug_line(clean_line: int, patch_text: str) -> int | None:
+    """Map a 1-based line number in clean source to the corresponding bug source line using unified diff hunks."""
+    if not patch_text:
+        return clean_line
+    offset = 0
+    hunk_re = re.compile(r'^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@')
+    lines = patch_text.splitlines()
+    idx = 0
+    while idx < len(lines):
+        m = hunk_re.match(lines[idx])
+        if not m:
+            idx += 1
+            continue
+        old_start = int(m.group(1))
+        old_count = int(m.group(2)) if m.group(2) is not None else 1
+        new_count = int(m.group(4)) if m.group(4) is not None else 1
+        if clean_line < old_start:
+            return clean_line + offset
+        if old_start <= clean_line < old_start + old_count:
+            # Walk inside hunk to see if clean_line was unchanged or deleted
+            cur_old = old_start
+            cur_new = int(m.group(3))
+            idx += 1
+            while idx < len(lines) and not lines[idx].startswith('@@ '):
+                ln = lines[idx]
+                if ln.startswith(' ') or ln == '':
+                    if cur_old == clean_line:
+                        return cur_new
+                    cur_old += 1
+                    cur_new += 1
+                elif ln.startswith('-'):
+                    if cur_old == clean_line:
+                        return None
+                    cur_old += 1
+                elif ln.startswith('+'):
+                    cur_new += 1
+                idx += 1
+            return None
+        offset += (new_count - old_count)
+        idx += 1
+    return clean_line + offset
+
+
+def evaluate_static_detection(target_dir: Path | None,
+                              clean_source_file: Path,
+                              bug_source_file: Path | None,
+                              target: str,
+                              patch_text: str = '') -> dict[str, Any]:
+    """True when a static finding rule appears on the bug copy at a line not matched on the clean copy."""
+    from static_bug_checks import check_target_source
+    if not clean_source_file.is_file():
+        return {'staticDetected': False, 'matchedRules': []}
+    clean_findings = check_target_source(clean_source_file.read_text(encoding='utf-8'), target)
+
+    bug_findings: list[dict[str, Any]] = []
+    loaded_from_artifact = False
+    if target_dir is not None:
+        sf_path = target_dir / 'static_findings.json'
+        if not sf_path.is_file():
+            subs = list(target_dir.glob('**/static_findings.json'))
+            if subs:
+                sf_path = subs[0]
+        if sf_path.is_file():
+            try:
+                data = json.loads(sf_path.read_text(encoding='utf-8'))
+                if isinstance(data.get('findings'), list):
+                    bug_findings = data['findings']
+                    loaded_from_artifact = True
+            except Exception:
+                pass
+    if not loaded_from_artifact:
+        if bug_source_file is not None and bug_source_file.is_file():
+            bug_findings = check_target_source(bug_source_file.read_text(encoding='utf-8'), target)
+        elif patch_text:
+            bug_src = apply_patch(clean_source_file.read_text(encoding='utf-8'), patch_text)
+            bug_findings = check_target_source(bug_src, target)
+
+    clean_mapped = set()
+    for cf in clean_findings:
+        mapped = _map_clean_line_to_bug_line(cf['line'], patch_text)
+        if mapped is not None:
+            clean_mapped.add((cf['rule'], mapped))
+
+    matched = [bf for bf in bug_findings if (bf.get('rule'), bf.get('line')) not in clean_mapped]
+    return {'staticDetected': bool(matched), 'matchedRules': matched}
 
 
 def analyze_seeded_bugs(clean_dir: Path | str,
@@ -672,6 +769,7 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         needs_review_detected_count = 0
         row_level_mismatch_count = 0
         row_level_review_count = 0
+        static_detected_count = 0
         written_as_correct_count = 0
         clean_unavailable_count = 0
         no_test_count = 0
@@ -716,6 +814,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                 spec_info = extract_spec_mismatch_info(target_dir) if is_v2 else {'hasSpecInfo': False, 'detectedMismatch': False, 'detectedNeedsReview': False}
                 row_level = (evaluate_row_level_detection(target_dir, clean_dir / source_file, target, python)
                              if is_v2 else {'detectedMismatch': False, 'detectedNeedsReview': False, 'caughtRows': []})
+                static_info = (evaluate_static_detection(target_dir, clean_dir / source_file, None, target, bug.get('patch', ''))
+                               if is_v2 else {'staticDetected': False, 'matchedRules': []})
                 if is_v2:
                     if spec_info['detectedMismatch']:
                         spec_mismatch_detected_count += 1
@@ -725,6 +825,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                         row_level_mismatch_count += 1
                     if row_level['detectedNeedsReview']:
                         row_level_review_count += 1
+                    if static_info['staticDetected']:
+                        static_detected_count += 1
 
                 # 2. Bug written as correct answer
                 test_file = find_formal_test_file(target_dir)
@@ -743,7 +845,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                         'writtenAsCorrect': False,
                         'detectedMismatch': spec_info['detectedMismatch'] if is_v2 else 'N/A',
                         'detectedNeedsReview': spec_info['detectedNeedsReview'] if is_v2 else 'N/A',
-                        'rowLevelDetection': row_level if is_v2 else 'N/A'
+                        'rowLevelDetection': row_level if is_v2 else 'N/A',
+                        'staticDetected': static_info['staticDetected'] if is_v2 else 'N/A'
                     })
                     continue
 
@@ -804,7 +907,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                     'writtenAsCorrect': written_as_correct,
                     'detectedMismatch': spec_info['detectedMismatch'] if is_v2 else 'N/A',
                     'detectedNeedsReview': spec_info['detectedNeedsReview'] if is_v2 else 'N/A',
-                    'rowLevelDetection': row_level if is_v2 else 'N/A'
+                    'rowLevelDetection': row_level if is_v2 else 'N/A',
+                    'staticDetected': static_info['staticDetected'] if is_v2 else 'N/A'
                 })
 
         # 3. False positive rate on clean copy
@@ -843,6 +947,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
             'rowLevelMismatchDetectionRatio': (f"{row_level_mismatch_count}/{eval_count}" if is_v2 else 'N/A'),
             'rowLevelNeedsReviewDetectionRate': (round(row_level_review_count / eval_count, 4) if is_v2 else 'N/A'),
             'rowLevelNeedsReviewDetectionRatio': (f"{row_level_review_count}/{eval_count}" if is_v2 else 'N/A'),
+            'staticDetectionRate': (round(static_detected_count / eval_count, 4) if is_v2 else 'N/A'),
+            'staticDetectionRatio': (f"{static_detected_count}/{eval_count}" if is_v2 else 'N/A'),
             'bugWrittenAsCorrectAnswerRate': round(written_as_correct_count / eval_count, 4),
             'bugWrittenAsCorrectAnswerRatio': f"{written_as_correct_count}/{eval_count}",
             'cleanUnavailableCount': clean_unavailable_count,
@@ -872,8 +978,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         '',
         '## 1. 三大指標綜整比較',
         '',
-        '| 方法 (Method) | 評估 Bug 數 | 目標層偵測 (spec-mismatch) | 列層偵測 (spec-mismatch) | 列層偵測 (+ needs-review) | Bug 被寫成正確答案比例 | 乾淨版無法重驗 | 沒有測試 | 乾淨版誤報 (每函式平均) |',
-        '| --- | --- | --- | --- | --- | --- | --- | --- | --- |'
+        '| 方法 (Method) | 評估 Bug 數 | 目標層偵測 (spec-mismatch) | 列層偵測 (spec-mismatch) | 列層偵測 (+ needs-review) | 靜態偵測 (staticDetected) | Bug 被寫成正確答案比例 | 乾淨版無法重驗 | 沒有測試 | 乾淨版誤報 (每函式平均) |',
+        '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
     ]
 
     for m in report_methods:
@@ -883,11 +989,13 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                             if isinstance(m['rowLevelMismatchDetectionRate'], float) else 'N/A')
         row_det_review = (f"{m['rowLevelNeedsReviewDetectionRate'] * 100:.1f}% ({m['rowLevelNeedsReviewDetectionRatio']})"
                           if isinstance(m['rowLevelNeedsReviewDetectionRate'], float) else 'N/A')
+        static_det = (f"{m['staticDetectionRate'] * 100:.1f}% ({m['staticDetectionRatio']})"
+                      if isinstance(m.get('staticDetectionRate'), float) else 'N/A')
         written_correct = f"{m['bugWrittenAsCorrectAnswerRate'] * 100:.1f}% ({m['bugWrittenAsCorrectAnswerRatio']})"
         clean_unavail = str(m.get('cleanUnavailableRatio', '0/0'))
         no_test = str(m.get('noTestRatio', '0/0'))
         fp_str = str(m['cleanFalsePositiveAverage']) if m['cleanFalsePositiveAverage'] != 'N/A' else 'N/A'
-        md_lines.append(f"| {m['method']} | {m['totalBugs']} | {det_mismatch} | {row_det_mismatch} | {row_det_review} | {written_correct} | {clean_unavail} | {no_test} | {fp_str} |")
+        md_lines.append(f"| {m['method']} | {m['totalBugs']} | {det_mismatch} | {row_det_mismatch} | {row_det_review} | {static_det} | {written_correct} | {clean_unavail} | {no_test} | {fp_str} |")
 
     md_lines.extend([
         '',
