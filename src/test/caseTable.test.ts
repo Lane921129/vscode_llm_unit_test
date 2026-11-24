@@ -317,9 +317,11 @@ test('a row with every optional field (and a needs-setup call) round-trips throu
             { kind: 'raise', value: 'LookupError', basis: 'R1: 查無車輛時拋出 LookupError', basisVerified: true },
             { kind: 'return', value: 'None', basis: 'function name', basisVerified: false }
         ],
+        docstringExpected: { kind: 'return', value: 'None' },
         actual: { kind: 'return', value: 'None' },
         expected: { kind: 'return', value: 'None', source: 'observed', confirmedBySpec: false },
         oracleStatus: 'needs-review',
+        oracleSource: 'relation',
         status: 'test-failed',
         reason: 'assertion-failed',
         testMethod: 'test_c4_missing_vehicle',
@@ -332,7 +334,7 @@ test('a row with every optional field (and a needs-setup call) round-trips throu
         writeCaseTable(directory, table);
         assert.deepStrictEqual(readCaseTable(directory), table);
         assert.strictEqual(readCaseTable(directory).testFocus, 'boundary');
-        const optional = ['requirementId', 'parentRowId', 'operator', 'predictions', 'actual', 'expected', 'oracleStatus', 'reason', 'testMethod', 'normalizations', 'reviewFlags'];
+        const optional = ['requirementId', 'parentRowId', 'operator', 'predictions', 'docstringExpected', 'actual', 'expected', 'oracleStatus', 'oracleSource', 'reason', 'testMethod', 'normalizations', 'reviewFlags'];
         assert.deepStrictEqual(optional.filter(key => !(key in readCaseTable(directory).rows[0])), [], 'every optional field survives');
     } finally { fs.rmSync(directory, { recursive: true, force: true }); }
 });

@@ -16,11 +16,40 @@ import sys
 _MISSING = object()
 
 
+def _parse_validation_error(text):
+    try:
+        node = ast.parse(text.strip(), mode='eval').body
+    except (ValueError, SyntaxError, TypeError):
+        return _MISSING
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'ValidationError'):
+        return _MISSING
+    func_name = None
+    args_val = _MISSING
+    for kw in node.keywords:
+        if kw.arg == 'func' and isinstance(kw.value, ast.Name):
+            func_name = kw.value.id
+        elif kw.arg == 'args':
+            try:
+                args_val = ast.literal_eval(kw.value)
+            except (ValueError, SyntaxError, TypeError):
+                return _MISSING
+    if func_name is None and len(node.args) >= 1 and isinstance(node.args[0], ast.Name):
+        func_name = node.args[0].id
+    if args_val is _MISSING and len(node.args) >= 2:
+        try:
+            args_val = ast.literal_eval(node.args[1])
+        except (ValueError, SyntaxError, TypeError):
+            return _MISSING
+    if func_name is None or args_val is _MISSING:
+        return _MISSING
+    return ('__validation_error__', func_name, args_val)
+
+
 def literal(text):
     try:
         return ast.literal_eval(text)
     except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
-        return _MISSING
+        return _parse_validation_error(text)
 
 
 def same_value(left, right):

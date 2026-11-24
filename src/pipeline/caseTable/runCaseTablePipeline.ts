@@ -24,6 +24,7 @@ import { OptionalModelFailureRecord, optionalModelRequestFailure, summarizeOptio
 import { CaseTableQualityAssessment, writeCaseTableQuality } from './caseTableQuality';
 import { reviewCaseTable, appendCaseTableReviewReport } from './reviewCaseTable';
 import { EdgeVariantsSetting, generateEdgeVariants } from './caseVariants';
+import { extractDocstringExamples } from './docstringExamples';
 import { CASE_SCENARIO_ROW_LIMIT, getCaseRowCorrectionPrompt, getCaseScenarioPrompt, parseCaseRows } from '../../roles/semanticAnalyzer';
 import { RowStageResult, RowStageOptions, rowTestContext, runRowStage } from './runRowStage';
 import { collectSpecSources, hasSpecSource } from './specSources';
@@ -283,10 +284,14 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         directory, rows: outcome.rows, source: facts.source, requirements, ask,
         validate: validateProposedRows
     });
-    const variantRows = options.edgeVariants === 'off' ? [] : await generateEdgeVariants({
+    const docstringRows = options.edgeVariants === 'off' || options.specOracle === 'off' ? [] : await extractDocstringExamples({
         rows: reviewedRows, facts, runTool, validateRows: validateProposedRows
     });
-    const preparedRows = [...reviewedRows, ...variantRows];
+    const baseRows = [...reviewedRows, ...docstringRows];
+    const variantRows = options.edgeVariants === 'off' ? [] : await generateEdgeVariants({
+        rows: baseRows, facts, runTool, validateRows: validateProposedRows
+    });
+    const preparedRows = [...baseRows, ...variantRows];
     let finalRows = preparedRows;
     state.rows = finalRows;
     let stage: RowStageResult | undefined;
@@ -302,8 +307,13 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         const runtime = { python: options.pythonExecutable, sourceFile: path.resolve(options.filePath), target: options.funcName,
             importPaths: [...new Set([path.dirname(path.resolve(options.filePath)), path.resolve(options.projectRoot)])],
             artifacts: path.join(directory, ROW_RUN_DIRECTORY), knownSecrets: options.knownSecrets };
-        specDecider = !options.decideExpected && specOracleUsed
-            ? createSpecDecider({ spec, functionName: options.funcName, ask, python: options.pythonExecutable }) : undefined;
+        const needsDecider = specOracleUsed
+            || (options.specOracle !== 'off' && (docstringRows.length > 0 || (variantRows.length > 0 && Boolean(spec.returns?.trim()))));
+        specDecider = !options.decideExpected && needsDecider
+            ? createSpecDecider({
+                spec, functionName: options.funcName, ask, python: options.pythonExecutable,
+                rowsById: new Map(preparedRows.map(r => [r.id, r]))
+            }) : undefined;
         const decideExpected = options.decideExpected ?? specDecider;
         const qualityAnalystEnabled = typeof options.qualityAnalyst === 'boolean'
             ? options.qualityAnalyst

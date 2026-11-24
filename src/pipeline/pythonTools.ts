@@ -42,7 +42,8 @@ export const PYTHON_TOOLS = {
     caseCapture: 'case_capture_runner.py',
     caseRowAssertions: 'case_row_assertions.py',
     caseOracleCompare: 'case_oracle_compare.py',
-    caseVariants: 'case_variants.py'
+    caseVariants: 'case_variants.py',
+    caseDocstringExamples: 'case_docstring_examples.py'
 } as const;
 
 export function pythonToolPath(tool: keyof typeof PYTHON_TOOLS): string {

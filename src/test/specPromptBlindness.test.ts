@@ -3,7 +3,12 @@ import { test } from 'node:test';
 import { CaseRow } from '../pipeline/caseTable/caseTable';
 import { CaseTableFacts } from '../pipeline/caseTable/caseTableFacts';
 import { basisVerified, collectSpecSources, hasSpecSource } from '../pipeline/caseTable/specSources';
-import { SPEC_PREDICTION_COUNT, SPEC_PREDICTION_TEMPERATURE, formatSpecCall, getSpecPredictionCorrectionPrompt, getSpecPredictionPrompt, parseSpecPrediction } from '../roles/specOracle';
+import {
+    SPEC_PREDICTION_COUNT, SPEC_PREDICTION_TEMPERATURE, formatSpecCall,
+    getRelationCorrectionPrompt, getRelationPrompt,
+    getSpecPredictionCorrectionPrompt, getSpecPredictionPrompt,
+    parseRelationPrediction, parseSpecPrediction
+} from '../roles/specOracle';
 
 const BODY_MARKER = 'BODY_ONLY_MARKER_4711';
 const facts: CaseTableFacts = {
@@ -71,4 +76,27 @@ test('spec presence, basis verification and prediction parsing', () => {
     for (const bad of ['no json', '{"expect":"maybe 3","basis":"b"}', '{"expect":"return 3"}', '{"expect":"raise Value Error","basis":"b"}']) {
         assert.equal(parseSpecPrediction(bad), null, bad);
     }
+});
+
+test('the relation prompt is blind to body/observed values and parses relation replies', () => {
+    const spec = collectSpecSources(facts, [{ id: 'R1', text: 'High itself is a valid result.' }]);
+    const variantRow: CaseRow = {
+        id: 'C3', origin: 'variant', parentRowId: 'C2', operator: 'num-branch-plus-one',
+        scenario: 'variant value above high', category: 'edge-variant',
+        call: { args: '(11,)', kwargs: '{}' }, mocks: [{ dependency: 'store.read', behavior: 'return', value: '3' }],
+        status: 'proposed'
+    };
+    for (const prompt of [getRelationPrompt(spec, row, variantRow, 'clamp'), getRelationCorrectionPrompt(spec, row, variantRow, 'clamp', '{"relation":"maybe"}')]) {
+        const text = prompt.system + '\n' + prompt.user;
+        for (const word of forbidden) { assert.ok(!text.includes(word), `relation prompt must not contain ${word}`); }
+        assert.ok(!text.includes(facts.source.split('\n')[1]), 'no function body line');
+        assert.ok(!/\b9\b/.test(text), 'no captured outcome');
+        assert.ok(!text.includes(row.scenario) && !text.includes(variantRow.scenario), 'no scenario text');
+        assert.ok(text.includes('Original call: clamp(10)'));
+        assert.ok(text.includes('Variant call: clamp(11)'));
+    }
+    assert.deepEqual(parseRelationPrediction('{"relation":"same","basis":"Values equal to high"}'), { relation: 'same', basis: 'Values equal to high' });
+    assert.deepEqual(parseRelationPrediction('{"relation":"unspecified","basis":""}'), { relation: 'unspecified', basis: '' });
+    assert.equal(parseRelationPrediction('{"relation":"same","basis":""}'), null);
+    assert.equal(parseRelationPrediction('{"relation":"unknown","basis":"x"}'), null);
 });

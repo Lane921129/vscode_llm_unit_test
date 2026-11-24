@@ -11,14 +11,14 @@ import { renameAtomicSync } from '../../utils/atomicRename';
 import { isTestFocus } from '../testFocus';
 import {
     CASE_ORIGINS, CASE_ROW_STATUSES, CASE_TABLE_VERSION, CaseRow, CaseTableFile, EXPECTED_SOURCES,
-    ORACLE_STATUSES, OUTCOME_KINDS, SCENARIO_MAX_LENGTH, isCaseCategory
+    ORACLE_STATUSES, OUTCOME_KINDS, SCENARIO_MAX_LENGTH, SPEC_MISMATCH_SOURCES, isCaseCategory
 } from './caseTable';
 
 export const CASE_TABLE_FILE = 'case_table.json';
 const PENDING_FILE = 'case_table.pending.json';
 const ROW_ID = /^C[1-9]\d*$/;
 const ROW_KEYS = new Set(['id', 'origin', 'scenario', 'category', 'call', 'mocks', 'requirementId', 'parentRowId', 'operator', 'predictions',
-    'actual', 'expected', 'oracleStatus', 'status', 'reason', 'testMethod', 'normalizations', 'reviewFlags']);
+    'docstringExpected', 'actual', 'expected', 'oracleStatus', 'oracleSource', 'status', 'reason', 'testMethod', 'normalizations', 'reviewFlags']);
 
 export class CaseTableFormatError extends Error {
     readonly code = 'case-table-invalid';
@@ -99,6 +99,9 @@ function validateRow(value: unknown, at: string): CaseRow {
                 basisVerified: boolean(item.basisVerified, `${where}.basisVerified`) };
         });
     }
+    if (row.docstringExpected !== undefined) {
+        result.docstringExpected = outcome(exactRecord(row.docstringExpected, `${at}.docstringExpected`, ['kind', 'value']), `${at}.docstringExpected`);
+    }
     if (row.actual !== undefined) { result.actual = outcome(exactRecord(row.actual, `${at}.actual`, ['kind', 'value']), `${at}.actual`); }
     if (row.expected !== undefined) {
         const where = `${at}.expected`;
@@ -107,6 +110,7 @@ function validateRow(value: unknown, at: string): CaseRow {
             confirmedBySpec: boolean(item.confirmedBySpec, `${where}.confirmedBySpec`) };
     }
     if (row.oracleStatus !== undefined) { result.oracleStatus = oneOf(row.oracleStatus, ORACLE_STATUSES, `${at}.oracleStatus`); }
+    if (row.oracleSource !== undefined) { result.oracleSource = oneOf(row.oracleSource, SPEC_MISMATCH_SOURCES, `${at}.oracleSource`); }
     if (row.reason !== undefined) { result.reason = text(row.reason, `${at}.reason`); }
     if (row.testMethod !== undefined) { result.testMethod = text(row.testMethod, `${at}.testMethod`); }
     if (row.normalizations !== undefined) {

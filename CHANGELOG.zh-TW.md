@@ -2,6 +2,11 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-24 PR #22 階段 2（docstring 範例、關係比對與非預期內建例外）
+- 新增 `python_scripts/case_docstring_examples.py` 與 `src/pipeline/caseTable/docstringExamples.ts`：解析 docstring 中的 `>>>` doctest 與 `Examples` 區段為 `origin: "docstring-example"` 列；`case_capture_runner.py`、`case_oracle_compare.py` 與 `rowToTest.ts` 支援 `ValidationError(...)` 類型與 args 比對；不符範例直接判為 `spec-mismatch`（來源 `docstring-example`）且不進正式測試。
+- `src/roles/specOracle.ts` 新增盲測關係比對提示 `getRelationPrompt`／`getRelationCorrectionPrompt`（已登記 `docs/v2_提示詞_待審.md` 標記待審 PR #22），`oracleDecision.ts` 對 `edge-variant` 列以 `k = 3, temperature = 0.7` 比對原輸入與變化後輸入應同或應異；一致且 basis 原文可驗證但實測矛盾者判為 `spec-mismatch`（來源 `relation`），basis 缺漏判為 `needs-review`。
+- `oracleDecision.ts` 新增非預期內建例外檢查：具 `Returns`／回傳型別註記且未於 docstring 提及 `TypeError`、`AttributeError`、`IndexError`、`KeyError` 時，變化列拋出上述例外判為 `needs-review`（來源 `unexpected-exception`）；`spec_mismatch.md` 與 `spec_mismatch.json` 新增 `Source`／`oracleSource` 欄。
+
 ## 2026-11-24 PR #22 階段 1（常見遺忘邊界清單）
 - 新增 `python_scripts/case_variants.py` 與 `src/pipeline/caseTable/caseVariants.ts`：依既有列參數字面值與靜態 facts 自動產生常見遺忘邊界變化列（字串換行／空白／大小寫／非 ASCII 同形字元／混用分隔符／空字串、`bytes→bytearray`、`None`、數字分支常數 `c±1` 與 `0`/`-1`、預設參數顯式傳入與布林反向），不呼叫模型。
 - `case_row_validator.py` 與 `case_capture_runner.py` 安全支援 `bytearray(...)` 字面值；變化列經 validator 驗證、去重並依算子優先順序輪流涵蓋參數上限 16 列，`needs-setup` 不產生變化。

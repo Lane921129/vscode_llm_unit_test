@@ -212,6 +212,9 @@ def capture(request):
                     return report
             literal, text = is_literal(result)
             if not literal:
+                if type(result).__name__ == 'ValidationError':
+                    report.update(status='captured', actual={'kind': 'return', 'value': repr(result)})
+                    return report
                 raise CaptureFailure('return-not-literal', type(result).__name__)
             report.update(status='captured', actual={'kind': 'return', 'value': text})
             return report

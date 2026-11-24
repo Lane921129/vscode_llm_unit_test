@@ -28,16 +28,20 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
     const mismatches = rows.filter(row => row.oracleStatus === 'spec-mismatch');
     const review = rows.filter(row => row.oracleStatus === 'needs-review');
     const entry = (row: CaseRow) => ({ id: row.id, scenario: row.scenario, category: row.category, input: input(row),
-        requirementId: row.requirementId ?? null, specExpected: row.oracleStatus === 'spec-mismatch' ? row.expected ?? null : null,
+        requirementId: row.requirementId ?? null, oracleSource: row.oracleSource ?? null,
+        specExpected: row.oracleStatus === 'spec-mismatch' ? row.expected ?? null : null,
         predictions: row.predictions ?? [], actual: row.actual ?? null, oracleStatus: row.oracleStatus });
     fs.writeFileSync(path.join(directory, 'spec_mismatch.json'), JSON.stringify({ version: 'spec-mismatch-v1', target,
         specMismatch: mismatches.map(entry), needsReview: review.map(entry) }, null, 2) + '\n', 'utf8');
     const cell = (text: string) => text.replace(/\|/g, '\\|').replace(/\n/g, ' ');
     const table = (list: CaseRow[], specColumn: boolean) => list.length ? [
-        `| Row | Scenario | Input | ${specColumn ? 'Spec expects' : 'Predicted'} | Basis | Actual |`, '| --- | --- | --- | --- | --- | --- |',
+        `| Row | Scenario | Source | Input | ${specColumn ? 'Spec expects' : 'Predicted'} | Basis | Actual |`, '| --- | --- | --- | --- | --- | --- | --- |',
         ...list.map(row => {
             const predicted = specColumn ? row.expected : row.predictions?.[0];
-            return `| ${row.id} | ${cell(row.scenario)} | \`${cell(input(row))}\` | ${predicted ? `${predicted.kind} ${cell(predicted.value)}` : '-'} | `
+            const expectedText = predicted ? `${predicted.kind} ${cell(predicted.value)}`
+                : (row.oracleSource === 'relation' && row.predictions?.[0]?.value ? cell(row.predictions[0].value) : '-');
+            const sourceText = row.oracleSource ?? (row.origin === 'docstring-example' ? 'docstring-example' : 'spec-oracle');
+            return `| ${row.id} | ${cell(row.scenario)} | ${cell(sourceText)} | \`${cell(input(row))}\` | ${expectedText} | `
                 + `${cell(row.predictions?.[0]?.basis ?? '-')}${row.predictions?.length && row.predictions.every(item => item.basisVerified) ? '' : ' (unverified)'} | `
                 + `${row.actual ? `${row.actual.kind} ${cell(row.actual.value)}` : '-'} |`;
         })] : ['(none)'];

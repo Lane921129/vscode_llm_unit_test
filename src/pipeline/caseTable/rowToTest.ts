@@ -95,7 +95,9 @@ export function buildRowTestMethod(row: CaseRow, context: RowTestContext, expect
         if (!reference) { assertion = [`self.assertEqual(type(raised.exception).__name__, ${JSON.stringify(expected.value)})`]; }
     } else {
         inner.push(`result = ${call}`);
-        assertion = [`self.assertEqual(result, ${expected.value})`];
+        assertion = expected.value.startsWith('ValidationError(')
+            ? [`self.assertEqual(repr(result), ${JSON.stringify(expected.value)})`]
+            : [`self.assertEqual(result, ${expected.value})`];
     }
     if (open.length) {
         body.push(`with ${open.join(', ')}:`, ...indent(inner, 4));
