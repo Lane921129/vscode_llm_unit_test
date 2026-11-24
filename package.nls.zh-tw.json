@@ -61,5 +61,14 @@
   "contributes.configuration.properties.llmUnitTest.caseTableReview.enumDescriptions.1": "不發出案例表 Reviewer 請求。",
   "contributes.configuration.properties.llmUnitTest.edgeVariants.description": "僅 v2：由程式自動產生常見遺忘邊界輸入變化列。",
   "contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.0": "產生常見遺忘邊界變化列（預設）。",
-  "contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1": "不產生常見遺忘邊界變化列。"
+  "contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1": "不產生常見遺忘邊界變化列。",
+  "contributes.configuration.properties.llmUnitTest.extendedVariants.description": "僅 v2：產生擴充輸入邊界變化列（容器、迭代器、特殊浮點、ASCII str/bytes）。",
+  "contributes.configuration.properties.llmUnitTest.extendedVariants.enumDescriptions.0": "隨常見遺忘邊界變化一併啟用（預設）。",
+  "contributes.configuration.properties.llmUnitTest.extendedVariants.enumDescriptions.1": "關閉擴充輸入邊界變化列。",
+  "contributes.configuration.properties.llmUnitTest.callChecks.description": "僅 v2：擷取時執行呼叫行為檢查（重複呼叫、參數突變、mock 呼叫次數）。",
+  "contributes.configuration.properties.llmUnitTest.callChecks.enumDescriptions.0": "啟用呼叫行為檢查（預設）。",
+  "contributes.configuration.properties.llmUnitTest.callChecks.enumDescriptions.1": "關閉呼叫行為檢查。",
+  "contributes.configuration.properties.llmUnitTest.staticChecks.description": "僅 v2：對目標函式執行純 AST 靜態錯誤檢查。",
+  "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.0": "啟用靜態檢查（預設）。",
+  "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1": "關閉靜態檢查。"
 }

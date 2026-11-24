@@ -197,6 +197,45 @@
             "%contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1%"
           ]
         },
+        "llmUnitTest.extendedVariants": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "default": "auto",
+          "description": "%contributes.configuration.properties.llmUnitTest.extendedVariants.description%",
+          "enumDescriptions": [
+            "%contributes.configuration.properties.llmUnitTest.extendedVariants.enumDescriptions.0%",
+            "%contributes.configuration.properties.llmUnitTest.extendedVariants.enumDescriptions.1%"
+          ]
+        },
+        "llmUnitTest.callChecks": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "default": "auto",
+          "description": "%contributes.configuration.properties.llmUnitTest.callChecks.description%",
+          "enumDescriptions": [
+            "%contributes.configuration.properties.llmUnitTest.callChecks.enumDescriptions.0%",
+            "%contributes.configuration.properties.llmUnitTest.callChecks.enumDescriptions.1%"
+          ]
+        },
+        "llmUnitTest.staticChecks": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "default": "auto",
+          "description": "%contributes.configuration.properties.llmUnitTest.staticChecks.description%",
+          "enumDescriptions": [
+            "%contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.0%",
+            "%contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1%"
+          ]
+        },
         "llmUnitTest.qualityAnalyst": {
           "type": "string",
           "enum": [

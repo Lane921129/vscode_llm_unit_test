@@ -1932,6 +1932,9 @@ async function executeSingleFileAnalysis(params: AnalysisParams, log: (text: str
                 requestContextTokens: params.requestContextTokens ?? null, requestOutputTokens: params.requestOutputTokens ?? null },
             caseTableReview: config.get<string>('caseTableReview', 'auto') === 'off' ? 'off' : 'auto',
             edgeVariants: config.get<string>('edgeVariants', 'auto') === 'off' ? 'off' : 'auto',
+            extendedVariants: config.get<string>('extendedVariants', 'auto') === 'off' ? 'off' : 'auto',
+            callChecks: config.get<string>('callChecks', 'auto') === 'off' ? 'off' : 'auto',
+            staticChecks: config.get<string>('staticChecks', 'auto') === 'off' ? 'off' : 'auto',
             mutation: { engine: params.mutationEngine, workers: params.mutationWorkers, stageSeconds: normalizeExecutionSettings(params).mutpyTimeout },
             postMessage: message => { void sidebarProvider.webview?.postMessage(message); },
             requestModel: (system, user, options) => requestLlmApi(options?.temperature === undefined ? params

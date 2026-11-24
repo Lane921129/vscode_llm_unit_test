@@ -136,6 +136,107 @@ class TestCaseVariants(unittest.TestCase):
         self.assertEqual(out['version'], REPORT_VERSION)
         self.assertEqual(len(out['variants']), 4)
 
+    def test_literal_whitelist_consistent_across_variants_validator_and_runner(self):
+        import ast
+        import math
+        from case_variants import safe_eval_literal
+        from case_row_validator import _eval_literal_node as val_eval
+        from case_capture_runner import _eval_literal_node as run_eval
+
+        def eval_all(expr):
+            node = ast.parse(expr, mode='eval').body
+            return safe_eval_literal(expr), val_eval(node), run_eval(node)
+
+        # iter(<list|tuple>) produces a fresh iterator on each evaluation
+        a, b, c = eval_all("iter([1, 2, 3])")
+        self.assertEqual(list(a), [1, 2, 3])
+        self.assertEqual(list(b), [1, 2, 3])
+        self.assertEqual(list(c), [1, 2, 3])
+        # Calling again yields a fresh unexhausted iterator
+        self.assertEqual(list(safe_eval_literal("iter((4, 5))")), [4, 5])
+        self.assertEqual(list(safe_eval_literal("iter((4, 5))")), [4, 5])
+
+        # Special floats
+        for expr, pred in [
+            ("float('nan')", math.isnan),
+            ("float('inf')", lambda x: math.isinf(x) and x > 0),
+            ("float('-inf')", lambda x: math.isinf(x) and x < 0),
+        ]:
+            v1, v2, v3 = eval_all(expr)
+            self.assertTrue(pred(v1) and pred(v2) and pred(v3), expr)
+
+        # Rejected calls must fail consistently in all 3 evaluators
+        for bad in ["iter('abc')", "iter(123)", "float('1.5')", "float(1)", "int('1')", "len([1])", "__import__('os')"]:
+            node = ast.parse(bad, mode='eval').body
+            with self.assertRaises(ValueError, msg=bad):
+                safe_eval_literal(bad)
+            with self.assertRaises(ValueError, msg=bad):
+                val_eval(node)
+            with self.assertRaises(ValueError, msg=bad):
+                run_eval(node)
+
+    def test_extended_operators_positive_and_negative_and_limit_24(self):
+        # Lists/tuples/sets/dicts (E07, E08, E09, E12, E13)
+        res_list = generate_variants({**_req([_row('C1', "([1, 2],)")], limit=24), 'extendedVariants': True})
+        ops_list = {v['operator']: v['args'] for v in res_list['variants']}
+        self.assertEqual(ops_list.get('seq-empty'), '([],)')
+        self.assertEqual(ops_list.get('seq-single'), '([1],)')
+        self.assertEqual(ops_list.get('list-to-iterator'), '(iter([1, 2]),)')
+        self.assertEqual(ops_list.get('list-to-tuple'), '((1, 2),)')
+        self.assertEqual(ops_list.get('seq-duplicate'), '([1, 1, 2],)')
+        self.assertEqual(ops_list.get('seq-reverse'), '([2, 1],)')
+        self.assertNotIn('tuple-to-list', ops_list)
+        self.assertNotIn('dict-drop-key', ops_list)
+
+        res_tuple = generate_variants({**_req([_row('C1', "((10, 20),)")], limit=24), 'extendedVariants': True})
+        ops_tuple = {v['operator']: v['args'] for v in res_tuple['variants']}
+        self.assertEqual(ops_tuple.get('tuple-to-list'), '([10, 20],)')
+        self.assertNotIn('list-to-tuple', ops_tuple)
+
+        res_dict = generate_variants({**_req([_row('C1', "({'b': 2, 'a': 1},)")], limit=24), 'extendedVariants': True})
+        ops_dict = {v['operator']: v['args'] for v in res_dict['variants']}
+        self.assertEqual(ops_dict.get('seq-empty'), '({},)')
+        self.assertEqual(ops_dict.get('seq-single'), "({'a': 1},)")
+        self.assertEqual(ops_dict.get('dict-drop-key'), "({'b': 2},)")
+
+        # Numbers & bool (E10, E11)
+        res_int = generate_variants({**_req([_row('C1', "(5,)")], limit=24), 'extendedVariants': True})
+        ops_int = {v['operator']: v['args'] for v in res_int['variants']}
+        self.assertEqual(ops_int.get('num-int-to-float'), '(5.0,)')
+        self.assertEqual(ops_int.get('num-negate'), '(-5,)')
+        self.assertEqual(ops_int.get('num-large'), '(1000000000000000000,)')
+        self.assertNotIn('float-nan', ops_int)
+        self.assertNotIn('bool-as-int', ops_int)
+
+        res_float = generate_variants({**_req([_row('C1', "(1.5,)")], limit=24), 'extendedVariants': True})
+        ops_float = {v['operator']: v['args'] for v in res_float['variants']}
+        self.assertEqual(ops_float.get('float-nan'), "(float('nan'),)")
+        self.assertEqual(ops_float.get('float-inf'), "(float('inf'),)")
+        self.assertNotIn('num-int-to-float', ops_float)
+
+        res_bool = generate_variants({**_req([_row('C1', "(True,)")], limit=24), 'extendedVariants': True})
+        ops_bool = {v['operator']: v['args'] for v in res_bool['variants']}
+        self.assertEqual(ops_bool.get('bool-as-int'), '(1,)')
+        self.assertNotIn('num-int-to-float', ops_bool)
+
+        # ASCII str <-> bytes (E14)
+        res_str = generate_variants({**_req([_row('C1', "('abc',)")], limit=24), 'extendedVariants': True})
+        ops_str = {v['operator']: v['args'] for v in res_str['variants']}
+        self.assertEqual(ops_str.get('str-to-bytes'), "(b'abc',)")
+        self.assertNotIn('bytes-to-str', ops_str)
+
+        res_non_ascii = generate_variants({**_req([_row('C1', "('中文',)")], limit=24), 'extendedVariants': True})
+        ops_non_ascii = {v['operator'] for v in res_non_ascii['variants']}
+        self.assertNotIn('str-to-bytes', ops_non_ascii)
+
+        res_bytes = generate_variants({**_req([_row('C1', "(b'hi',)")], limit=24), 'extendedVariants': True})
+        ops_bytes = {v['operator']: v['args'] for v in res_bytes['variants']}
+        self.assertEqual(ops_bytes.get('bytes-to-str'), "('hi',)")
+
+        # Existing PR #22 order unchanged when extendedVariants=False
+        res_base = generate_variants(_req([_row('C1', "([1, 2],)")]))
+        self.assertNotIn('seq-empty', {v['operator'] for v in res_base['variants']})
+
 
 if __name__ == '__main__':
     unittest.main()

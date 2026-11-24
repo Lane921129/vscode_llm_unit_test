@@ -1,0 +1,195 @@
+{
+  "version": "extended-catalog-v1",
+  "entries": [
+    {
+      "id": "E07",
+      "category": "input-boundary",
+      "name": "Empty and single-element sequence or container",
+      "example": "[1, 2, 3] -> [] or [1]; {'a': 1} -> {}",
+      "source": "TSSB-3M",
+      "citation": "Richter & Wehrheim, MSR 2022 (TSSB-3M)",
+      "handledBy": "variant",
+      "implementation": "seq-empty, seq-single"
+    },
+    {
+      "id": "E08",
+      "category": "input-boundary",
+      "name": "Single-pass iterator instead of concrete sequence",
+      "example": "[1, 2, 3] -> iter([1, 2, 3])",
+      "source": "Khan et al., TSE 2021",
+      "citation": "Khan et al., TSE 2021 (type-related errors in Python)",
+      "handledBy": "variant",
+      "implementation": "list-to-iterator"
+    },
+    {
+      "id": "E09",
+      "category": "input-boundary",
+      "name": "List and tuple container interchange",
+      "example": "[1, 2] -> (1, 2); (1, 2) -> [1, 2]",
+      "source": "Khan et al., TSE 2021",
+      "citation": "Khan et al., TSE 2021 (type-related errors in Python)",
+      "handledBy": "variant",
+      "implementation": "list-to-tuple, tuple-to-list"
+    },
+    {
+      "id": "E10",
+      "category": "input-boundary",
+      "name": "Numeric precision, sign, scale, and IEEE special floats",
+      "example": "5 -> 5.0, -5, 1000000000000000000; 1.5 -> float('nan'), float('inf')",
+      "source": "PyTER",
+      "citation": "Oh & Oh, FSE 2022 (PyTER)",
+      "handledBy": "variant",
+      "implementation": "num-int-to-float, num-negate, num-large, float-nan, float-inf"
+    },
+    {
+      "id": "E11",
+      "category": "input-boundary",
+      "name": "Boolean and integer 0/1 conflation",
+      "example": "True <-> 1; False <-> 0",
+      "source": "Khan et al., TSE 2021",
+      "citation": "Khan et al., TSE 2021 (type-related errors in Python)",
+      "handledBy": "variant",
+      "implementation": "bool-as-int"
+    },
+    {
+      "id": "E12",
+      "category": "input-boundary",
+      "name": "Dictionary missing an expected key",
+      "example": "{'a': 1, 'b': 2} -> {'b': 2}",
+      "source": "PyTER",
+      "citation": "Oh & Oh, FSE 2022 (PyTER)",
+      "handledBy": "variant",
+      "implementation": "dict-drop-key"
+    },
+    {
+      "id": "E13",
+      "category": "input-boundary",
+      "name": "Sequence with duplicate elements or reversed order",
+      "example": "[1, 2] -> [1, 1, 2] or [2, 1]",
+      "source": "TSSB-3M",
+      "citation": "Richter & Wehrheim, MSR 2022 (TSSB-3M)",
+      "handledBy": "variant",
+      "implementation": "seq-duplicate, seq-reverse"
+    },
+    {
+      "id": "E14",
+      "category": "input-boundary",
+      "name": "ASCII str and bytes type confusion",
+      "example": "'abc' -> b'abc'; b'abc' -> 'abc'",
+      "source": "Khan et al., TSE 2021",
+      "citation": "Khan et al., TSE 2021 (type-related errors in Python)",
+      "handledBy": "variant",
+      "implementation": "str-to-bytes, bytes-to-str"
+    },
+    {
+      "id": "O01",
+      "category": "missing-guard",
+      "name": "Missing if construct around statements (MIFS)",
+      "example": "if x is None: return None",
+      "source": "PyResBugs",
+      "citation": "PyResBugs (arXiv:2505.05777, ODC MIFS 10.11%); G-SWFIT (Durães & Madeira, TSE 2006)",
+      "handledBy": "guard-candidate",
+      "implementation": "missing-if-guard"
+    },
+    {
+      "id": "O03",
+      "category": "call-behavior",
+      "name": "Missing or unexpected dependency function call (MFC)",
+      "example": "Mocked collaborator invoked 0 times or unexpected count",
+      "source": "G-SWFIT",
+      "citation": "G-SWFIT (Durães & Madeira, TSE 2006); PyResBugs (arXiv:2505.05777)",
+      "handledBy": "call-check",
+      "implementation": "mockCalls"
+    },
+    {
+      "id": "O05",
+      "category": "call-behavior",
+      "name": "Hidden state leak across repeated identical calls",
+      "example": "f(x) returns different results on 1st and 2nd invocation",
+      "source": "PyResBugs",
+      "citation": "PyResBugs (arXiv:2505.05777, ODC state/initialization faults)",
+      "handledBy": "call-check",
+      "implementation": "repeatCall"
+    },
+    {
+      "id": "P01",
+      "category": "python-pitfall",
+      "name": "Mutable default argument",
+      "example": "def f(items=[]): items.append(1); return items",
+      "source": "flake8-bugbear",
+      "citation": "flake8-bugbear README (B006)",
+      "handledBy": "static",
+      "implementation": "mutable-default (and dynamic repeatCall)"
+    },
+    {
+      "id": "P02",
+      "category": "python-pitfall",
+      "name": "Late-binding closure over loop variable",
+      "example": "funcs = [lambda: i for i in range(3)]",
+      "source": "flake8-bugbear",
+      "citation": "flake8-bugbear README (B023)",
+      "handledBy": "static",
+      "implementation": "loop-closure"
+    },
+    {
+      "id": "P03",
+      "category": "python-pitfall",
+      "name": "Mutating a container while iterating over it",
+      "example": "for x in items: items.remove(x)",
+      "source": "flake8-bugbear",
+      "citation": "flake8-bugbear README (B909)",
+      "handledBy": "static",
+      "implementation": "mutate-iterated"
+    },
+    {
+      "id": "P04",
+      "category": "python-pitfall",
+      "name": "Reusing itertools.groupby iterator multiple times",
+      "example": "for k, g in groupby(xs): a = list(g); b = list(g)",
+      "source": "flake8-bugbear",
+      "citation": "flake8-bugbear README (B031)",
+      "handledBy": "static",
+      "implementation": "groupby-reuse"
+    },
+    {
+      "id": "P05",
+      "category": "python-pitfall",
+      "name": "Broad or bare except swallowing errors",
+      "example": "try: ... except Exception: pass",
+      "source": "flake8-bugbear",
+      "citation": "flake8-bugbear README (B001)",
+      "handledBy": "static",
+      "implementation": "swallowed-exception"
+    },
+    {
+      "id": "P07",
+      "category": "python-pitfall",
+      "name": "Parameter overwritten before read or shadowing builtin called later",
+      "example": "def f(x): x = 0; return x / def f(): list = [1]; return list()",
+      "source": "PyResBugs",
+      "citation": "PyResBugs (arXiv:2505.05777); TSSB-3M (Richter & Wehrheim, MSR 2022)",
+      "handledBy": "static",
+      "implementation": "param-overwritten"
+    },
+    {
+      "id": "P09",
+      "category": "call-behavior",
+      "name": "Unexpected in-place mutation of caller argument",
+      "example": "def f(xs): xs.sort(); return xs[0]",
+      "source": "PyResBugs",
+      "citation": "PyResBugs (arXiv:2505.05777, ODC side-effect faults)",
+      "handledBy": "call-check",
+      "implementation": "argumentMutation"
+    },
+    {
+      "id": "P10",
+      "category": "python-pitfall",
+      "name": "Identity comparison (is / is not) with literal",
+      "example": "if x is 1000: ... or if s is 'ok': ...",
+      "source": "pyflakes",
+      "citation": "pyflakes F632",
+      "handledBy": "static",
+      "implementation": "is-literal"
+    }
+  ]
+}

@@ -13,7 +13,8 @@ import { CaseRow, needsSetup, nextCaseRowIndex, transitionCaseRow } from './case
 import { CaseTableFacts } from './caseTableFacts';
 import { TestFocus } from '../testFocus';
 import { buildCaseTableTestFile, buildRowTestMethod, RowExpectation, RowTestContext, rowTestMethodName } from './rowToTest';
-import { captureRow, captureSurvivorRow, CaptureReport, CoverageMeasurement, fixPreservesContract, measureCoverage, measureMutation, MutationMeasurement, RowRuntime, runTestFile, validateRowSetup } from './rowExecution';
+import { captureRow, captureSurvivorRow, CaptureReport, CoverageMeasurement, fixPreservesContract, measureCoverage, measureMutation, MutationMeasurement, RowRuntime, runTestFile, validateRowSetup, ArgumentMutationRecord, MockCallRecord, RepeatCallRecord } from './rowExecution';
+import { CallChecksSetting } from './caseVariants';
 import { getRowSetupPrompt, parseRowSetupResponse, RowSetupPromptInput } from '../../roles/unittestWriter';
 import { getRowFixPrompt, parseRowFixResponse, ROW_FIX_MAX_ATTEMPTS } from '../../roles/bugFixer';
 import { getSurvivorRowCorrectionPrompt, getSurvivorRowPrompt, parseSurvivorReply } from '../../roles/qualityAnalyst';
@@ -57,6 +58,15 @@ async function askOptional(options: RowStageOptions, step: OptionalModelFailureR
     }
 }
 
+export interface RowCallCheckRecord {
+    rowId: string;
+    repeatCall?: RepeatCallRecord;
+    argumentMutation?: ArgumentMutationRecord[];
+    mockCalls?: MockCallRecord[];
+}
+
+const IN_PLACE_KEYWORDS = ['modif', 'in place', 'in-place', 'mutat', 'sort', 'append', 'update'];
+
 export interface RowStageOptions {
     runtime: RowRuntime;
     facts: CaseTableFacts;
@@ -70,10 +80,15 @@ export interface RowStageOptions {
     qualityAnalyst?: boolean;
     /** PR #13b: test focus (e.g. mutation increases survivor attempts from 3 to 6). */
     testFocus?: TestFocus;
+    /** PR #24: call-behavior checks (repeatCall, argumentMutation, mockCalls). */
+    callChecks?: CallChecksSetting;
+    /** Combined requirement text for in-place mutation keyword allowance check. */
+    requirementsText?: string;
     /** Preserved passing row methods when running supplementary rows. */
     initialPassing?: ReadonlyMap<string, string>;
     initialSurvivorRows?: SurvivorRowEvidence[];
     initialSetups?: ReadonlyMap<string, string>;
+    initialCallChecks?: RowCallCheckRecord[];
     /** PR #13b: file suffix for followup/supplementary rounds (e.g. '_followup'). */
     fileSuffix?: string;
     /** Optional per-row/round model requests that failed for a model reason (the row or round continues without them). */
@@ -98,6 +113,7 @@ export interface RowStageResult {
     /** Model-written setup per row id (needed again for test_spec_mismatch.py). */
     setups: Map<string, string>;
     passing?: Map<string, string>;
+    callChecks?: RowCallCheckRecord[];
 }
 
 export function rowTestContext(runtime: RowRuntime, facts: CaseTableFacts): RowTestContext {
@@ -123,6 +139,10 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
     const passing = new Map<string, string>(options.initialPassing);
     const setups = new Map<string, string>(options.initialSetups);
     const survivorRows: SurvivorRowEvidence[] = [...(options.initialSurvivorRows ?? [])];
+    const callChecksEnabled = options.callChecks === 'auto';
+    const callCheckRecords: RowCallCheckRecord[] = [...(options.initialCallChecks ?? [])];
+    const specTextLower = `${facts.docstring ?? ''}\n${options.requirementsText ?? ''}`.toLowerCase();
+    const allowsInPlaceMutation = IN_PLACE_KEYWORDS.some(keyword => specTextLower.includes(keyword));
     for (let index = 0; index < rows.length; index++) {
         let row = rows[index];
         if (row.status !== 'proposed') { continue; }
@@ -141,7 +161,8 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         }
         const capture = await captureRow(runtime, needsSetup(row.call)
             ? { id: row.id, setup, mocks: row.mocks }
-            : { id: row.id, args: row.call.args, kwargs: row.call.kwargs, ...(setup ? { setup } : {}), mocks: row.mocks }, facts.dependencies);
+            : { id: row.id, args: row.call.args, kwargs: row.call.kwargs, ...(setup ? { setup } : {}), mocks: row.mocks },
+            facts.dependencies, { callChecks: callChecksEnabled });
         if (capture.status !== 'captured' || !capture.actual) {
             rows[index] = transitionCaseRow(row, 'capture-failed', capture.reason || 'capture-failed');
             continue;
@@ -149,8 +170,31 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         row = transitionCaseRow(row, 'captured');
         const decided = options.decideExpected ? await options.decideExpected(row, capture) : observedExpectation(row, capture);
         row = decided.row;
-        if (!decided.expectation) { rows[index] = row; continue; }
-        let method = buildRowTestMethod(row, context, decided.expectation, setup);
+        let expectation = decided.expectation;
+        if (callChecksEnabled) {
+            callCheckRecords.push({
+                rowId: row.id,
+                ...(capture.repeatCall ? { repeatCall: capture.repeatCall } : {}),
+                ...(capture.argumentMutation?.length ? { argumentMutation: capture.argumentMutation } : {}),
+                ...(capture.mockCalls?.length ? { mockCalls: capture.mockCalls } : {})
+            });
+            if (capture.repeatCall) {
+                if (row.oracleStatus !== 'spec-mismatch') {
+                    row = { ...row, oracleStatus: 'needs-review', oracleSource: 'repeat-call' };
+                    expectation = null;
+                }
+            } else if (capture.argumentMutation?.length && !allowsInPlaceMutation) {
+                if (row.oracleStatus !== 'spec-mismatch') {
+                    row = { ...row, oracleStatus: 'needs-review', oracleSource: 'argument-mutation' };
+                    expectation = null;
+                }
+            }
+            if (expectation && capture.mockCalls?.length) {
+                expectation = { ...expectation, mockCalls: capture.mockCalls };
+            }
+        }
+        if (!expectation) { rows[index] = row; continue; }
+        let method = buildRowTestMethod(row, context, expectation, setup);
         row = { ...transitionCaseRow(row, 'test-generated'), testMethod: rowTestMethodName(row) };
         let attempt = 0;
         let run = await runTestFile(runtime, rowTestModule(row.id, 0, suffix), buildCaseTableTestFile(context, [method]), false, row.id);
@@ -177,19 +221,19 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             rows[index] = transitionCaseRow(row, 'test-failed', run.passed ? 'target-not-called' : 'test-failed');
         }
     }
-    if (!passing.size) { return { rows, terminal: 'failed', reasonCode: 'no-passing-row-tests', passingMethods: 0, setups }; }
+    if (!passing.size) { return { rows, terminal: 'failed', reasonCode: 'no-passing-row-tests', passingMethods: 0, setups, ...(callChecksEnabled ? { callChecks: callCheckRecords } : {}) }; }
     const merged = buildCaseTableTestFile(context, rows.filter(row => passing.has(row.id)).map(row => passing.get(row.id)!));
     const mergedModuleName = mergedTestModule(suffix);
     const mergedRun = await runTestFile(runtime, mergedModuleName, merged);
     if (!(mergedRun.passed && mergedRun.targetObserved)) {
-        return { rows, terminal: 'failed', reasonCode: 'merged-test-failed', testFile: mergedRun.testFile, passingMethods: passing.size, setups };
+        return { rows, terminal: 'failed', reasonCode: 'merged-test-failed', testFile: mergedRun.testFile, passingMethods: passing.size, setups, ...(callChecksEnabled ? { callChecks: callCheckRecords } : {}) };
     }
     const coverage = await measureCoverage(runtime, merged);
     const mutation = await measureMutation(runtime, mergedRun.testFile, { ...options.mutation, className: facts.className ?? '' });
     options.log(`[v2] ${passing.size} passing row tests; line coverage ${coverage.available ? `${coverage.linePercent}%` : `unavailable (${coverage.reasonCode})`}; `
         + `mutation score ${mutation.score ?? 'unavailable'}.`);
     if (mutation.score === null) {
-        return { rows, terminal: 'failed', reasonCode: 'mutation-unmeasured', testFile: mergedRun.testFile, mutation, coverage, passingMethods: passing.size, setups };
+        return { rows, terminal: 'failed', reasonCode: 'mutation-unmeasured', testFile: mergedRun.testFile, mutation, coverage, passingMethods: passing.size, setups, ...(callChecksEnabled ? { callChecks: callCheckRecords } : {}) };
     }
 
     let currentMutation = mutation;
@@ -396,6 +440,7 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         coverage: currentCoverage,
         passingMethods: passing.size,
         setups,
-        passing
+        passing,
+        ...(callChecksEnabled ? { callChecks: callCheckRecords } : {})
     };
 }

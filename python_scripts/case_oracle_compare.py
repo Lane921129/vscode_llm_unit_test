@@ -46,6 +46,13 @@ def _parse_validation_error(text):
 
 
 def literal(text):
+    stripped = text.strip()
+    if stripped == "float('nan')" or stripped == 'float("nan")':
+        return float('nan')
+    if stripped == "float('inf')" or stripped == 'float("inf")':
+        return float('inf')
+    if stripped == "float('-inf')" or stripped == 'float("-inf")':
+        return float('-inf')
     try:
         return ast.literal_eval(text)
     except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
@@ -55,6 +62,8 @@ def literal(text):
 def same_value(left, right):
     if isinstance(left, bool) or isinstance(right, bool):
         return type(left) is type(right) and left == right
+    if isinstance(left, float) and isinstance(right, float) and math.isnan(left) and math.isnan(right):
+        return True
     if isinstance(left, (int, float)) and isinstance(right, (int, float)):
         return math.isclose(left, right, rel_tol=1e-9, abs_tol=1e-12)
     if isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
