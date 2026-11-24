@@ -627,6 +627,69 @@ class TestEvalSeededBugs(unittest.TestCase):
             self.assertEqual([r['rowId'] for r in res['replayFailures']], ['C2'])
             self.assertEqual(res['replayFailures'][0]['reason'], 'unknown-dependency')
 
+    def test_pr24_repeat_call_argument_mutation_and_static_detection_on_toy_modules(self):
+        from python_scripts.eval_seeded_bugs import evaluate_row_level_detection, evaluate_static_detection
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            clean_file = root / 'toy_clean.py'
+            clean_file.write_text(
+                "def pure_add(x):\n"
+                "    return x + 1\n\n"
+                "def safe_first(xs):\n"
+                "    return sorted(xs)[0]\n\n"
+                "def clean_default(items=None):\n"
+                "    return items or []\n",
+                encoding='utf-8'
+            )
+            # 1. repeat-call replay: clean is idempotent -> caught
+            t_rep = root / 'rep_result'
+            t_rep.mkdir()
+            (t_rep / 'case_table.json').write_text(json.dumps({
+                'version': 'case-table-v1', 'target': 'pure_add',
+                'rows': [{
+                    'id': 'C1', 'origin': 'analyst', 'scenario': 'add', 'category': 'normal',
+                    'call': {'args': '(1,)', 'kwargs': '{}'}, 'mocks': [],
+                    'actual': {'kind': 'return', 'value': '2'},
+                    'oracleStatus': 'needs-review', 'oracleSource': 'repeat-call', 'status': 'captured'
+                }]
+            }), encoding='utf-8')
+            r_rep = evaluate_row_level_detection(t_rep, clean_file, 'pure_add', sys.executable)
+            self.assertTrue(r_rep['detectedNeedsReview'])
+            self.assertEqual(r_rep['caughtRows'][0]['oracleSource'], 'repeat-call')
+
+            # 2. argument-mutation replay: clean does not mutate xs -> caught
+            t_mut = root / 'mut_result'
+            t_mut.mkdir()
+            (t_mut / 'case_table.json').write_text(json.dumps({
+                'version': 'case-table-v1', 'target': 'safe_first',
+                'rows': [{
+                    'id': 'C1', 'origin': 'analyst', 'scenario': 'first', 'category': 'normal',
+                    'call': {'args': '([3, 1, 2],)', 'kwargs': '{}'}, 'mocks': [],
+                    'actual': {'kind': 'return', 'value': '1'},
+                    'oracleStatus': 'needs-review', 'oracleSource': 'argument-mutation', 'status': 'captured'
+                }]
+            }), encoding='utf-8')
+            r_mut = evaluate_row_level_detection(t_mut, clean_file, 'safe_first', sys.executable)
+            self.assertTrue(r_mut['detectedNeedsReview'])
+            self.assertEqual(r_mut['caughtRows'][0]['oracleSource'], 'argument-mutation')
+
+            # 3. staticDetected: bug introduces mutable default not in clean
+            bug_file = root / 'toy_bug.py'
+            bug_file.write_text(
+                "def pure_add(x):\n"
+                "    return x + 1\n\n"
+                "def safe_first(xs):\n"
+                "    return sorted(xs)[0]\n\n"
+                "def clean_default(items=[]):\n"
+                "    return items\n",
+                encoding='utf-8'
+            )
+            r_stat = evaluate_static_detection(None, clean_file, bug_file, 'clean_default')
+            self.assertTrue(r_stat['staticDetected'])
+            self.assertEqual(r_stat['matchedRules'][0]['rule'], 'mutable-default')
+            r_stat_same = evaluate_static_detection(None, clean_file, clean_file, 'clean_default')
+            self.assertFalse(r_stat_same['staticDetected'])
+
 
 if __name__ == '__main__':
     unittest.main()

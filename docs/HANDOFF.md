@@ -1244,6 +1244,7 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-24（Antigravity／PR #24）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 28224f9..pr/24-bug-checklist --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
 - 2026-11-24（Antigravity／PR #22）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 1001e7f..pr/22-edge-variants --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
 
 - 2026-11-20（Claude Code／PR #21）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 6961ceb..pr/21-transient-model-failures --name-only` 維護一次（新增 `src/pipeline/caseTable/optionalModelFailure.ts`）。未修改 `.codex/`／`.aoci/`。
@@ -1361,6 +1362,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-24（Antigravity／PR #24，Windows 原生）：從 `lane_edition` (`28224f9`，尚未合併 PR #23) 開立 `pr/24-bug-checklist`。完成清單資料檔 `data/bug_patterns/extended_catalog.json` 與 `docs/bug清單擴充說明.md`、四處字面值白名單（`iter`、`float('nan'|'inf'|'-inf')`）、16 個擴充邊界算子（上限 24）、呼叫行為檢查（`repeatCall`/`argumentMutation`/`mockCalls`＋`call_checks.json`）、純 AST 7 條靜態檢查（`static_bug_checks.py`＋`static_findings.json`）、`eval_seeded_bugs.py` 新增重驗與 `staticDetected`、`guard_candidates.py`（O01，待 PR #23 合併後接入）、防洩題掃描 0 命中與 `bmi-extended-checks.json` 新 golden。Windows 驗證全過：`check-types`、`lint`、`test:fast`（103/5）、`test:related`（Node 19/19、Python 37/37）、`test:python`（1013 OK/4 skipped + 歷史掃描）、`test:webview`、`test:golden`（11/7 零差異）、`compile`。
 
 - 2026-11-24（Antigravity／PR #22 階段 3，Windows 原生）：階段 2 提交 `ba19881`；完成 `eval_seeded_bugs.py` 列層級偵測（`rowLevelDetection`）與 `html_quote` 無關 mismatch 單元測試、`historicalEdgeVariantsIntegration.test.ts`（`hist_01`、`hist_04`、`hist_10` 真實 Python 區分 bug 與乾淨版），以及 `bmi-edge-variants` 新 v2 golden 快照（既有 11/5 零差異）。Windows 驗證全過：`check-types`、`lint`、`test:fast`、`test:related`（`historicalEdgeVariantsIntegration` 1/1、`test_eval_seeded_bugs` 12/12）、`test:python`（996 OK/4 skipped + 歷史掃描）、`test:webview`、`test:golden`（11/6 零差異）、`compile`。
 

@@ -107,6 +107,8 @@ const pythonTests = [
     'python_scripts/test_case_oracle_compare.py',
     'python_scripts/test_case_variants.py',
     'python_scripts/test_case_docstring_examples.py',
+    'python_scripts/test_static_bug_checks.py',
+    'python_scripts/test_guard_candidates.py',
     'python_scripts/test_mutant_capture.py',
     'python_scripts/test_eval_baseline_plain_llm.py',
     'python_scripts/test_eval_seeded_bugs.py',

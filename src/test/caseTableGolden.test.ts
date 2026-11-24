@@ -32,6 +32,9 @@ const scenarios: Array<{
     testFocus?: TestFocus;
     caseTableReview?: 'auto' | 'off';
     edgeVariants?: 'auto' | 'off';
+    extendedVariants?: 'auto' | 'off';
+    callChecks?: 'auto' | 'off';
+    staticChecks?: 'auto' | 'off';
     replies: string[];
 }> = [
     {
@@ -101,6 +104,19 @@ const scenarios: Array<{
             line({ scenario: '身高為 0', category: 'error', args: '(60, 0)' }),
             line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })
         ].join('\n')]
+    },
+    {
+        name: 'bmi-extended-checks', source: path.join(root, 'test', 'test_mut', 'bmi.py'), target: 'calculate_bmi',
+        edgeVariants: 'auto',
+        extendedVariants: 'auto',
+        callChecks: 'auto',
+        staticChecks: 'auto',
+        replies: [[
+            line({ scenario: '一般體重', category: 'normal', args: '(65, 170)' }),
+            line({ scenario: '健康下界', category: 'boundary', args: '(53.465, 170)' }),
+            line({ scenario: '身高為 0', category: 'error', args: '(60, 0)' }),
+            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })
+        ].join('\n')]
     }
 ];
 
@@ -115,6 +131,9 @@ for (const scenario of scenarios) {
             const replies = [...scenario.replies];
             const result = await runCaseTablePipeline({ caseTableReview: scenario.caseTableReview ?? 'off',
                 edgeVariants: scenario.edgeVariants ?? 'off',
+                extendedVariants: scenario.extendedVariants ?? 'off',
+                callChecks: scenario.callChecks ?? 'off',
+                staticChecks: scenario.staticChecks ?? 'off',
                 filePath: file, funcName: scenario.target, projectRoot: project, outputPath: path.join(directory, 'out'),
                 sessionDate: 'golden', pythonExecutable: python, specOracle: 'off', qualityAnalyst: scenario.qualityAnalyst ?? 'off',
                 testFocus: scenario.testFocus,

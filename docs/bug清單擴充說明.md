@@ -13,7 +13,7 @@
 | 編號 | 算子（operator） | 實作方式 | 說明與限制 |
 | --- | --- | --- | --- |
 | E07 | `seq-empty`、`seq-single` | list/tuple/set/dict 改為同型別空值，或僅保留第一個元素 | 空容器不重複產生 `seq-empty`；長度 ≤ 1 不重複產生 `seq-single` |
-| E08 | `list-to-iterator` | list/tuple 轉為 `iter([...])` | 擴充四處字面值白名單（runner、validator、variants、rowToTest），且每次呼叫皆重新由文字求值 |
+| E08 | `list-to-iterator` | list/tuple 轉為 `iter([...])` | 擴充四處字面值白名單（`case_capture_runner`、`case_row_validator`、`case_variants`、`rowToTest`），且每次呼叫皆重新由文字求值 |
 | E09 | `list-to-tuple`、`tuple-to-list` | list 與 tuple 容器型別互換 | 僅對實際為 list 或 tuple 的參數觸發 |
 | E10 | `num-int-to-float`、`num-negate`、`num-large`、`float-nan`、`float-inf` | int 轉 float（bool 除外）、非零數取負、換成 `1000000000000000000`、float 換成 `float('nan')`／`float('inf')` | 擴充四處白名單支援 `float('nan')`/`float('inf')`/`float('-inf')`；NaN 測試改用 `math.isnan` 斷言 |
 | E11 | `bool-as-int` | `True`↔`1`、`False`↔`0` | 僅對 bool 或值為 `0`/`1` 的 int 觸發 |
