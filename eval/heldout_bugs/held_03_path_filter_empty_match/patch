@@ -1,0 +1,8 @@
+--- a/bottle_heldout.py
++++ b/bottle_heldout.py
+@@ -37,4 +37,4 @@
+ 
+ def path_filter(conf):
+     """Return (regexp, to_python, to_url) for the 'path' wildcard filter."""
+-    return r'.+?', None, None
++    return r'.*?', None, None

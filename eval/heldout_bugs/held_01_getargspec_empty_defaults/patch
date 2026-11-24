@@ -1,0 +1,11 @@
+--- a/bottle_heldout.py
++++ b/bottle_heldout.py
+@@ -20,7 +20,7 @@
+             args.append(name)
+             if param.default is not param.empty:
+                 defaults.append(param.default)
+-    return (args, varargs, keywords, tuple(defaults) or None)
++    return (args, varargs, keywords, tuple(defaults) or defaults)
+ 
+ 
+ def _file_iter_range(fp, offset, bytes, maxread=1024 * 1024):

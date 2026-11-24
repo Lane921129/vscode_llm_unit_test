@@ -1,0 +1,28 @@
+{
+  "id": "held_01_getargspec_empty_defaults",
+  "sourceFile": "bottle_heldout.py",
+  "target": "getargspec",
+  "type": "wrong-default",
+  "description": "沒有預設值時應回傳 None，誤回傳空串列 []",
+  "witness": {
+    "call": "getargspec(lambda x: None)[3]",
+    "clean": {
+      "status": "ok",
+      "repr": "None"
+    },
+    "bug": {
+      "status": "ok",
+      "repr": "[]"
+    }
+  },
+  "docstringAdded": false,
+  "origin": "historical-fix-heldout",
+  "reconstructed": true,
+  "upstream": {
+    "repo": "bottlepy/bottle",
+    "commit": "2647a364742f06db01d71481cefbd10c339f084a",
+    "date": "2015-10-11",
+    "message": "Fix minor error in getargspec",
+    "url": "https://github.com/bottlepy/bottle/commit/2647a364742f06db01d71481cefbd10c339f084a"
+  }
+}

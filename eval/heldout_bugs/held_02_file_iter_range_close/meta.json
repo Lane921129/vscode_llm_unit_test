@@ -1,0 +1,28 @@
+{
+  "id": "held_02_file_iter_range_close",
+  "sourceFile": "bottle_heldout.py",
+  "target": "_file_iter_range",
+  "type": "resource-leak",
+  "description": "迭代結束後沒有關閉檔案",
+  "witness": {
+    "call": "(lambda fp: (list(_file_iter_range(fp, 0, 2)), fp.closed)[1])(__import__('io').BytesIO(b'abc'))",
+    "clean": {
+      "status": "ok",
+      "repr": "True"
+    },
+    "bug": {
+      "status": "ok",
+      "repr": "False"
+    }
+  },
+  "docstringAdded": false,
+  "origin": "historical-fix-heldout",
+  "reconstructed": false,
+  "upstream": {
+    "repo": "bottlepy/bottle",
+    "commit": "245386e4cb45320047f2e3f9f1912d3f7e1eef42",
+    "date": "2018-02-05",
+    "message": "Fixed ResourceWarning: unclosed file in static_file() #1000",
+    "url": "https://github.com/bottlepy/bottle/commit/245386e4cb45320047f2e3f9f1912d3f7e1eef42"
+  }
+}

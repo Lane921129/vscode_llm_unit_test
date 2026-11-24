@@ -1,0 +1,8 @@
+--- a/validators_heldout.py
++++ b/validators_heldout.py
+@@ -10,4 +10,4 @@
+ def func_args_as_dict(func, args, kwargs):
+     """Return given function's positional and key value arguments as an ordered dictionary."""
+     arg_names = list(OrderedDict.fromkeys(chain(getfullargspec(func)[0], kwargs.keys())))
+-    return OrderedDict(list(zip(arg_names, args)) + list(kwargs.items()))
++    return OrderedDict(list(zip(arg_names, args)) + list(kwargs.iteritems()))

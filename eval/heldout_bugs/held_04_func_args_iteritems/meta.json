@@ -1,0 +1,28 @@
+{
+  "id": "held_04_func_args_iteritems",
+  "sourceFile": "validators_heldout.py",
+  "target": "func_args_as_dict",
+  "type": "api-compat",
+  "description": "Python 3 沒有 dict.iteritems，呼叫時拋出 AttributeError",
+  "witness": {
+    "call": "func_args_as_dict(lambda x, y=0: None, (1,), {'y': 2})",
+    "clean": {
+      "status": "ok",
+      "repr": "OrderedDict([('x', 1), ('y', 2)])"
+    },
+    "bug": {
+      "status": "exception",
+      "type": "AttributeError"
+    }
+  },
+  "docstringAdded": false,
+  "origin": "historical-fix-heldout",
+  "reconstructed": true,
+  "upstream": {
+    "repo": "python-validators/validators",
+    "commit": "ff6e237d31c3b2910a5841900eef02de2f6ccbc2",
+    "date": "2013-10-21",
+    "message": "Fixed compatibility issue with py3",
+    "url": "https://github.com/python-validators/validators/commit/ff6e237d31c3b2910a5841900eef02de2f6ccbc2"
+  }
+}

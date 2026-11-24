@@ -1,0 +1,28 @@
+{
+  "id": "held_03_path_filter_empty_match",
+  "sourceFile": "bottle_heldout.py",
+  "target": "path_filter",
+  "type": "regex-quantifier",
+  "description": "path 萬用字元的正規表示式不應比對空字串，誤用 .*? 會比對到空字串",
+  "witness": {
+    "call": "__import__('re').fullmatch(path_filter(None)[0], '') is None",
+    "clean": {
+      "status": "ok",
+      "repr": "True"
+    },
+    "bug": {
+      "status": "ok",
+      "repr": "False"
+    }
+  },
+  "docstringAdded": false,
+  "origin": "historical-fix-heldout",
+  "reconstructed": true,
+  "upstream": {
+    "repo": "bottlepy/bottle",
+    "commit": "18afaae86bc4c32726bb03fc80011ead1c840830",
+    "date": "2012-02-29",
+    "message": "fix: The 'path' wildcard filter should not match empty strings.",
+    "url": "https://github.com/bottlepy/bottle/commit/18afaae86bc4c32726bb03fc80011ead1c840830"
+  }
+}

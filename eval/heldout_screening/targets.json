@@ -1,0 +1,14 @@
+{
+  "version": "heldout-v1",
+  "created": "2026-11-24",
+  "targets": {
+    "bottle_heldout.py": [
+      "getargspec",
+      "_file_iter_range",
+      "path_filter"
+    ],
+    "validators_heldout.py": [
+      "func_args_as_dict"
+    ]
+  }
+}
