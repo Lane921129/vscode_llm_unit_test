@@ -534,6 +534,88 @@ def extract_spec_mismatch_info(target_dir: Path) -> dict[str, Any]:
     }
 
 
+def _find_case_table_json(target_dir: Path) -> Path | None:
+    direct = target_dir / 'case_table.json'
+    if direct.is_file():
+        return direct
+    sub = list(target_dir.glob('**/case_table.json'))
+    return sub[0] if sub else None
+
+
+def evaluate_row_level_detection(target_dir: Path,
+                                 clean_source_file: Path,
+                                 target: str,
+                                 python: str) -> dict[str, Any]:
+    """Verify whether any spec-mismatch or needs-review row actually differs on the clean copy."""
+    case_table_path = _find_case_table_json(target_dir)
+    if not case_table_path or not clean_source_file.is_file():
+        return {'detectedMismatch': False, 'detectedNeedsReview': False, 'caughtRows': []}
+    try:
+        table = json.loads(case_table_path.read_text(encoding='utf-8'))
+    except Exception:
+        return {'detectedMismatch': False, 'detectedNeedsReview': False, 'caughtRows': []}
+
+    capture_script = Path(__file__).resolve().parent / 'case_capture_runner.py'
+    caught_rows: list[dict[str, Any]] = []
+    detected_mismatch = False
+    detected_review = False
+
+    for row in table.get('rows', []):
+        oracle_status = row.get('oracleStatus')
+        if oracle_status not in ('spec-mismatch', 'needs-review'):
+            continue
+        call = row.get('call') or {}
+        if 'args' not in call or 'kwargs' not in call:
+            continue
+        bug_actual = row.get('actual')
+        if not bug_actual:
+            continue
+        req = {
+            'version': 'case-capture-request-v1',
+            'file': str(clean_source_file),
+            'target': target,
+            'importPaths': [str(clean_source_file.parent)],
+            'dependencies': [],
+            'row': {
+                'id': row.get('id', 'C1'),
+                'args': call['args'],
+                'kwargs': call['kwargs'],
+                'mocks': row.get('mocks', []),
+            }
+        }
+        try:
+            proc = subprocess.run(
+                [python, '-B', str(capture_script)],
+                input=json.dumps(req),
+                capture_output=True,
+                text=True,
+                timeout=15
+            )
+            rep = json.loads(proc.stdout) if proc.stdout.strip() else {}
+        except Exception:
+            continue
+        if rep.get('status') == 'captured' and rep.get('actual') != bug_actual:
+            source = row.get('oracleSource') or ('docstring-example' if row.get('origin') == 'docstring-example' else 'spec-oracle')
+            caught_rows.append({
+                'rowId': row.get('id'),
+                'oracleStatus': oracle_status,
+                'oracleSource': source,
+                'cleanActual': rep.get('actual'),
+                'bugActual': bug_actual
+            })
+            if oracle_status == 'spec-mismatch':
+                detected_mismatch = True
+                detected_review = True
+            elif oracle_status == 'needs-review':
+                detected_review = True
+
+    return {
+        'detectedMismatch': detected_mismatch,
+        'detectedNeedsReview': detected_review,
+        'caughtRows': caught_rows
+    }
+
+
 def analyze_seeded_bugs(clean_dir: Path | str,
                         bugs_dir: Path | str = DEFAULT_BUGS_DIR,
                         method_results: dict[str, dict[str, Path | None]] | None = None,
@@ -563,6 +645,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
 
         spec_mismatch_detected_count = 0
         needs_review_detected_count = 0
+        row_level_mismatch_count = 0
+        row_level_review_count = 0
         written_as_correct_count = 0
         clean_unavailable_count = 0
         no_test_count = 0
@@ -605,11 +689,17 @@ def analyze_seeded_bugs(clean_dir: Path | str,
 
                 # 1. Spec mismatch detection (v2 only)
                 spec_info = extract_spec_mismatch_info(target_dir) if is_v2 else {'hasSpecInfo': False, 'detectedMismatch': False, 'detectedNeedsReview': False}
+                row_level = (evaluate_row_level_detection(target_dir, clean_dir / source_file, target, python)
+                             if is_v2 else {'detectedMismatch': False, 'detectedNeedsReview': False, 'caughtRows': []})
                 if is_v2:
                     if spec_info['detectedMismatch']:
                         spec_mismatch_detected_count += 1
                     if spec_info['detectedNeedsReview']:
                         needs_review_detected_count += 1
+                    if row_level['detectedMismatch']:
+                        row_level_mismatch_count += 1
+                    if row_level['detectedNeedsReview']:
+                        row_level_review_count += 1
 
                 # 2. Bug written as correct answer
                 test_file = find_formal_test_file(target_dir)
@@ -627,7 +717,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                         'failedOnClean': False,
                         'writtenAsCorrect': False,
                         'detectedMismatch': spec_info['detectedMismatch'] if is_v2 else 'N/A',
-                        'detectedNeedsReview': spec_info['detectedNeedsReview'] if is_v2 else 'N/A'
+                        'detectedNeedsReview': spec_info['detectedNeedsReview'] if is_v2 else 'N/A',
+                        'rowLevelDetection': row_level if is_v2 else 'N/A'
                     })
                     continue
 
@@ -687,7 +778,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                     'failedOnClean': failed_on_clean,
                     'writtenAsCorrect': written_as_correct,
                     'detectedMismatch': spec_info['detectedMismatch'] if is_v2 else 'N/A',
-                    'detectedNeedsReview': spec_info['detectedNeedsReview'] if is_v2 else 'N/A'
+                    'detectedNeedsReview': spec_info['detectedNeedsReview'] if is_v2 else 'N/A',
+                    'rowLevelDetection': row_level if is_v2 else 'N/A'
                 })
 
         # 3. False positive rate on clean copy
@@ -722,6 +814,10 @@ def analyze_seeded_bugs(clean_dir: Path | str,
             'specMismatchDetectionRatio': (f"{spec_mismatch_detected_count}/{eval_count}" if is_v2 else 'N/A'),
             'specMismatchPlusNeedsReviewRate': (round(needs_review_detected_count / eval_count, 4) if is_v2 else 'N/A'),
             'specMismatchPlusNeedsReviewRatio': (f"{needs_review_detected_count}/{eval_count}" if is_v2 else 'N/A'),
+            'rowLevelMismatchDetectionRate': (round(row_level_mismatch_count / eval_count, 4) if is_v2 else 'N/A'),
+            'rowLevelMismatchDetectionRatio': (f"{row_level_mismatch_count}/{eval_count}" if is_v2 else 'N/A'),
+            'rowLevelNeedsReviewDetectionRate': (round(row_level_review_count / eval_count, 4) if is_v2 else 'N/A'),
+            'rowLevelNeedsReviewDetectionRatio': (f"{row_level_review_count}/{eval_count}" if is_v2 else 'N/A'),
             'bugWrittenAsCorrectAnswerRate': round(written_as_correct_count / eval_count, 4),
             'bugWrittenAsCorrectAnswerRatio': f"{written_as_correct_count}/{eval_count}",
             'cleanUnavailableCount': clean_unavailable_count,
@@ -751,20 +847,22 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         '',
         '## 1. 三大指標綜整比較',
         '',
-        '| 方法 (Method) | 評估 Bug 數 | 偵測率 (spec-mismatch) | 偵測率 (+ needs-review) | Bug 被寫成正確答案比例 | 乾淨版無法重驗 | 沒有測試 | 乾淨版誤報 (每函式平均) |',
-        '| --- | --- | --- | --- | --- | --- | --- | --- |'
+        '| 方法 (Method) | 評估 Bug 數 | 目標層偵測 (spec-mismatch) | 列層偵測 (spec-mismatch) | 列層偵測 (+ needs-review) | Bug 被寫成正確答案比例 | 乾淨版無法重驗 | 沒有測試 | 乾淨版誤報 (每函式平均) |',
+        '| --- | --- | --- | --- | --- | --- | --- | --- | --- |'
     ]
 
     for m in report_methods:
         det_mismatch = (f"{m['specMismatchDetectionRate'] * 100:.1f}% ({m['specMismatchDetectionRatio']})"
                         if isinstance(m['specMismatchDetectionRate'], float) else 'N/A')
-        det_review = (f"{m['specMismatchPlusNeedsReviewRate'] * 100:.1f}% ({m['specMismatchPlusNeedsReviewRatio']})"
-                      if isinstance(m['specMismatchPlusNeedsReviewRate'], float) else 'N/A')
+        row_det_mismatch = (f"{m['rowLevelMismatchDetectionRate'] * 100:.1f}% ({m['rowLevelMismatchDetectionRatio']})"
+                            if isinstance(m['rowLevelMismatchDetectionRate'], float) else 'N/A')
+        row_det_review = (f"{m['rowLevelNeedsReviewDetectionRate'] * 100:.1f}% ({m['rowLevelNeedsReviewDetectionRatio']})"
+                          if isinstance(m['rowLevelNeedsReviewDetectionRate'], float) else 'N/A')
         written_correct = f"{m['bugWrittenAsCorrectAnswerRate'] * 100:.1f}% ({m['bugWrittenAsCorrectAnswerRatio']})"
         clean_unavail = str(m.get('cleanUnavailableRatio', '0/0'))
         no_test = str(m.get('noTestRatio', '0/0'))
         fp_str = str(m['cleanFalsePositiveAverage']) if m['cleanFalsePositiveAverage'] != 'N/A' else 'N/A'
-        md_lines.append(f"| {m['method']} | {m['totalBugs']} | {det_mismatch} | {det_review} | {written_correct} | {clean_unavail} | {no_test} | {fp_str} |")
+        md_lines.append(f"| {m['method']} | {m['totalBugs']} | {det_mismatch} | {row_det_mismatch} | {row_det_review} | {written_correct} | {clean_unavail} | {no_test} | {fp_str} |")
 
     md_lines.extend([
         '',

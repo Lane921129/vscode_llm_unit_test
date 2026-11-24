@@ -2,6 +2,11 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-24 PR #22 階段 3（列層級偵測評估、歷史 bug 整合測試與 edgeVariants golden）
+- `python_scripts/eval_seeded_bugs.py` 的 `analyze` 新增列層級偵測（`rowLevelDetection`）：以 `case_capture_runner.py` 在乾淨版本重跑 `spec-mismatch`／`needs-review` 列，同時報告目標層與列層級偵測率及命中的列與來源；`test_eval_seeded_bugs.py` 補上重現 `html_quote` 無關 mismatch 不計入偵測之測試。
+- 新增 `src/test/historicalEdgeVariantsIntegration.test.ts`：以真實 Python 與固定回覆對 `eval/historical_bugs` 的 `hist_01`（`mac_address` 結尾換行）、`hist_04`（`iban` 小寫）與 `hist_10`（`tob(None)`）驗證產生變化列、執行並僅於 bug 版標記。
+- `src/test/caseTableGolden.test.ts` 新增 `edgeVariants: 'auto'` 的 `bmi-edge-variants` v2 golden 快照；既有 5 份 v2 golden 維持 `edgeVariants: 'off'` 零差異。
+
 ## 2026-11-24 PR #22 階段 2（docstring 範例、關係比對與非預期內建例外）
 - 新增 `python_scripts/case_docstring_examples.py` 與 `src/pipeline/caseTable/docstringExamples.ts`：解析 docstring 中的 `>>>` doctest 與 `Examples` 區段為 `origin: "docstring-example"` 列；`case_capture_runner.py`、`case_oracle_compare.py` 與 `rowToTest.ts` 支援 `ValidationError(...)` 類型與 args 比對；不符範例直接判為 `spec-mismatch`（來源 `docstring-example`）且不進正式測試。
 - `src/roles/specOracle.ts` 新增盲測關係比對提示 `getRelationPrompt`／`getRelationCorrectionPrompt`（已登記 `docs/v2_提示詞_待審.md` 標記待審 PR #22），`oracleDecision.ts` 對 `edge-variant` 列以 `k = 3, temperature = 0.7` 比對原輸入與變化後輸入應同或應異；一致且 basis 原文可驗證但實測矛盾者判為 `spec-mismatch`（來源 `relation`），basis 缺漏判為 `needs-review`。

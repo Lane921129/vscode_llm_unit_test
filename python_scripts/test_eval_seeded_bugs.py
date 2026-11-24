@@ -533,6 +533,55 @@ class TestEvalSeededBugs(unittest.TestCase):
                 self.assertEqual(bug_src, apply_patch(clean_src, bug['patch']))
                 self.assertNotEqual(clean_src, bug_src)
 
+    def test_row_level_detection_rejects_unrelated_html_quote_mismatch(self):
+        from python_scripts.eval_seeded_bugs import evaluate_row_level_detection
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            clean_file = root / 'clean_mod.py'
+            clean_file.write_text(
+                "def html_quote(string):\n"
+                "    return string.replace('&', '&amp;').replace('<', '&lt;').replace('\\n', '&#10;')\n",
+                encoding='utf-8'
+            )
+            target_dir = root / 'bug_result'
+            target_dir.mkdir()
+            # Unrelated spec-mismatch row: clean and bug both return '&amp;' for '&'
+            # Genuine row: clean returns '&#10;' while bug returns '\n'
+            (target_dir / 'case_table.json').write_text(json.dumps({
+                'version': 'case-table-v1',
+                'target': 'html_quote',
+                'rows': [
+                    {
+                        'id': 'C1', 'origin': 'analyst', 'scenario': 'amp', 'category': 'normal',
+                        'call': {'args': "('&',)", 'kwargs': '{}'}, 'mocks': [],
+                        'actual': {'kind': 'return', 'value': "'&amp;'"},
+                        'oracleStatus': 'spec-mismatch', 'oracleSource': 'spec-oracle', 'status': 'captured'
+                    }
+                ]
+            }), encoding='utf-8')
+            unrelated = evaluate_row_level_detection(target_dir, clean_file, 'html_quote', sys.executable)
+            self.assertFalse(unrelated['detectedMismatch'])
+            self.assertEqual(unrelated['caughtRows'], [])
+
+            (target_dir / 'case_table.json').write_text(json.dumps({
+                'version': 'case-table-v1',
+                'target': 'html_quote',
+                'rows': [
+                    {
+                        'id': 'C2', 'origin': 'variant', 'parentRowId': 'C1', 'operator': 'str-trailing-newline',
+                        'scenario': 'newline', 'category': 'edge-variant',
+                        'call': {'args': "('\\n',)", 'kwargs': '{}'}, 'mocks': [],
+                        'actual': {'kind': 'return', 'value': "'\\n'"},
+                        'oracleStatus': 'spec-mismatch', 'oracleSource': 'relation', 'status': 'captured'
+                    }
+                ]
+            }), encoding='utf-8')
+            caught = evaluate_row_level_detection(target_dir, clean_file, 'html_quote', sys.executable)
+            self.assertTrue(caught['detectedMismatch'])
+            self.assertEqual(len(caught['caughtRows']), 1)
+            self.assertEqual(caught['caughtRows'][0]['rowId'], 'C2')
+            self.assertEqual(caught['caughtRows'][0]['oracleSource'], 'relation')
+
 
 if __name__ == '__main__':
     unittest.main()

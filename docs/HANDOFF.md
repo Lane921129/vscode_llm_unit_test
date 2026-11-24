@@ -1362,6 +1362,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 
 ## 6. 工作階段紀錄（最新的放最上面）
 
+- 2026-11-24（Antigravity／PR #22 階段 3，Windows 原生）：階段 2 提交 `ba19881`；完成 `eval_seeded_bugs.py` 列層級偵測（`rowLevelDetection`）與 `html_quote` 無關 mismatch 單元測試、`historicalEdgeVariantsIntegration.test.ts`（`hist_01`、`hist_04`、`hist_10` 真實 Python 區分 bug 與乾淨版），以及 `bmi-edge-variants` 新 v2 golden 快照（既有 11/5 零差異）。Windows 驗證全過：`check-types`、`lint`、`test:fast`、`test:related`（`historicalEdgeVariantsIntegration` 1/1、`test_eval_seeded_bugs` 12/12）、`test:python`（996 OK/4 skipped + 歷史掃描）、`test:webview`、`test:golden`（11/6 零差異）、`compile`。
+
 - 2026-11-24（Antigravity／PR #22 階段 2，Windows 原生）：階段 1 提交 `0eab4d1`；完成 docstring 範例抽取與 `ValidationError` 比對（`case_docstring_examples.py`、`docstringExamples.ts`）、`edge-variant` 變化列盲測關係比對（`getRelationPrompt`、`k=3, temp=0.7`、`specPromptBlindness.test.ts` 與 `docs/v2_提示詞_待審.md`）、非預期內建例外規則（`unexpected-exception`）及 `spec_mismatch.md` Source 欄。Windows 驗證全過：`check-types`、`lint`、`test:fast`、`test:related`（Node 25/25、Python 17/17）、`test:python`（995 OK/4 skipped + 歷史掃描）、`test:webview`、`test:golden`（11/5 零差異）、`compile`。
 
 - 2026-11-24（Antigravity／PR #22 階段 1，Windows 原生）：從 `lane_edition` (`1001e7f`) 開立 `pr/22-edge-variants`，新增程式化常見遺忘邊界變化產生器（`python_scripts/case_variants.py`、17 種算子、`src/pipeline/caseTable/caseVariants.ts`、`llmUnitTest.edgeVariants` 設定與側欄進階下拉、`docs/v2_邊界變化算子說明.md`）；現有非變化列整合測試與 5 份 v2 golden 情境明確設定 `edgeVariants: 'off'` 維持零差異。Windows 8 項驗證全數通過（`check-types`、`lint`、`test:fast` 833/54、`test:related` 76/8、`test:python` 992 OK/4 skipped + 歷史掃描、`test:webview`、`test:golden` 11/5 零差異、`compile`）。

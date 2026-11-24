@@ -47,9 +47,12 @@ export function isUnexpectedBuiltinException(spec: SpecSources, row: CaseRow, ca
     if (row.origin !== 'variant' && row.category !== 'edge-variant') { return false; }
     if (capture.actual?.kind !== 'raise' || !UNEXPECTED_BUILTIN_EXCEPTIONS.has(capture.actual.value)) { return false; }
     const doc = spec.docstring ?? '';
-    const hasReturnContract = Boolean(spec.returns?.trim()) || /\bReturns?\s*:/i.test(doc) || /\bReturn\b/i.test(doc);
+    const hasReturnContract = Boolean(spec.returns?.trim())
+        || /\bReturns?\s*:/i.test(doc)
+        || /\bReturn\b/i.test(doc)
+        || spec.requirements.some(r => /\breturns?\b/i.test(r.text));
     if (!hasReturnContract) { return false; }
-    return !doc.includes(capture.actual.value);
+    return !doc.includes(capture.actual.value) && !spec.requirements.some(r => r.text.includes(capture.actual!.value));
 }
 
 export function createSpecDecider(options: SpecDeciderOptions) {

@@ -91,6 +91,16 @@ const scenarios: Array<{
             line({ scenario: '資料庫錯誤', category: 'dependency-failure', args: '("amy", "pw")', mocks: '_connect -> raise sqlite3.OperationalError' }),
             line({ scenario: '未模擬資料庫（隔離擋下）', category: 'normal', args: '("amy", "pw")' })
         ].join('\n')]
+    },
+    {
+        name: 'bmi-edge-variants', source: path.join(root, 'test', 'test_mut', 'bmi.py'), target: 'calculate_bmi',
+        edgeVariants: 'auto',
+        replies: [[
+            line({ scenario: '一般體重', category: 'normal', args: '(65, 170)' }),
+            line({ scenario: '健康下界', category: 'boundary', args: '(53.465, 170)' }),
+            line({ scenario: '身高為 0', category: 'error', args: '(60, 0)' }),
+            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })
+        ].join('\n')]
     }
 ];
 
