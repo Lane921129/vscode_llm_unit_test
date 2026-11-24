@@ -116,7 +116,7 @@ const RELATION_FORMAT = [
     '- "relation": "same", "different", or "unspecified"',
     '- "basis": copy word for word one passage from the docstring or from a single requirement that decides the answer (use "" only when relation is "unspecified"); do not reword or combine sentences',
     'Example:',
-    '{"relation":"different","basis":"Reject trailing newlines in MAC addresses."}'
+    '{"relation":"same","basis":"Values above high are clamped to high."}'
 ];
 
 function relationSpecLines(spec: SpecSources, originalRow: CaseRow, variantRow: CaseRow, functionName: string): string[] {

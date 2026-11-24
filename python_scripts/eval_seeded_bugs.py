@@ -542,6 +542,23 @@ def _find_case_table_json(target_dir: Path) -> Path | None:
     return sub[0] if sub else None
 
 
+def _clean_dependencies(clean_source_file: Path, target: str, python: str) -> list[dict[str, Any]]:
+    """Patchable dependencies of the target in the clean copy, as the pipeline's capture step receives them.
+
+    Rows that mock module-level helpers (e.g. a `tob` or `base64.b64decode` mock) cannot be replayed without
+    these entries: case_capture_runner rejects them as `unknown-dependency`.
+    """
+    facts_script = Path(__file__).resolve().parent / 'case_table_facts.py'
+    try:
+        proc = subprocess.run([python, '-B', str(facts_script), str(clean_source_file), target],
+                              capture_output=True, text=True, timeout=15)
+        facts = json.loads(proc.stdout) if proc.stdout.strip() else {}
+    except Exception:
+        return []
+    deps = facts.get('dependencies') if isinstance(facts, dict) else None
+    return deps if isinstance(deps, list) else []
+
+
 def evaluate_row_level_detection(target_dir: Path,
                                  clean_source_file: Path,
                                  target: str,
@@ -556,7 +573,9 @@ def evaluate_row_level_detection(target_dir: Path,
         return {'detectedMismatch': False, 'detectedNeedsReview': False, 'caughtRows': []}
 
     capture_script = Path(__file__).resolve().parent / 'case_capture_runner.py'
+    dependencies = _clean_dependencies(clean_source_file, target, python)
     caught_rows: list[dict[str, Any]] = []
+    replay_failures: list[dict[str, Any]] = []
     detected_mismatch = False
     detected_review = False
 
@@ -575,7 +594,7 @@ def evaluate_row_level_detection(target_dir: Path,
             'file': str(clean_source_file),
             'target': target,
             'importPaths': [str(clean_source_file.parent)],
-            'dependencies': [],
+            'dependencies': dependencies,
             'row': {
                 'id': row.get('id', 'C1'),
                 'args': call['args'],
@@ -592,9 +611,14 @@ def evaluate_row_level_detection(target_dir: Path,
                 timeout=15
             )
             rep = json.loads(proc.stdout) if proc.stdout.strip() else {}
-        except Exception:
+        except Exception as exc:
+            replay_failures.append({'rowId': row.get('id'), 'reason': 'runner-error', 'detail': str(exc)[:200]})
             continue
-        if rep.get('status') == 'captured' and rep.get('actual') != bug_actual:
+        if rep.get('status') != 'captured':
+            replay_failures.append({'rowId': row.get('id'), 'reason': rep.get('reason') or rep.get('status') or 'no-report',
+                                    'detail': str(rep.get('detail') or '')[:200]})
+            continue
+        if rep.get('actual') != bug_actual:
             source = row.get('oracleSource') or ('docstring-example' if row.get('origin') == 'docstring-example' else 'spec-oracle')
             caught_rows.append({
                 'rowId': row.get('id'),
@@ -612,7 +636,8 @@ def evaluate_row_level_detection(target_dir: Path,
     return {
         'detectedMismatch': detected_mismatch,
         'detectedNeedsReview': detected_review,
-        'caughtRows': caught_rows
+        'caughtRows': caught_rows,
+        'replayFailures': replay_failures
     }
 
 
