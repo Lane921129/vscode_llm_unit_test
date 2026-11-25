@@ -1,0 +1,249 @@
+import * as assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { createHash } from 'crypto';
+import { test, TestContext } from 'node:test';
+import { createSuspiciousDecider, readOracleRouting } from '../pipeline/caseTable/oracleRouting';
+import { countPairwiseVotes, PairwiseVote, PatternCandidate } from '../pipeline/caseTable/bugPatterns';
+import { collectPairwiseVotes } from '../pipeline/caseTable/pairwiseVoting';
+import { CapturedCase, observedExpectation } from '../pipeline/caseTable/runRowStage';
+import { CaseRow } from '../pipeline/caseTable/caseTable';
+import { emptyModelRequestSteps, modelRequestStep } from '../pipeline/caseTable/modelRequestSteps';
+import { AnalysisStageError } from '../utils/executionFailureCategory';
+import { createSpecDecider } from '../pipeline/caseTable/oracleDecision';
+import { validateCaseTable } from '../pipeline/caseTable/caseTableStore';
+import { SpecSources } from '../pipeline/caseTable/specSources';
+
+const basis = 'Return the documented outcome for the supplied value.';
+const spec = { signature: 'sample(value)', docstring: basis, annotations: [], requirements: [], returns: 'int' };
+const outcome = (value: string) => ({ kind: 'return' as const, value });
+const item = (id: string, value = '1', origin: CaseRow['origin'] = 'analyst', parentRowId?: string): CapturedCase => ({
+    row: { id, origin, scenario: 'documented input', category: 'normal', call: { args: '(7,)', kwargs: '{}' }, mocks: [],
+        status: 'captured', ...(parentRowId ? { parentRowId, operator: 'numeric-zero' } : {}) },
+    capture: { id, status: 'captured', actual: outcome(value) }
+});
+const source = 'def sample(value):\n    return value\n';
+const candidate = (id: number, rank = id): PatternCandidate => ({ id: `P${id}`, rank, patternId: 'change-numeric-literal',
+    transform: 'numeric-plus-one', line: 2, before: '    return value', after: `    return ${id}`,
+    source: `def sample(value):\n    return ${id}\n` });
+
+function harness(t: TestContext,
+    choices: (request: { step?: string; user: string; index: number }) => string,
+    groups: Array<{ candidateId: string; rowId: string; value: string }> = [], candidates: PatternCandidate[] = [],
+    guards: Array<{ id: string; source: string; patternId: string; template: string; line: number }> = [], comparisonAvailable = true,
+    specification: SpecSources = spec) {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-route-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    const requests: Array<{ role: string; step?: string; user: string }> = [];
+    const toolCalls: string[] = [];
+    const decider = createSuspiciousDecider({ source, file: 'sample.py', target: 'sample', directory, spec: specification,
+        importPaths: [], dependencies: [], patterns: candidates.length > 0,
+        decideExpected: createSpecDecider({ spec: specification, functionName: 'sample', python: 'unused', ask: async () => { throw new Error('Doc examples do not ask models.'); },
+            compare: async request => {
+                const r = request as { actual: { value: string }; predictions: Array<{ value: string }> };
+                return { parsed: true, consistent: true, actualLiteral: true, matchesActual: r.actual.value === r.predictions[0].value };
+            } }),
+        compare: async request => {
+            const r = request as { actual: { value: string }; predictions: Array<{ value: string }> };
+            return { parsed: comparisonAvailable, consistent: comparisonAvailable, actualLiteral: comparisonAvailable, matchesActual: r.actual.value === r.predictions[0].value };
+        },
+        runTool: async (script, _args, input) => {
+            toolCalls.push(path.basename(script));
+            const r = JSON.parse(input!);
+            const result = script.endsWith('sstub_candidates.py') ? { candidates }
+                : script.endsWith('guard_candidates.py') ? { candidates: guards }
+                : { differences: groups.filter(g => r.rows.some((row: { id: string }) => row.id === g.rowId)).map(g => ({
+                    candidateId: g.candidateId, rowId: g.rowId, candidateActual: outcome(g.value),
+                    originalActual: r.rows.find((row: { id: string }) => row.id === g.rowId).actual, mergedCandidateIds: [g.candidateId]
+                })) };
+            return { code: 0, stdout: JSON.stringify({ version: script.endsWith('sstub_differential.py') ? 'sstub-differential-v1' : 'sstub-candidates-v1',
+                sourceSha256: createHash('sha256').update(source).digest('hex'), ...result }), stderr: '' };
+        },
+        ask: async (_system, user, options) => {
+            requests.push({ ...options, user });
+            return choices({ step: options.step, user, index: requests.length - 1 });
+        }
+    });
+    return { decider, requests, toolCalls, directory };
+}
+
+test('early stopping has exactly the fixed-three mismatch verdict for every four-way vote sequence', async () => {
+    for (const first of ['observed', 'alternative', 'either', 'unspecified']) {
+        for (const second of ['observed', 'alternative', 'either', 'unspecified']) {
+            for (const third of ['observed', 'alternative', 'either', 'unspecified']) {
+                const sequence = [first, second, third];
+                const results: PairwiseVote[][] = [];
+                for (const early of [false, true]) {
+                    let requests = 0;
+                    const votes: PairwiseVote[] = [];
+                    await collectPairwiseVotes({ spec, target: 'sample', ask: async (_system, _user, options) => {
+                        assert.equal(options.temperature, 0.7);
+                        const position = requests % 2 === 0 ? 'A' : 'B', support = sequence[requests++];
+                        return JSON.stringify({ choice: support === 'observed' ? position : support === 'alternative'
+                            ? position === 'A' ? 'B' : 'A' : support, basis });
+                    } }, item('C1').row, outcome('1'), outcome('2'), votes, early);
+                    const firstObserved = sequence.indexOf('observed');
+                    assert.equal(requests, early && firstObserved >= 0 ? firstObserved + 1 : 3);
+                    results.push(votes);
+                }
+                const mismatch = (votes: PairwiseVote[]) => {
+                    const counts = countPairwiseVotes(votes);
+                    return counts.alternative >= 2 && counts.observed === 0;
+                };
+                assert.equal(mismatch(results[0]), mismatch(results[1]), sequence.join(','));
+            }
+        }
+    }
+});
+
+test('candidate rank, duplicate pairs, shared sixteen-group budget and supplements', async t => {
+    const candidates = Array.from({ length: 20 }, (_, i) => candidate(i + 1));
+    const groups = [...candidates].reverse().map(c => ({ candidateId: c.id, rowId: 'C1', value: String(c.rank + 10) }));
+    groups.push({ ...groups[0] });
+    groups.push({ candidateId: 'P1', rowId: 'C3', value: '30' });
+    const h = harness(t, () => JSON.stringify({ choice: 'unspecified', basis: '' }), groups, candidates);
+    await h.decider([item('C1'), item('C2', '2', 'variant', 'C1'), item('C4', '1', 'reviewer')]);
+    assert.equal(h.requests.length, 48);
+    assert.deepEqual(h.decider.report.findings.map(f => f.rank), Array.from({ length: 16 }, (_, i) => i + 1));
+    assert.equal(h.decider.report.unjudgedGroups, 4);
+    assert.deepEqual(h.decider.report.skippedSourceRows, { relation: 1, prediction: 1 });
+    await h.decider([item('C3')]);
+    assert.equal(h.requests.length, 48);
+    assert.equal(h.decider.report.usedGroups, 16);
+    assert.equal(h.decider.report.unjudgedGroups, 5);
+    assert.equal(h.decider.report.budgetExhausted, true);
+    assert.equal(h.toolCalls.filter(c => c === 'sstub_candidates.py').length, 1);
+    assert.equal(h.toolCalls.filter(c => c === 'guard_candidates.py').length, 1);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(h.directory, 'pattern_findings.json'), 'utf8')).unjudgedGroups, 5);
+});
+
+test('candidate-queued rows skip relation/value, early observed vote keeps a formal regression', async t => {
+    const h = harness(t, () => JSON.stringify({ choice: 'A', basis }), [{ candidateId: 'P1', rowId: 'C2', value: '3' }], [candidate(1)]);
+    const decisions = await h.decider([item('C1'), item('C2', '2', 'variant', 'C1')]);
+    assert.equal(h.requests.length, 1);
+    assert.equal(decisions.get('C2')!.row.oracleStatus, 'spec-matched');
+    assert.deepEqual(decisions.get('C2')!.row.expected, { ...outcome('2'), source: 'spec', confirmedBySpec: false, preferredBySpec: true, votes: 1 });
+    assert.deepEqual(decisions.get('C2')!.expectation?.value, '2');
+});
+
+test('guard candidates run after rank twenty and use the same pairwise budget', async t => {
+    const h = harness(t, () => '{"choice":"unspecified","basis":""}',
+        [{ candidateId: 'G1', rowId: 'C1', value: '3' }, { candidateId: 'P20', rowId: 'C1', value: '2' }], [candidate(20)],
+        [{ id: 'G1', source: 'def sample(value):\n    if value is None: return None\n    return value\n',
+            patternId: 'missing-if-guard', template: 'none', line: 2 }]);
+    await h.decider([item('C1')]);
+    assert.deepEqual(h.decider.report.findings.map(f => f.rank), [20, 21]);
+    assert.equal(h.decider.report.usedGroups, 2);
+    assert.equal(h.decider.report.candidateCount, 2);
+    assert.equal(h.decider.report.findings[1].after, '    if value is None: return None');
+});
+
+test('docstring examples keep model-free comparison and mismatch exclusion', async t => {
+    const h = harness(t, () => { throw new Error('No model requests for literal examples.'); });
+    const matching = item('D1', '1', 'docstring-example');
+    const different = item('D2', '2', 'docstring-example');
+    matching.row.docstringExpected = outcome('1');
+    different.row.docstringExpected = outcome('1');
+    const result = await h.decider([matching, different]);
+    assert.equal(result.get('D1')!.row.oracleStatus, 'spec-matched');
+    assert.equal(result.get('D2')!.row.oracleStatus, 'spec-mismatch');
+    assert.equal(result.get('D2')!.row.oracleSource, 'docstring-example');
+    assert.equal(result.get('D2')!.expectation, null);
+    assert.equal(h.requests.length, 0);
+});
+
+for (const scenario of [
+    { relation: 'different', actual: '2', status: 'observed-unconfirmed', requests: 1 },
+    { relation: 'same', actual: '2', status: 'spec-mismatch', requests: 4 },
+    { relation: 'different', actual: '1', status: 'needs-review', requests: 1 },
+    { relation: 'unspecified', actual: '2', status: 'observed-unconfirmed', requests: 1 }
+]) {
+    test(`relation route: ${scenario.relation}, actual ${scenario.actual}`, async t => {
+        let pair = 0;
+        const h = harness(t, request => request.step === 'relation' ? JSON.stringify({ relation: scenario.relation, basis })
+            : JSON.stringify({ choice: pair++ % 2 === 0 ? 'B' : 'A', basis }));
+        const decisions = await h.decider([item('C1'), item('C2', scenario.actual, 'variant', 'C1')]);
+        const decision = decisions.get('C2')!;
+        assert.equal(h.requests.length, scenario.requests);
+        assert.equal(decision.row.oracleStatus, scenario.status);
+        assert.equal(decision.row.oracleSource, scenario.status === 'spec-mismatch' ? 'relation-pairwise'
+            : scenario.status === 'needs-review' ? 'relation' : undefined);
+        assert.equal(decision.expectation === null, scenario.status === 'spec-mismatch');
+        if (scenario.status === 'spec-mismatch') { assert.equal(decision.row.expected?.value, '1'); }
+    });
+}
+
+test('relation asks at most twelve rows per target, including later supplements', async t => {
+    const h = harness(t, () => JSON.stringify({ relation: 'unspecified', basis: '' }));
+    await h.decider([item('C1'), ...Array.from({ length: 14 }, (_, i) => item(`V${i}`, '1', 'variant', 'C1'))]);
+    await h.decider([item('later', '1', 'variant', 'C1')]);
+    assert.equal(h.requests.length, 12);
+    assert.equal(h.decider.report.relationCheckedRows, 12);
+});
+
+test('an unknown Python relation comparison never becomes a conflicting outcome', async t => {
+    const h = harness(t, () => JSON.stringify({ relation: 'same', basis }), [], [], [], false);
+    const result = await h.decider([item('C1'), item('C2', '2', 'variant', 'C1')]);
+    assert.equal(h.requests.length, 1);
+    assert.equal(result.get('C2')!.row.oracleStatus, 'observed-unconfirmed');
+    assert.equal(h.decider.report.usedGroups, 0);
+});
+
+test('annotations alone cannot enable speculation or legacy unstable grading in the new route', async t => {
+    const h = harness(t, () => { throw new Error('No independent specification exists.'); }, [], [], [], true, { ...spec, docstring: null });
+    const result = await h.decider([item('C1'), item('C2', '2', 'variant', 'C1'), item('C3', '3', 'reviewer')]);
+    assert.equal(h.requests.length, 0);
+    assert.ok([...result.values()].every(decision => decision.row.oracleStatus === 'observed-unconfirmed' && decision.expectation));
+});
+
+for (const predicted of ['1', '2']) {
+    test(`one value prediction ${predicted} ${predicted === '1' ? 'matches' : 'queues pairwise'}`, async t => {
+        let pair = 0;
+        const h = harness(t, request => request.step === 'spec-prediction' ? JSON.stringify({ expect: `return ${predicted}`, basis })
+            : JSON.stringify({ choice: pair++ % 2 === 0 ? 'B' : 'A', basis }));
+        const decisions = await h.decider([item('C1'), item('R1', '1', 'reviewer'), item('D1', '1', 'docstring-example')]);
+        assert.equal(h.requests.length, predicted === '1' ? 1 : 4);
+        const result = decisions.get('R1')!;
+        assert.equal(result.row.oracleStatus, predicted === '1' ? 'spec-matched' : 'spec-mismatch');
+        assert.equal(result.row.expected?.votes, predicted === '1' ? 1 : 3);
+        assert.equal(result.row.oracleSource, predicted === '1' ? 'spec-oracle' : 'prediction-pairwise');
+        assert.ok(![...decisions.values()].some(d => d.row.oracleStatus === 'prediction-unstable'));
+    });
+}
+
+test('model failure retains partial votes/observed tests; invalid basis cannot create mismatch', async t => {
+    const groups = [{ candidateId: 'P1', rowId: 'C1', value: '2' }];
+    const h = harness(t, request => {
+        if (request.index > 0) { throw new AnalysisStageError('model-api', 'model-request', 'unavailable'); }
+        return JSON.stringify({ choice: 'B', basis });
+    }, groups, [candidate(1)]);
+    const result = await h.decider([item('C1')]);
+    assert.equal(result.get('C1')!.row.oracleStatus, 'observed-unconfirmed');
+    assert.equal(h.decider.report.findings[0].votes.length, 1);
+    assert.equal(h.decider.requestFailures.length, 1);
+    const invalid = harness(t, () => JSON.stringify({ choice: 'B', basis: 'not a specification quote' }), groups, [candidate(1)]);
+    assert.equal((await invalid.decider([item('C1')])).get('C1')!.row.oracleStatus, 'observed-unconfirmed');
+});
+
+test('routing defaults and per-step classification include failed/corrective requests without wire changes', () => {
+    assert.equal(readOracleRouting(undefined), 'suspicious-first');
+    assert.equal(readOracleRouting('all-rows'), 'all-rows');
+    const counts = emptyModelRequestSteps();
+    for (const role of ['analyst-scenario', 'analyst-scenario-correction', 'case-table-review', 'case-table-review-correction',
+        'writer-row-setup', 'analyst-spec', 'analyst-spec-correction', 'analyst-spec-pairwise',
+        'quality-analyst', 'quality-analyst-correction', 'bug-fixer-row', 'unknown']) { counts[modelRequestStep(role)]++; }
+    counts[modelRequestStep('analyst-spec', 'relation')]++;
+    assert.deepEqual(counts, { analyst: 2, review: 2, setup: 1, 'spec-prediction': 2, relation: 1,
+        pairwise: 1, 'quality-analyst': 2, 'bug-fixer': 1, other: 1 });
+});
+
+test('preferred outcomes persist distinctly from confirmed outcomes and reject invalid vote counts', () => {
+    const row = { ...item('C1').row, expected: { ...outcome('1'), source: 'spec', confirmedBySpec: false, preferredBySpec: true, votes: 1 },
+        oracleStatus: 'spec-matched', oracleSource: 'relation-pairwise' };
+    const table = { version: 'case-table-v1', target: 'sample', rows: [row] };
+    assert.deepEqual(validateCaseTable(JSON.parse(JSON.stringify(table))).rows[0].expected, row.expected);
+    for (const votes of [0, 4, 1.5, true, '1']) {
+        assert.throws(() => validateCaseTable({ ...table, rows: [{ ...row, expected: { ...row.expected, votes } }] }), /votes/);
+    }
+});

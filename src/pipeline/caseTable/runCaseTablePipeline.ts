@@ -31,6 +31,9 @@ import { RowStageResult, RowStageOptions, rowTestContext, runRowStage } from './
 import { collectSpecSources, hasSpecSource } from './specSources';
 import { createSpecDecider } from './oracleDecision';
 import { BugPatternsSetting, createPatternDecider } from './bugPatterns';
+import { OracleRouting, readOracleRouting, createSuspiciousDecider } from './oracleRouting';
+import { emptyModelRequestSteps, modelRequestStep, ModelRequestsByStep, MODEL_REQUEST_STEPS } from './modelRequestSteps';
+import { createPatternSource } from './patternSource';
 import { SpecMismatchSummary, writeSpecMismatchArtifacts } from './specMismatchReport';
 import { TestFocus } from '../testFocus';
 import { isRunnerDiagnostic } from './runnerFailure';
@@ -70,6 +73,7 @@ export type CaseTableRole = 'analyst-scenario' | 'analyst-scenario-correction' |
 export interface RoleAskOptions {
     role: CaseTableRole;
     temperature?: number;
+    step?: 'spec-prediction' | 'relation';
 }
 
 export interface PythonToolResult {
@@ -114,6 +118,7 @@ export interface CaseTablePipelineOptions {
     staticChecks?: StaticChecksSetting;
     /** PR #23: specification-only comparison of source alternatives (requires a specification). */
     bugPatterns?: BugPatternsSetting;
+    oracleRouting?: OracleRouting;
     /** PR #8 hook passed to the row stage. */
     decideExpected?: RowStageOptions['decideExpected'];
     /** Sidebar result card updates (updateCoverage / updateOutcome with a caseTable summary). */
@@ -148,6 +153,7 @@ export interface CaseTablePipelineResult {
     overLimit: { line: number; reason: 'row-limit' }[];
     decorated: boolean;
     modelRequests: number;
+    modelRequestsByStep: ModelRequestsByStep;
     /** Present when the row stage ran. */
     stage?: RowStageResult;
     /** Whether spec prediction ran (specOracle auto and a docstring or requirement exists). */
@@ -159,6 +165,7 @@ interface CaseTableExecutionState {
     roleEvents: { stage: string; status: string; detail: Record<string, unknown> }[];
     rows: CaseRow[];
     modelRequests: number;
+    modelRequestsByStep: ModelRequestsByStep;
     specOracleUsed: boolean;
 }
 
@@ -166,7 +173,7 @@ interface CaseTableExecutionState {
 export async function runCaseTablePipeline(options: CaseTablePipelineOptions): Promise<CaseTablePipelineResult> {
     const directory = createAnalysisDirectory(options.outputPath || path.dirname(options.filePath), options.sessionDate,
         options.filePath, options.funcName, options.projectName, options.projectRoot, options.batchDirectory);
-    const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, specOracleUsed: false };
+    const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, modelRequestsByStep: emptyModelRequestSteps(), specOracleUsed: false };
     try {
         options.onTargetDirectory?.(directory);
         return await runCaseTableStages(options, directory, state);
@@ -183,7 +190,8 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
             needsReviewCount: state.rows.filter(row => row.oracleStatus === 'needs-review').length, testFile: null };
         const failureTestFocus = options.testFocus ?? 'full';
         writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: state.rows, testFocus: failureTestFocus });
-        writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : undefined);
+        writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : undefined,
+            undefined, { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting) });
         fs.appendFileSync(path.join(directory, 'final_report.md'),
             `\n- Failure stage: ${failureStage}\n- Failure category: ${category}\n`
                 + `- Failure: ${(error instanceof Error ? error.message : String(error)).replace(/[\r\n]+/g, " ")}\n`, 'utf8');
@@ -204,6 +212,19 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const source = fs.readFileSync(options.filePath, 'utf8');
     const requirements = readRequirementsFile(options.requirementsFile, options.projectRoot);
     const facts = await extractFacts(runTool, options.filePath, options.funcName);
+    const spec = collectSpecSources(facts, requirements);
+    const specOracleUsed = options.specOracle === 'auto' && hasSpecSource(spec);
+    state.specOracleUsed = specOracleUsed;
+    const routing = readOracleRouting(options.oracleRouting);
+    const staticChecksSetting: StaticChecksSetting = options.staticChecks ?? 'auto';
+    const earlyStatic = routing === 'suspicious-first' && staticChecksSetting !== 'off'
+        ? await runStaticBugChecks({ source, target: options.funcName, runTool }) : undefined;
+    if (earlyStatic) { writeStaticFindingsArtifact(directory, options.funcName, earlyStatic); }
+    const preparedSource = routing === 'suspicious-first' && specOracleUsed && options.bugPatterns !== 'off' && options.runRows !== false
+        ? createPatternSource({ file: path.resolve(options.filePath), target: options.funcName, source,
+            importPaths: [...new Set([path.dirname(path.resolve(options.filePath)), path.resolve(options.projectRoot)])],
+            dependencies: facts.dependencies, runTool }, true) : undefined;
+    await preparedSource?.prepare();
     options.log(`[v2] case table for ${options.funcName}: ${facts.branches.length} branch conditions, `
         + `${facts.dependencies.length} mockable dependencies, ${requirements.length} requirements.`);
 
@@ -213,9 +234,11 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const ask = async (system: string, user: string, request: RoleAskOptions) => {
         modelRequests += 1;
         state.modelRequests = modelRequests;
+        const step = modelRequestStep(request.role, request.step);
+        state.modelRequestsByStep[step]++;
         const started = Date.now();
         const settings = options.requestSettings;
-        const requestDetail = { role: request.role, pipeline: 'v2-case-table', localThinkingMode: settings?.localThinkingMode ?? null,
+        const requestDetail = { role: request.role, step, pipeline: 'v2-case-table', localThinkingMode: settings?.localThinkingMode ?? null,
             requestContextTokens: settings?.requestContextTokens ?? null, num_ctx: settings?.requestContextTokens ?? null,
             requestOutputTokens: settings?.requestOutputTokens ?? null, num_predict: settings?.requestOutputTokens ?? null };
         roleEvents.push({ stage: 'model-request', status: 'requested', detail: requestDetail });
@@ -300,15 +323,13 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const baseRows = [...reviewedRows, ...docstringRows];
     const extendedVariantsSetting: ExtendedVariantsSetting = options.edgeVariants === 'off' ? 'off' : (options.extendedVariants ?? 'auto');
     const callChecksSetting: CallChecksSetting = options.callChecks ?? 'auto';
-    const staticChecksSetting: StaticChecksSetting = options.staticChecks ?? 'auto';
     const variantRows = options.edgeVariants === 'off' ? [] : await generateEdgeVariants({
         rows: baseRows, facts, runTool, validateRows: validateProposedRows,
         extendedVariants: extendedVariantsSetting
     });
-    const staticFindings: StaticBugFinding[] | undefined = staticChecksSetting === 'off'
-        ? undefined
-        : await runStaticBugChecks({ source, target: options.funcName, runTool });
-    if (staticFindings) {
+    const staticFindings: StaticBugFinding[] | undefined = routing === 'suspicious-first' ? earlyStatic
+        : staticChecksSetting === 'off' ? undefined : await runStaticBugChecks({ source, target: options.funcName, runTool });
+    if (staticFindings && routing === 'all-rows') {
         writeStaticFindingsArtifact(directory, options.funcName, staticFindings);
     }
     const preparedRows = [...baseRows, ...variantRows];
@@ -316,14 +337,11 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     state.rows = finalRows;
     let stage: RowStageResult | undefined;
     const validBeforeRows = preparedRows.filter(row => row.status === 'proposed').length;
-    const spec = collectSpecSources(facts, requirements);
-    const specOracleUsed = options.specOracle === 'auto' && hasSpecSource(spec);
-    state.specOracleUsed = specOracleUsed;
     let specMismatch: SpecMismatchSummary | undefined;
     /** Optional model requests that failed for a model reason; each only affected its row or round. */
     const optionalFailures: OptionalModelFailureRecord[] = [];
     let specDecider: ReturnType<typeof createSpecDecider> | undefined;
-    let patternDecider: ReturnType<typeof createPatternDecider> | undefined;
+    let patternDecider: ReturnType<typeof createPatternDecider> | ReturnType<typeof createSuspiciousDecider> | undefined;
     if (options.runRows !== false && validBeforeRows > 0) {
         const runtime = { python: options.pythonExecutable, sourceFile: path.resolve(options.filePath), target: options.funcName,
             importPaths: [...new Set([path.dirname(path.resolve(options.filePath)), path.resolve(options.projectRoot)])],
@@ -336,9 +354,15 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                 rowsById: new Map(preparedRows.map(r => [r.id, r]))
             }) : undefined;
         const decideExpected = options.decideExpected ?? specDecider;
-        patternDecider = specOracleUsed && options.bugPatterns !== 'off' && decideExpected
-            ? createPatternDecider({ file: runtime.sourceFile, target: runtime.target, source, directory, spec,
-                importPaths: runtime.importPaths, dependencies: facts.dependencies, runTool, ask, decideExpected }) : undefined;
+        if (decideExpected) {
+            const patternOptions = { file: runtime.sourceFile, target: runtime.target, source, directory, spec,
+                importPaths: runtime.importPaths, dependencies: facts.dependencies, runTool, ask, decideExpected };
+            patternDecider = readOracleRouting(options.oracleRouting) === 'suspicious-first' && options.specOracle !== 'off'
+                ? createSuspiciousDecider({ ...patternOptions, patterns: specOracleUsed && options.bugPatterns !== 'off',
+                    preparedSource,
+                    compare: (specDecider ?? createSpecDecider({ spec, functionName: options.funcName, ask, python: options.pythonExecutable })).compare })
+                : specOracleUsed && options.bugPatterns !== 'off' ? createPatternDecider(patternOptions) : undefined;
+        }
         const qualityAnalystEnabled = typeof options.qualityAnalyst === 'boolean'
             ? options.qualityAnalyst
             : readQualityAnalystSetting(options.qualityAnalyst) !== 'off';
@@ -450,7 +474,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     if (stage) {
         postResultCard(options, directory, finalRows, stage, specMismatch!.specMismatchCount);
         writeStageResult(directory, options.funcName, finalRows, stage, modelRequests, specOracleUsed, specMismatch!, testFocus, undefined,
-            { spec: specDecider?.requestFailures ?? [], optional: [...optionalFailures, ...(patternDecider?.requestFailures ?? [])] });
+            { spec: specDecider?.requestFailures ?? [], optional: [...optionalFailures, ...(patternDecider?.requestFailures ?? [])] },
+            { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting) });
         writeBatchRecords(directory, options.filePath, options.funcName, roleEvents, { terminal: stage.terminal, reasonCode: stage.reasonCode,
             specMismatchCount: specMismatch!.specMismatchCount, qualityAssessment: stage.qualityAssessment, diagnostic: stage.mutation?.diagnostic, caseTableResult: {
                 mutationScore: stage.mutation?.score ?? null, lineCoveragePercent: stage.coverage?.available ? stage.coverage.linePercent : null,
@@ -481,7 +506,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             { reasonCode: 'no-valid-case-rows', directory });
     }
     return { directory, rows: finalRows, rejected, overLimit: parsed.overLimit, decorated: outcome.decorated, modelRequests,
-        specOracleUsed, ...(stage ? { stage } : {}), ...(specMismatch ? { specMismatch } : {}) };
+        specOracleUsed, modelRequestsByStep: { ...state.modelRequestsByStep }, ...(stage ? { stage } : {}), ...(specMismatch ? { specMismatch } : {}) };
 }
 
 function postResultCard(options: CaseTablePipelineOptions, directory: string, rows: CaseRow[], stage: RowStageResult, specMismatch: number): void {
@@ -548,7 +573,8 @@ function writeBatchRecords(directory: string, file: string, target: string,
 
 function writeStageResult(directory: string, target: string, rows: CaseRow[], stage: RowStageResult, modelRequests: number,
     specOracleUsed: boolean, specMismatch: SpecMismatchSummary, testFocus: TestFocus = 'full', diagnostic?: unknown,
-    failures: { spec: OptionalModelFailureRecord[]; optional: OptionalModelFailureRecord[] } = { spec: [], optional: [] }): void {
+    failures: { spec: OptionalModelFailureRecord[]; optional: OptionalModelFailureRecord[] } = { spec: [], optional: [] },
+    requests: { byStep: ModelRequestsByStep; routing: OracleRouting } = { byStep: emptyModelRequestSteps(), routing: 'suspicious-first' }): void {
     const specFailures = summarizeOptionalModelFailures(failures.spec);
     const optionalFailures = summarizeOptionalModelFailures(failures.optional);
     const codes = (summary: ReturnType<typeof summarizeOptionalModelFailures>) =>
@@ -571,12 +597,15 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             // Rows whose spec requests failed for a model reason: no spec judgment, observed value kept (observed-unconfirmed).
             requestFailures: { count: specFailures.count, reasonCodes: specFailures.reasonCodes, rowIds: specFailures.rows.map(item => item.rowId) } },
         optionalModelFailures: optionalFailures,
-        modelRequests
+        modelRequests, modelRequestsByStep: { ...requests.byStep }, oracleRouting: requests.routing
     };
     fs.writeFileSync(path.join(directory, CASE_TABLE_RESULT_FILE), JSON.stringify(summary, null, 2) + '\n', 'utf8');
     const lines = [
         `# v2 case table: ${target}`, '',
         `- Terminal: **${stage.terminal}** (${stage.reasonCode})`,
+        `- Oracle routing: ${requests.routing}; model requests: ${modelRequests}`,
+        '', '| Model step | Requests |', '| --- | --- |',
+        ...MODEL_REQUEST_STEPS.map(step => `| ${step} | ${requests.byStep[step]} |`), '',
         `- Rows: ${summary.rows.total} total, ${summary.rows.testPassed} passing tests, ${summary.rows.testFailed} failing, `
             + `${summary.rows.captureFailed} capture-failed, ${summary.rows.invalid} invalid`,
         `- Mutation score: ${summary.mutation.score ?? 'unavailable'}`,

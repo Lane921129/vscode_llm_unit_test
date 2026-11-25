@@ -175,7 +175,7 @@ test('runCaseTablePipeline runs docstring-example end-to-end and catches mismatc
             '    return x >= 0  # bug: 0 returns True!',
             ''
         ].join('\n'), 'utf8');
-        const result = await runCaseTablePipeline({
+        const result = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: src, funcName: 'is_positive', projectRoot: dir, outputPath: out,
             sessionDate: '2026-11-24',
             pythonExecutable: python,

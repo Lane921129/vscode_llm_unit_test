@@ -46,7 +46,8 @@ export const PYTHON_TOOLS = {
     caseDocstringExamples: 'case_docstring_examples.py',
     staticBugChecks: 'static_bug_checks.py',
     sstubCandidates: 'sstub_candidates.py',
-    sstubDifferential: 'sstub_differential.py'
+    sstubDifferential: 'sstub_differential.py',
+    guardCandidates: 'guard_candidates.py'
 } as const;
 
 export function pythonToolPath(tool: keyof typeof PYTHON_TOOLS): string {

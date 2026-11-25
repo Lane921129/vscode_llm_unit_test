@@ -105,9 +105,14 @@ function validateRow(value: unknown, at: string): CaseRow {
     if (row.actual !== undefined) { result.actual = outcome(exactRecord(row.actual, `${at}.actual`, ['kind', 'value']), `${at}.actual`); }
     if (row.expected !== undefined) {
         const where = `${at}.expected`;
-        const item = exactRecord(row.expected, where, ['kind', 'value', 'source', 'confirmedBySpec']);
+        const item = exactRecord(row.expected, where, ['kind', 'value', 'source', 'confirmedBySpec', 'preferredBySpec', 'votes']);
         result.expected = { ...outcome(item, where), source: oneOf(item.source, EXPECTED_SOURCES, `${where}.source`),
             confirmedBySpec: boolean(item.confirmedBySpec, `${where}.confirmedBySpec`) };
+        if (item.preferredBySpec !== undefined) { result.expected.preferredBySpec = boolean(item.preferredBySpec, `${where}.preferredBySpec`); }
+        if (item.votes !== undefined) {
+            if (!Number.isSafeInteger(item.votes) || (item.votes as number) < 1 || (item.votes as number) > 3) { fail(`${where}.votes`, 'must be an integer from 1 to 3'); }
+            result.expected.votes = item.votes as number;
+        }
     }
     if (row.oracleStatus !== undefined) { result.oracleStatus = oneOf(row.oracleStatus, ORACLE_STATUSES, `${at}.oracleStatus`); }
     if (row.oracleSource !== undefined) { result.oracleSource = oneOf(row.oracleSource, SPEC_MISMATCH_SOURCES, `${at}.oracleSource`); }

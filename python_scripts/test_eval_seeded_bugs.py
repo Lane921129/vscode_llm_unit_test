@@ -21,6 +21,29 @@ from python_scripts.eval_seeded_bugs import (
 )
 
 
+class TestModelRequestAverage(unittest.TestCase):
+    def test_step_totals_take_precedence_and_legacy_totals_remain_readable(self):
+        from python_scripts.eval_seeded_bugs import model_request_average
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, data in [('new', {'modelRequestsByStep': {'analyst': 1, 'pairwise': 3}, 'modelRequests': 99}),
+                               ('old', {'modelRequests': 8}), ('zero', {'modelRequests': 0}),
+                               ('unknown', {}), ('bad', {'modelRequestsByStep': {'analyst': True}, 'modelRequests': 99}),
+                               ('negative', {'modelRequests': -1})]:
+                folder = root / name
+                folder.mkdir()
+                (folder / 'v2_result.json').write_text(json.dumps(data), encoding='utf-8')
+            self.assertEqual(model_request_average(root), (4.0, 3))
+
+    def test_no_record_is_unknown_not_zero(self):
+        from python_scripts.eval_seeded_bugs import model_request_average
+        self.assertEqual(model_request_average(None), (None, 0))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'v2_result.json').write_text('[]', encoding='utf-8')
+            self.assertEqual(model_request_average(root), (None, 0))
+
+
 class TestEvalSeededBugs(unittest.TestCase):
 
     def test_new_and_historical_formal_test_paths_and_recorded_accepted_candidate(self):

@@ -20,7 +20,7 @@ test('default case-table review additions execute and receive spec predictions; 
             const file = path.join(directory, 'sample.py');
             fs.writeFileSync(file, 'def inc(value):\n    """Return value plus one."""\n    return value + 1\n');
             const roles: string[] = [];
-            const result = await runCaseTablePipeline({ filePath: file, funcName: 'inc', projectRoot: directory,
+            const result = await runCaseTablePipeline({ oracleRouting: 'all-rows', filePath: file, funcName: 'inc', projectRoot: directory,
                 outputPath: path.join(directory, 'out'), sessionDate: 'review', specOracle: 'auto', qualityAnalyst: 'off',
                 edgeVariants: 'off',
                 ...(enabled ? {} : { caseTableReview: 'off' as const }),

@@ -778,6 +778,27 @@ def evaluate_exact_fix(target_dir, bug_source, clean_source, target):
     return False
 
 
+def model_request_average(root: Path | None) -> tuple[float | None, int]:
+    """Average recorded logical requests per function, without treating missing data as zero."""
+    totals = []
+    if root is not None and root.is_dir():
+        for file in root.rglob('v2_result.json'):
+            try:
+                data = json.loads(file.read_text(encoding='utf-8'))
+                steps = data.get('modelRequestsByStep')
+                if steps is None:
+                    count = data.get('modelRequests')
+                elif isinstance(steps, dict) and steps and all(type(n) is int and n >= 0 for n in steps.values()):
+                    count = sum(steps.values())
+                else:
+                    continue
+                if type(count) is int and count >= 0:
+                    totals.append(count)
+            except (OSError, ValueError, AttributeError):
+                continue
+    return (round(sum(totals) / len(totals), 4), len(totals)) if totals else (None, 0)
+
+
 def analyze_seeded_bugs(clean_dir: Path | str,
                         bugs_dir: Path | str = DEFAULT_BUGS_DIR,
                         method_results: dict[str, dict[str, Path | None]] | None = None,
@@ -984,11 +1005,14 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         # The denominator includes all bugs in the evaluation set (all failures/unrun count in denominator)
         eval_count = total_bugs
 
+        average_requests, measured_requests = model_request_average(Path(bugs_batch_dir) if bugs_batch_dir else None)
         method_summary = {
             'method': method_name,
             'isV2': is_v2,
             'totalBugs': total_bugs,
             'evaluatedBugs': evaluated_bugs_count,
+            'averageModelRequestsPerFunction': average_requests,
+            'modelRequestsMeasuredFunctions': measured_requests,
             'specMismatchDetectionRate': (round(spec_mismatch_detected_count / eval_count, 4) if is_v2 else 'N/A'),
             'specMismatchDetectionRatio': (f"{spec_mismatch_detected_count}/{eval_count}" if is_v2 else 'N/A'),
             'specMismatchPlusNeedsReviewRate': (round(needs_review_detected_count / eval_count, 4) if is_v2 else 'N/A'),
@@ -1029,8 +1053,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         '',
         '## 1. 三大指標綜整比較',
         '',
-        '| 方法 (Method) | 評估 Bug 數 | 目標層偵測 (spec-mismatch) | 列層偵測 (spec-mismatch) | 列層偵測 (+ needs-review) | 靜態偵測 (staticDetected) | 找到正確修正 (exactFixFound) | Bug 被寫成正確答案比例 | 乾淨版無法重驗 | 沒有測試 | 乾淨版誤報 (每函式平均) |',
-        '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
+        '| 方法 (Method) | 評估 Bug 數 | 目標層偵測 (spec-mismatch) | 列層偵測 (spec-mismatch) | 列層偵測 (+ needs-review) | 靜態偵測 (staticDetected) | 找到正確修正 (exactFixFound) | Bug 被寫成正確答案比例 | 乾淨版無法重驗 | 沒有測試 | 乾淨版誤報 (每函式平均) | 平均模型請求數／函式 |',
+        '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
     ]
 
     for m in report_methods:
@@ -1046,7 +1070,7 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         clean_unavail = str(m.get('cleanUnavailableRatio', '0/0'))
         no_test = str(m.get('noTestRatio', '0/0'))
         fp_str = str(m['cleanFalsePositiveAverage']) if m['cleanFalsePositiveAverage'] != 'N/A' else 'N/A'
-        md_lines.append(f"| {m['method']} | {m['totalBugs']} | {det_mismatch} | {row_det_mismatch} | {row_det_review} | {static_det} | {m['exactFixFound']} | {written_correct} | {clean_unavail} | {no_test} | {fp_str} |")
+        md_lines.append(f"| {m['method']} | {m['totalBugs']} | {det_mismatch} | {row_det_mismatch} | {row_det_review} | {static_det} | {m['exactFixFound']} | {written_correct} | {clean_unavail} | {no_test} | {fp_str} | {m['averageModelRequestsPerFunction'] if m['averageModelRequestsPerFunction'] is not None else 'N/A'} |")
 
     md_lines.extend([
         '',
@@ -1057,6 +1081,7 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         '3. **乾淨版無法重驗 (Clean recheck unavailable)**：測試在 bug 版通過，但在乾淨版重跑時因 runner 錯誤、環境阻擋、目標未呼叫或逾時等非被測行為因素無法重驗之數量；不計入分子。',
         '4. **沒有測試 (No test delivered)**：該目標未交付正式測試檔之數量；計入分母、不計入分子。',
         '5. **乾淨版誤報 (False positive rate on clean code)**：在未埋 bug 的乾淨版本上，每個函式產生的 `spec-mismatch` 列平均數。對照組與 v1 標為 N/A。',
+        '7. **平均模型請求數／函式**：bug 版有效 `v2_result.json` 的分步驟請求總和平均；舊結果使用 `modelRequests`。無紀錄標 N/A，不以零代替。',
         '6. **找到正確修正 (exactFixFound)**：將規格支持、且來源摘要相符的建議套回 bug 版後，所選目標的 AST 與乾淨版相同之目標數；只做 AST 比較，不修改原程式，也不等於真實模型的泛化保證。',
         ''
     ])

@@ -71,5 +71,6 @@
   "contributes.configuration.properties.llmUnitTest.staticChecks.description": "僅 v2：對目標函式執行純 AST 靜態錯誤檢查。",
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.0": "啟用靜態檢查（預設）。",
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1": "關閉靜態檢查。",
-  "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "僅 v2：有規格時以只讀規格的二選一裁判比較來源候選（auto）；off 關閉比對。"
+  "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "僅 v2：有規格時以只讀規格的二選一裁判比較來源候選（auto）；off 關閉比對。",
+  "contributes.configuration.properties.llmUnitTest.oracleRouting.description": "僅 v2：預設優先裁判可疑列；all-rows 保留所有列的實驗對照流程。"
 }

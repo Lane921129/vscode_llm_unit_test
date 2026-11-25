@@ -1,0 +1,167 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { getRelationPrompt, getSpecPredictionPrompt, parseRelationPrediction, parseSpecPrediction, SPEC_PREDICTION_TEMPERATURE } from '../../roles/specOracle';
+import { CaseOutcome, CaseRow } from './caseTable';
+import { PatternFinding, PatternFindingsReport, PatternOptions, countPairwiseVotes, sourceEdit } from './bugPatterns';
+import { createPatternSource } from './patternSource';
+import { collectPairwiseVotes } from './pairwiseVoting';
+import { CapturedCase, RowDecision, observedExpectation } from './runRowStage';
+import { OracleComparison } from './oracleDecision';
+import { OptionalModelFailureRecord, optionalModelRequestFailure } from './optionalModelFailure';
+import { basisVerified, hasSpecSource } from './specSources';
+
+export type OracleRouting = 'suspicious-first' | 'all-rows';
+export const readOracleRouting = (value: unknown): OracleRouting => value === 'all-rows' ? 'all-rows' : 'suspicious-first';
+type Source = NonNullable<PatternFinding['source']>;
+interface Options extends Omit<PatternOptions, 'ask'> {
+    patterns: boolean;
+    preparedSource?: ReturnType<typeof createPatternSource>;
+    compare: (request: object) => Promise<OracleComparison>;
+    ask: (system: string, user: string, options: { role: 'analyst-spec' | 'analyst-spec-pairwise'; temperature: number;
+        step?: 'spec-prediction' | 'relation' }) => Promise<string>;
+}
+
+export function applySuspiciousPairwise(prior: RowDecision, alternative: CaseOutcome, finding: PatternFinding): RowDecision {
+    if (prior.row.oracleStatus === 'spec-mismatch') { return prior; }
+    if (finding.alternativeVotes >= 2 && finding.observedVotes === 0) {
+        if (prior.row.oracleStatus === 'spec-matched' && prior.row.expected?.confirmedBySpec) {
+            return { row: { ...prior.row, oracleStatus: 'needs-review' }, expectation: prior.expectation };
+        }
+        return { row: { ...prior.row, oracleStatus: 'spec-mismatch', oracleSource: finding.source,
+            expected: { ...alternative, source: 'spec', confirmedBySpec: true, votes: finding.alternativeVotes } }, expectation: null };
+    }
+    if (finding.observedVotes > 0 && prior.row.actual && prior.row.oracleStatus !== 'needs-review') {
+        return { row: { ...prior.row, oracleStatus: 'spec-matched', oracleSource: finding.source,
+            expected: { ...prior.row.actual, source: 'spec', confirmedBySpec: false, preferredBySpec: true, votes: 1 } }, expectation: prior.expectation };
+    }
+    return prior;
+}
+
+/** Routes concrete hypotheses, never free-form implementation or new prompts. */
+export function createSuspiciousDecider(options: Options) {
+    const source = options.patterns ? options.preparedSource ?? createPatternSource(options, true) : undefined;
+    const captures = new Map<string, CapturedCase>();
+    const seenPairs = new Set<string>();
+    const relationRows = new Set<string>();
+    const requestFailures: OptionalModelFailureRecord[] = [];
+    const report: PatternFindingsReport = { version: 'pattern-findings-v1', routing: 'suspicious-first',
+        candidateCount: 0, distinguishableCandidates: 0, budget: 16, usedGroups: 0, budgetExhausted: false,
+        unjudgedGroups: 0, skippedSourceRows: { relation: 0, prediction: 0 }, relationCheckedRows: 0, findings: [] };
+    const publish = () => {
+        report.budgetExhausted = report.usedGroups >= report.budget;
+        fs.writeFileSync(path.join(options.directory, 'pattern_findings.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+    };
+    publish();
+    const verified = (basis: string) => basisVerified(basis, options.spec)
+        && [options.spec.docstring ?? '', ...options.spec.requirements.map(r => r.text)].some(text => text.includes(basis));
+    function failure(error: unknown, rowId: string, step: OptionalModelFailureRecord['step']): string {
+        const reasonCode = optionalModelRequestFailure(error);
+        if (!reasonCode) { throw error; }
+        requestFailures.push({ rowId, step, reasonCode });
+        return reasonCode;
+    }
+    async function compare(item: CapturedCase, alternative: CaseOutcome) {
+        return options.compare({ actual: item.capture.actual, actualMro: item.capture.exception?.mro ?? [], predictions: [alternative] });
+    }
+    async function decide(cases: CapturedCase[]): Promise<Map<string, RowDecision>> {
+        const decisions = new Map<string, RowDecision>();
+        for (const item of cases) {
+            captures.set(item.row.id, item);
+            decisions.set(item.row.id, item.row.origin === 'docstring-example' && item.row.docstringExpected
+                ? await options.decideExpected(item.row, item.capture) : observedExpectation(item.row, item.capture));
+        }
+        if (!hasSpecSource(options.spec)) { publish(); return decisions; }
+        const candidateRows = new Set<string>();
+        async function judge(item: CapturedCase, alternative: CaseOutcome, origin: Source,
+            metadata: Partial<PatternFinding> = {}) {
+            alternative = { kind: alternative.kind, value: alternative.value };
+            const key = JSON.stringify([item.row.id, alternative]);
+            if (seenPairs.has(key)) { return; }
+            seenPairs.add(key);
+            if (report.usedGroups >= report.budget) { report.unjudgedGroups++; return; }
+            report.usedGroups++;
+            const prior = decisions.get(item.row.id)!;
+            const finding: PatternFinding = { ...metadata, rowId: item.row.id, source: origin,
+                originalActual: item.capture.actual!, candidateActual: alternative, votes: [], observedVotes: 0,
+                alternativeVotes: 0, decision: 'inconclusive', priorStatus: prior.row.oracleStatus };
+            try {
+                await collectPairwiseVotes(options, item.row, item.capture.actual!, alternative, finding.votes, true);
+                const counts = countPairwiseVotes(finding.votes);
+                finding.observedVotes = counts.observed;
+                finding.alternativeVotes = counts.alternative;
+                finding.decision = counts.alternative >= 2 && counts.observed === 0 ? 'alternative-supported'
+                    : counts.observed > 0 ? 'observed-preferred' : 'inconclusive';
+                const next = applySuspiciousPairwise(prior, alternative, finding);
+                decisions.set(item.row.id, next);
+                finding.resultStatus = next.row.oracleStatus;
+            } catch (error) {
+                const counts = countPairwiseVotes(finding.votes);
+                finding.observedVotes = counts.observed;
+                finding.alternativeVotes = counts.alternative;
+                finding.reasonCode = failure(error, item.row.id, 'pairwise');
+                finding.decision = 'request-failed';
+            }
+            report.findings.push(finding);
+            publish();
+        }
+        if (source && cases.length) {
+            const groups = (await source.differences(cases)).sort((a, b) => a.candidate.rank - b.candidate.rank);
+            report.candidateCount = source.candidateCount;
+            report.distinguishableCandidates = source.distinguishableCandidates;
+            for (const { candidate, difference, item } of groups) {
+                candidateRows.add(item.row.id);
+                await judge(item, difference.candidateActual, 'pattern-fix', { ...difference,
+                    patternId: candidate.patternId, rank: candidate.rank, line: candidate.line, before: candidate.before,
+                    after: candidate.after, edit: sourceEdit(options.source, candidate.source) });
+            }
+        }
+        // Generated variants retain the generator's operator-priority order.
+        for (const item of cases) {
+            const row = item.row;
+            if (row.origin !== 'variant' || !row.parentRowId || candidateRows.has(row.id) || relationRows.has(row.id)) { continue; }
+            const parent = captures.get(row.parentRowId);
+            if (!parent || report.relationCheckedRows! >= 12) { continue; }
+            if (report.usedGroups >= report.budget) { report.skippedSourceRows!.relation++; continue; }
+            relationRows.add(row.id);
+            report.relationCheckedRows!++;
+            try {
+                const prompt = getRelationPrompt(options.spec, parent.row, row, options.target);
+                const prediction = parseRelationPrediction(await options.ask(prompt.system, prompt.user,
+                    { role: 'analyst-spec', step: 'relation', temperature: SPEC_PREDICTION_TEMPERATURE }));
+                if (!prediction || prediction.relation === 'unspecified' || !verified(prediction.basis)) { continue; }
+                const comparison = await compare(item, parent.capture.actual!);
+                if (!comparison.parsed || !comparison.actualLiteral) { continue; }
+                const same = comparison.matchesActual;
+                if (prediction.relation === 'same' && !same) { await judge(item, parent.capture.actual!, 'relation-pairwise'); }
+                else if (prediction.relation === 'different' && same) {
+                    const prior = decisions.get(row.id)!;
+                    if (prior.row.oracleStatus !== 'spec-mismatch') {
+                        decisions.set(row.id, { ...prior, row: { ...prior.row, oracleStatus: 'needs-review', oracleSource: 'relation' } });
+                    }
+                }
+            } catch (error) { failure(error, row.id, 'relation'); }
+        }
+        for (const item of cases) {
+            const row = item.row;
+            if (['analyst', 'variant', 'docstring-example'].includes(row.origin) || candidateRows.has(row.id)) { continue; }
+            if (report.usedGroups >= report.budget) { report.skippedSourceRows!.prediction++; continue; }
+            try {
+                const prompt = getSpecPredictionPrompt(options.spec, row, options.target);
+                const prediction = parseSpecPrediction(await options.ask(prompt.system, prompt.user,
+                    { role: 'analyst-spec', step: 'spec-prediction', temperature: SPEC_PREDICTION_TEMPERATURE }));
+                if (!prediction) { continue; }
+                const comparison = await compare(item, prediction);
+                if (!comparison.parsed || !comparison.actualLiteral) { continue; }
+                if (comparison.matchesActual) {
+                    const prior = decisions.get(row.id)!;
+                    decisions.set(row.id, { ...prior, row: { ...prior.row, predictions: [{ ...prediction, basisVerified: verified(prediction.basis) }],
+                        oracleStatus: 'spec-matched', oracleSource: 'spec-oracle',
+                        expected: { ...item.capture.actual!, source: 'spec', confirmedBySpec: false, votes: 1 } } });
+                } else { await judge(item, prediction, 'prediction-pairwise'); }
+            } catch (error) { failure(error, row.id, 'spec-prediction'); }
+        }
+        publish();
+        return decisions;
+    }
+    return Object.assign(decide, { report, requestFailures });
+}

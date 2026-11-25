@@ -14,7 +14,9 @@ const PR24_NON_TEST_FILES = [
 ];
 const PR23_NON_TEST_FILES = [
     'data/bug_patterns/sstub_catalog.json', 'python_scripts/sstub_candidates.py',
-    'python_scripts/sstub_differential.py', 'src/pipeline/caseTable/bugPatterns.ts'
+    'python_scripts/sstub_differential.py', 'src/pipeline/caseTable/bugPatterns.ts',
+    'src/pipeline/caseTable/oracleRouting.ts', 'src/pipeline/caseTable/pairwiseVoting.ts',
+    'src/pipeline/caseTable/patternSource.ts', 'src/pipeline/caseTable/modelRequestSteps.ts', 'docs/可疑列優先流程.md'
 ];
 
 function collectEvalTargetsAndFixLines(): { targets: string[]; fixLines: string[] } {

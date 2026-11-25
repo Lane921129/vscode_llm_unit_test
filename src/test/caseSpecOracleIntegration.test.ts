@@ -27,7 +27,7 @@ async function run(source: string, specReplies: Record<string, (string | Error)[
     let scenarioRequests = 0;
     const messages: Record<string, any>[] = [];
     try {
-        const result = await runCaseTablePipeline({ caseTableReview: 'off', edgeVariants: 'off', bugPatterns: 'off',
+        const result = await runCaseTablePipeline({ oracleRouting: 'all-rows', caseTableReview: 'off', edgeVariants: 'off', bugPatterns: 'off',
             filePath: path.join(project, 'limits.py'), funcName: 'clamp', projectRoot: project, outputPath: path.join(directory, 'out'),
             sessionDate: 'spec', pythonExecutable: python, specOracle: setting, qualityAnalyst: 'off', log: () => undefined,
             postMessage: message => messages.push(message),

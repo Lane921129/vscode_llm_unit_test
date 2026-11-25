@@ -27,7 +27,7 @@ async function runWithFailingAnalyst(failure: Error) {
     fs.copyFileSync(path.join(root, 'test', 'test_mut', 'bmi.py'), file);
     let requests = 0;
     try {
-        const result = await runCaseTablePipeline({ caseTableReview: 'off', edgeVariants: 'off',
+        const result = await runCaseTablePipeline({ oracleRouting: 'all-rows', caseTableReview: 'off', edgeVariants: 'off',
             filePath: file, funcName: 'calculate_bmi', projectRoot: project, outputPath: path.join(directory, 'out'),
             sessionDate: 'optional', pythonExecutable: python, specOracle: 'off', qualityAnalyst: 'auto', log: () => undefined,
             mutation: { engine: 'builtin', workers: 1, stageSeconds: 120 },

@@ -1,13 +1,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { createHash } from 'crypto';
-import { getPairwiseSpecPrompt, parsePairwisePrediction, SPEC_PREDICTION_TEMPERATURE, PairwiseChoice } from '../../roles/specOracle';
-import { AnalysisStageError } from '../../utils/executionFailureCategory';
-import { pythonToolPath } from '../pythonTools';
+import { PairwiseChoice } from '../../roles/specOracle';
 import { CaseOutcome, CaseRow } from './caseTable';
 import { CapturedCase, RowDecision, observedExpectation } from './runRowStage';
-import { SpecSources, basisVerified } from './specSources';
+import { SpecSources } from './specSources';
 import { optionalModelRequestFailure, OptionalModelFailureRecord } from './optionalModelFailure';
+import { createPatternSource } from './patternSource';
+import { collectPairwiseVotes } from './pairwiseVoting';
 
 export type BugPatternsSetting = 'auto' | 'off';
 export interface SourceEdit { start: number; end: number; replacement: string; sourceSha256: string }
@@ -23,15 +23,19 @@ export interface PairwiseVote {
     supports: 'observed' | 'alternative' | 'neither';
 }
 export interface PatternFinding {
-    rowId: string; candidateId: string; patternId: string; rank: number; line: number; before: string; after: string;
-    edit: SourceEdit; originalActual: CaseOutcome; candidateActual: CaseOutcome; mergedCandidateIds: string[];
+    rowId: string; candidateId?: string; patternId?: string; rank?: number; line?: number; before?: string; after?: string;
+    edit?: SourceEdit; originalActual: CaseOutcome; candidateActual: CaseOutcome; mergedCandidateIds?: string[];
+    source?: 'pattern-fix' | 'relation-pairwise' | 'prediction-pairwise';
     votes: PairwiseVote[]; observedVotes: number; alternativeVotes: number;
-    decision: 'alternative-supported' | 'observed-supported' | 'inconclusive' | 'request-failed';
+    decision: 'alternative-supported' | 'observed-supported' | 'observed-preferred' | 'inconclusive' | 'request-failed';
     priorStatus?: CaseRow['oracleStatus']; resultStatus?: CaseRow['oracleStatus']; reasonCode?: string;
 }
 export interface PatternFindingsReport {
     version: 'pattern-findings-v1'; candidateCount: number; distinguishableCandidates: number;
     budget: number; usedGroups: number; budgetExhausted: boolean; unjudgedGroups: number; findings: PatternFinding[];
+    routing?: 'suspicious-first';
+    skippedSourceRows?: { relation: number; prediction: number };
+    relationCheckedRows?: number;
 }
 export interface PatternOptions {
     file: string; target: string; source: string; directory: string; spec: SpecSources;
@@ -76,63 +80,20 @@ export function applyPairwiseDecision(prior: RowDecision, alternative: CaseOutco
 }
 
 export function createPatternDecider(options: PatternOptions) {
-    let candidates: PatternCandidate[] | undefined;
+    const source = createPatternSource(options);
     const requestFailures: OptionalModelFailureRecord[] = [];
     const seen = new Set<string>();
     const report: PatternFindingsReport = { version: 'pattern-findings-v1', candidateCount: 0, distinguishableCandidates: 0,
         budget: 12, usedGroups: 0, budgetExhausted: false, unjudgedGroups: 0, findings: [] };
-    const distinguished = new Set<string>();
-    const sourceSha256 = createHash('sha256').update(options.source).digest('hex');
     const publish = () => fs.writeFileSync(path.join(options.directory, 'pattern_findings.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
     publish();
-    async function tool(script: 'sstubCandidates' | 'sstubDifferential', request: object, version: string): Promise<Record<string, unknown>> {
-        const run = await options.runTool(pythonToolPath(script), [], JSON.stringify(request));
-        let result: unknown;
-        try { result = JSON.parse(run.stdout); } catch { throw new AnalysisStageError('tool', 'bug-patterns', 'Malformed source-alternative tool report.'); }
-        if (!result || typeof result !== 'object' || Array.isArray(result)) {
-            throw new AnalysisStageError('tool', 'bug-patterns', 'Malformed source-alternative tool report.');
-        }
-        const report = result as Record<string, unknown>;
-        if (run.code !== 0 || report.version !== version || report.error || report.sourceSha256 !== sourceSha256) {
-            throw new AnalysisStageError('tool', 'bug-patterns', 'Source-alternative tool failed.');
-        }
-        return report;
-    }
     async function decide(cases: CapturedCase[]): Promise<Map<string, RowDecision>> {
         const decisions = new Map<string, RowDecision>();
         for (const item of cases) { decisions.set(item.row.id, await options.decideExpected(item.row, item.capture)); }
         if (!cases.length) { return decisions; }
-        if (!candidates) {
-            const generated = await tool('sstubCandidates', { version: 'sstub-candidates-request-v1', file: options.file, target: options.target,
-                sourceSha256, limit: 60 }, 'sstub-candidates-v1');
-            if (!Array.isArray(generated.candidates) || generated.candidates.length > 60) { throw new AnalysisStageError('tool', 'bug-patterns', 'Missing or excessive source alternatives.'); }
-            candidates = generated.candidates as PatternCandidate[];
-            if (candidates.some(candidate => !candidate || typeof candidate !== 'object'
-                || typeof candidate.id !== 'string' || typeof candidate.source !== 'string'
-                || !Number.isSafeInteger(candidate.rank) || candidate.rank < 1 || candidate.rank > 20
-                || !Number.isSafeInteger(candidate.line) || candidate.line < 1
-                || !['patternId', 'transform', 'before', 'after'].every(key => typeof candidate[key as keyof PatternCandidate] === 'string'))
-                || new Set(candidates.map(c => c.id)).size !== candidates.length) {
-                throw new AnalysisStageError('tool', 'bug-patterns', 'Invalid source alternatives.');
-            }
-            report.candidateCount = candidates.length;
-        }
-        const differences = await tool('sstubDifferential', { version: 'sstub-differential-request-v1', file: options.file,
-            target: options.target, sourceSha256, importPaths: options.importPaths, dependencies: options.dependencies, candidates,
-            rows: cases.map(({ row, capture, setup }) => ({ id: row.id, ...('args' in row.call ? row.call : {}),
-                ...(setup ? { setup } : {}), mocks: row.mocks, actual: capture.actual })), timeoutSeconds: 2 }, 'sstub-differential-v1');
-        if (!Array.isArray(differences.differences)) { throw new AnalysisStageError('tool', 'bug-patterns', 'Missing differential results.'); }
-        const byId = new Map(candidates.map(c => [c.id, c]));
-        const caseById = new Map(cases.map(c => [c.row.id, c]));
-        for (const diff of differences.differences as PatternDifference[]) {
-            if (!diff || typeof diff !== 'object') { throw new AnalysisStageError('tool', 'bug-patterns', 'Invalid differential result.'); }
-            const candidate = byId.get(diff.candidateId), item = caseById.get(diff.rowId);
-            if (!candidate || !item || JSON.stringify(diff.originalActual) !== JSON.stringify(item.capture.actual)
-                || !diff.candidateActual || !['return', 'raise'].includes(diff.candidateActual.kind) || typeof diff.candidateActual.value !== 'string'
-                || !Array.isArray(diff.mergedCandidateIds) || diff.mergedCandidateIds.some(id => !byId.has(id))) {
-                throw new AnalysisStageError('tool', 'bug-patterns', 'Differential identity mismatch.');
-            }
-            diff.mergedCandidateIds.forEach(id => distinguished.add(id));
+        const groups = await source.differences(cases);
+        report.candidateCount = source.candidateCount;
+        for (const { candidate, difference: diff, item } of groups) {
             const key = JSON.stringify([diff.rowId, diff.candidateActual]);
             if (seen.has(key)) { continue; }
             seen.add(key);
@@ -143,21 +104,7 @@ export function createPatternDecider(options: PatternOptions) {
                 line: candidate.line, before: candidate.before, after: candidate.after, edit: sourceEdit(options.source, candidate.source),
                 votes: [], observedVotes: 0, alternativeVotes: 0, decision: 'inconclusive', priorStatus: prior.row.oracleStatus };
             try {
-                for (let index = 0; index < 3; index++) {
-                    const observedPosition = index % 2 === 0 ? 'A' : 'B';
-                    const prompt = getPairwiseSpecPrompt(options.spec, item.row, options.target,
-                        observedPosition === 'A' ? diff.originalActual : diff.candidateActual,
-                        observedPosition === 'A' ? diff.candidateActual : diff.originalActual);
-                    const prediction = parsePairwisePrediction(await options.ask(prompt.system, prompt.user,
-                        { role: 'analyst-spec-pairwise', temperature: SPEC_PREDICTION_TEMPERATURE }));
-                    const basis = prediction?.basis ?? '';
-                    const verified = basisVerified(basis, options.spec)
-                        && [options.spec.docstring ?? '', ...options.spec.requirements.map(r => r.text)].some(text => text.includes(basis));
-                    const choice = prediction && (prediction.choice === 'either' || prediction.choice === 'unspecified' || verified)
-                        ? prediction.choice : 'unspecified';
-                    finding.votes.push({ choice, basis, basisVerified: verified, observedPosition,
-                        supports: choice === 'either' || choice === 'unspecified' ? 'neither' : choice === observedPosition ? 'observed' : 'alternative' });
-                }
+                await collectPairwiseVotes(options, item.row, diff.originalActual, diff.candidateActual, finding.votes);
                 const counts = countPairwiseVotes(finding.votes);
                 finding.observedVotes = counts.observed;
                 finding.alternativeVotes = counts.alternative;
@@ -177,11 +124,11 @@ export function createPatternDecider(options: PatternOptions) {
                 requestFailures.push({ rowId: item.row.id, step: 'pairwise', reasonCode });
             }
             report.findings.push(finding);
-            report.distinguishableCandidates = distinguished.size;
+            report.distinguishableCandidates = source.distinguishableCandidates;
             report.budgetExhausted = report.usedGroups >= report.budget;
             publish();
         }
-        report.distinguishableCandidates = distinguished.size;
+        report.distinguishableCandidates = source.distinguishableCandidates;
         report.budgetExhausted = report.usedGroups >= report.budget;
         publish();
         return decisions;

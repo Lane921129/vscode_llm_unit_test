@@ -35,7 +35,7 @@ export interface OracleComparison {
 export interface SpecDeciderOptions {
     spec: SpecSources;
     functionName: string;
-    ask: (system: string, user: string, options: { role: 'analyst-spec' | 'analyst-spec-correction'; temperature?: number }) => Promise<string>;
+    ask: (system: string, user: string, options: { role: 'analyst-spec' | 'analyst-spec-correction'; temperature?: number; step?: 'spec-prediction' | 'relation' }) => Promise<string>;
     /** Test seam; defaults to python_scripts/case_oracle_compare.py. */
     compare?: (request: object) => Promise<OracleComparison>;
     python: string;
@@ -66,11 +66,11 @@ export function createSpecDecider(options: SpecDeciderOptions) {
 
     async function predictOnce(row: CaseRow): Promise<SpecPrediction | null> {
         const prompt = getSpecPredictionPrompt(options.spec, row, options.functionName);
-        const first = await options.ask(prompt.system, prompt.user, { role: 'analyst-spec', temperature: SPEC_PREDICTION_TEMPERATURE });
+        const first = await options.ask(prompt.system, prompt.user, { role: 'analyst-spec', temperature: SPEC_PREDICTION_TEMPERATURE, step: 'spec-prediction' });
         const parsed = parseSpecPrediction(first);
         if (parsed) { return parsed; }
         const correction = getSpecPredictionCorrectionPrompt(options.spec, row, options.functionName, first);
-        return parseSpecPrediction(await options.ask(correction.system, correction.user, { role: 'analyst-spec-correction', temperature: SPEC_PREDICTION_TEMPERATURE }));
+        return parseSpecPrediction(await options.ask(correction.system, correction.user, { role: 'analyst-spec-correction', temperature: SPEC_PREDICTION_TEMPERATURE, step: 'spec-prediction' }));
     }
 
     /** Rows whose spec requests failed for a model reason: they keep the observed value (observed-unconfirmed). */
@@ -79,11 +79,11 @@ export function createSpecDecider(options: SpecDeciderOptions) {
 
     async function predictRelationOnce(originalRow: CaseRow, variantRow: CaseRow): Promise<RelationPrediction | null> {
         const prompt = getRelationPrompt(options.spec, originalRow, variantRow, options.functionName);
-        const first = await options.ask(prompt.system, prompt.user, { role: 'analyst-spec', temperature: SPEC_PREDICTION_TEMPERATURE });
+        const first = await options.ask(prompt.system, prompt.user, { role: 'analyst-spec', temperature: SPEC_PREDICTION_TEMPERATURE, step: 'relation' });
         const parsed = parseRelationPrediction(first);
         if (parsed) { return parsed; }
         const correction = getRelationCorrectionPrompt(options.spec, originalRow, variantRow, options.functionName, first);
-        return parseRelationPrediction(await options.ask(correction.system, correction.user, { role: 'analyst-spec-correction', temperature: SPEC_PREDICTION_TEMPERATURE }));
+        return parseRelationPrediction(await options.ask(correction.system, correction.user, { role: 'analyst-spec-correction', temperature: SPEC_PREDICTION_TEMPERATURE, step: 'relation' }));
     }
 
     function applyUnexpectedExceptionFallback(row: CaseRow, capture: CaptureReport, observed: { row: CaseRow; expectation: RowExpectation }): { row: CaseRow; expectation: RowExpectation } {
@@ -201,5 +201,5 @@ export function createSpecDecider(options: SpecDeciderOptions) {
         }
         return { row: { ...observed.row, oracleStatus: 'needs-review', oracleSource: 'spec-oracle' }, expectation: observed.expectation };
     }
-    return Object.assign(decideExpected, { requestFailures });
+    return Object.assign(decideExpected, { requestFailures, compare });
 }

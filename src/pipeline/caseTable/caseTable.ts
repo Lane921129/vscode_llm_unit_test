@@ -18,7 +18,7 @@ export type CaseCategory = typeof CASE_CATEGORIES[number];
 
 export const CASE_ORIGINS = ['analyst', 'reviewer', 'quality-analyst', 'variant', 'docstring-example'] as const;
 export type CaseOrigin = typeof CASE_ORIGINS[number];
-export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception', 'repeat-call', 'argument-mutation', 'pattern-fix'] as const;
+export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception', 'repeat-call', 'argument-mutation', 'pattern-fix', 'relation-pairwise', 'prediction-pairwise'] as const;
 export type SpecMismatchSource = typeof SPEC_MISMATCH_SOURCES[number];
 export const EXPECTED_SOURCES = ['spec', 'observed'] as const;
 export type ExpectedSource = typeof EXPECTED_SOURCES[number];
@@ -60,6 +60,8 @@ export interface CasePrediction extends CaseOutcome {
 export interface CaseExpected extends CaseOutcome {
     source: ExpectedSource;
     confirmedBySpec: boolean;
+    preferredBySpec?: boolean;
+    votes?: number;
 }
 
 export interface CaseRow {

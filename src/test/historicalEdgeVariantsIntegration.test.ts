@@ -41,13 +41,13 @@ test('PR #22 Stage 3: historical bugs hist_01, hist_04, hist_10 distinguish bug 
             }
             return '{"expect":"return True","basis":"Return whether or not given value is a valid MAC address."}';
         };
-        const h1Bug = await runCaseTablePipeline({
+        const h1Bug = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: hist01BugFile, funcName: 'mac_address', projectRoot: path.dirname(hist01BugFile),
             outputPath: path.join(temp, 'out_h1_bug'), sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'auto', caseTableReview: 'off', qualityAnalyst: 'off', edgeVariants: 'auto',
             log: () => {}, requestModel: macModel
         });
-        const h1Clean = await runCaseTablePipeline({
+        const h1Clean = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: hist01CleanFile, funcName: 'mac_address', projectRoot: cleanRoot,
             outputPath: path.join(temp, 'out_h1_clean'), sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'auto', caseTableReview: 'off', qualityAnalyst: 'off', edgeVariants: 'auto',
@@ -76,13 +76,13 @@ test('PR #22 Stage 3: historical bugs hist_01, hist_04, hist_10 distinguish bug 
             }
             return '{"expect":"return True","basis":"Return whether or not given value is a valid IBAN code."}';
         };
-        const h4Bug = await runCaseTablePipeline({
+        const h4Bug = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: hist04BugFile, funcName: 'iban', projectRoot: path.dirname(hist04BugFile),
             outputPath: path.join(temp, 'out_h4_bug'), sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'auto', caseTableReview: 'off', qualityAnalyst: 'off', edgeVariants: 'auto',
             log: () => {}, requestModel: ibanModel
         });
-        const h4Clean = await runCaseTablePipeline({
+        const h4Clean = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: hist01CleanFile, funcName: 'iban', projectRoot: cleanRoot,
             outputPath: path.join(temp, 'out_h4_clean'), sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'auto', caseTableReview: 'off', qualityAnalyst: 'off', edgeVariants: 'auto',
@@ -109,14 +109,14 @@ test('PR #22 Stage 3: historical bugs hist_01, hist_04, hist_10 distinguish bug 
             }
             return '{"expect":"return b\'hello\'","basis":"tob returns b\'\' when s is None."}';
         };
-        const h10Bug = await runCaseTablePipeline({
+        const h10Bug = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: hist10BugFile, funcName: 'tob', projectRoot: path.dirname(hist10BugFile),
             outputPath: path.join(temp, 'out_h10_bug'), sessionDate: '2026-11-24', pythonExecutable: python,
             requirementsFile: hist10ReqFile,
             specOracle: 'auto', caseTableReview: 'off', qualityAnalyst: 'off', edgeVariants: 'auto',
             log: () => {}, requestModel: tobModel
         });
-        const h10Clean = await runCaseTablePipeline({
+        const h10Clean = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: hist10CleanFile, funcName: 'tob', projectRoot: cleanRoot,
             outputPath: path.join(temp, 'out_h10_clean'), sessionDate: '2026-11-24', pythonExecutable: python,
             requirementsFile: hist10ReqFile,

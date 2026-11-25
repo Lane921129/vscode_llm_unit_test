@@ -19,7 +19,7 @@ test('PR #22 Stage 1: edgeVariants auto generates validated variant rows without
         fs.writeFileSync(file, 'def echo(text):\n    return text.strip()\n', 'utf8');
 
         let modelCallsAuto = 0;
-        const autoResult = await runCaseTablePipeline({
+        const autoResult = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: file,
             funcName: 'echo',
             projectRoot: project,
@@ -43,7 +43,7 @@ test('PR #22 Stage 1: edgeVariants auto generates validated variant rows without
         assert.ok(variants.length > 0 && variants.length <= 16);
         assert.ok(variants.every(row => row.category === 'edge-variant' && row.parentRowId === 'C1' && !!row.operator && row.status === 'proposed'));
 
-        const offResult = await runCaseTablePipeline({
+        const offResult = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: file,
             funcName: 'echo',
             projectRoot: project,
