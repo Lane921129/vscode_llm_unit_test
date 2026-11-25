@@ -12,6 +12,10 @@ const PR24_NON_TEST_FILES = [
     'python_scripts/guard_candidates.py',
     'src/pipeline/caseTable/staticBugChecks.ts'
 ];
+const PR23_NON_TEST_FILES = [
+    'data/bug_patterns/sstub_catalog.json', 'python_scripts/sstub_candidates.py',
+    'python_scripts/sstub_differential.py', 'src/pipeline/caseTable/bugPatterns.ts'
+];
 
 function collectEvalTargetsAndFixLines(): { targets: string[]; fixLines: string[] } {
     const targets = new Set<string>();
@@ -63,4 +67,22 @@ test('PR #24 anti-leakage scan: new non-test files contain 0 eval target names o
         }
     }
     assert.deepEqual(hits, [], `Anti-leakage violations found: ${hits.join('; ')}`);
+});
+
+test('PR #23 anti-leakage scan: source alternatives, catalog and approved pairwise prompt contain zero evaluation-specific content', () => {
+    const { targets, fixLines } = collectEvalTargetsAndFixLines();
+    const sources = PR23_NON_TEST_FILES.map(file => ({ file, content: fs.readFileSync(path.join(root, file), 'utf8') }));
+    const role = fs.readFileSync(path.join(root, 'src/roles/specOracle.ts'), 'utf8');
+    sources.push({ file: 'specOracle.ts pairwise section', content: role.slice(role.indexOf('export type PairwiseChoice'), role.indexOf('export type RelationAnswer')) });
+    const hits: string[] = [];
+    for (const { file, content } of sources) {
+        for (const target of targets) {
+            const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            if (new RegExp(`\\b${escaped}\\b`).test(content)) { hits.push(`${file}: target ${target}`); }
+        }
+        for (const line of fixLines) {
+            if (content.includes(line)) { hits.push(`${file}: patch content`); }
+        }
+    }
+    assert.deepEqual(hits, []);
 });

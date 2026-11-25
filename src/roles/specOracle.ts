@@ -99,6 +99,45 @@ export function getSpecPredictionPrompt(spec: SpecSources, row: CaseRow, functio
     return { system: SYSTEM, user: [...specLines(spec, row, functionName), '', ...FORMAT, 'Output only that one JSON line.'].join('\n') };
 }
 
+export type PairwiseChoice = 'A' | 'B' | 'either' | 'unspecified';
+export interface PairwisePrediction { choice: PairwiseChoice; basis: string }
+
+// User-approved verbatim PR #23 prompt, 2026-11-24. Do not add implementation context.
+const PAIRWISE_SYSTEM = 'You judge which of two possible outcomes of a Python function call its specification requires.\n'
+    + 'You cannot see the implementation. Use only the docstring, type annotations and requirements given.';
+const PAIRWISE_FORMAT = [
+    'Which outcome does the specification require?',
+    'Answer with one JSON object on one line:',
+    '- "choice": "A", "B", "either", or "unspecified"',
+    '- "basis": copy word for word one passage from the docstring or from a single requirement that decides the answer (use "" only when choice is "either" or "unspecified"); do not reword or combine sentences',
+    'Example:',
+    '{"choice":"B","basis":"Values above high are clamped to high."}',
+    'Output only that one JSON line.'
+];
+
+export function getPairwiseSpecPrompt(spec: SpecSources, row: CaseRow, functionName: string,
+    outcomeA: { kind: 'return' | 'raise'; value: string }, outcomeB: { kind: 'return' | 'raise'; value: string }): { system: string; user: string } {
+    const lines = specLines(spec, row, functionName);
+    // Move the existing call to immediately before the outcomes without changing other roles' prompts.
+    const callIndex = lines.length - (row.mocks.length || 1) - 2;
+    const [call] = lines.splice(callIndex, 1);
+    return { system: PAIRWISE_SYSTEM, user: [...lines, '', call,
+        `Outcome A: ${outcomeA.kind} ${outcomeA.value}`, `Outcome B: ${outcomeB.kind} ${outcomeB.value}`, '', ...PAIRWISE_FORMAT].join('\n') };
+}
+
+export function parsePairwisePrediction(response: string): PairwisePrediction | null {
+    try {
+        if (response.trim().includes('\n') || response.trim().includes('\r')) { return null; }
+        const value: unknown = JSON.parse(response.trim());
+        if (!value || typeof value !== 'object' || Array.isArray(value)) { return null; }
+        const record = value as Record<string, unknown>;
+        if (Object.keys(record).some(key => key !== 'choice' && key !== 'basis') || typeof record.basis !== 'string'
+            || !['A', 'B', 'either', 'unspecified'].includes(String(record.choice))) { return null; }
+        if ((record.choice === 'A' || record.choice === 'B') && !record.basis.trim()) { return null; }
+        return { choice: record.choice as PairwiseChoice, basis: record.basis };
+    } catch { return null; }
+}
+
 export type RelationAnswer = 'same' | 'different' | 'unspecified';
 export interface RelationPrediction {
     relation: RelationAnswer;

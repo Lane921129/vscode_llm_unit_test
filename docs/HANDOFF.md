@@ -28,6 +28,8 @@
 
 ### 使用者已確認的決策（不需再問）
 
+**2026-11-25 使用者接續 PR #23／#24／#25**：Downloads 三份新規格為本輪工作依據；PR24 已在基底 `f5ad845` 合併，不重做。使用者確認「先保留本機提交，驗收後再 push」，覆蓋歷史每次 commit 後 push 的要求。依 PR25 首段，PR23 未合併 `lane_edition` 前不開始 PR25；本輪先完成可驗收的 PR23，保留於 `pr/23-bug-patterns`，不代替使用者驗收或直接合併。三份規格禁止修改 `.codex/`、`.aoci/`；認知增量維護另列第 4 節待辦。
+
 **2026-11-19 使用者指定 PR #20**：從最新 `lane_edition=origin/lane_edition=6961ceb` 開 `pr/20-readable-folders`，檔案／目標結果資料夾改用 label 與 `_2`、`_3` 流水號；來源核對仍使用 source.json 完整身分，target.json 內容不變，批次根名稱與撞名規則不變。保留 label 截斷與非法字元規則、原有路徑上限／預檢餘裕；舊雜湊目錄可讀。對照組命名不改；不改提示詞／預算／重試／停止／通過標準，不合併、不 push、不碰 main。只准更新純資料夾名稱差異的 golden，其他差異即停止；一個中英雙語 commit。
 
 **2026-11-16 使用者指定 PR #17**：從 `lane_edition=2581ec6` 開 `pr/17-port-11-9-14`，依序移植 #11（87c18ea）、#9（e90c1e5）、新增 v2 quality-passed、移植 #14（b9f045e／9b65391）並補 hist_09／hist_10。不合併、不 push、不碰 main；每階段一個中英雙語 commit 並先完成指定驗證。報告沿 #16 短名稱與路徑預檢；保留 #15／#15b／#16 行為。#9 設定整合六區側欄與 demo，套件 JSON 只加設定、不重新排版。quality-passed 重用 standard policy：usable、完整目標行／分支、突變門檻、審查完成且無未處理標記；審查 off 不能升級。既有 hist_01～08 不動，09／10 witness 必須真實跑兩版。計畫文件禁止修改；既有 golden 差異、新增 integration 失敗、缺分支證據或需要動 v1 品質判定即停止。舊 v2 golden 只有階段 2 明確允許 caseTableReview=off，另保留開啟 Reviewer 的新情境。固定回覆測試不得稱真實模型驗收。
@@ -144,14 +146,46 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 | 18 | 修主線 7 個未列管整合失敗、v2 單列修正、存活突變與 setup 提示補強、已核准提示詞措辭修訂 | **可送驗收**：11/18 過夜 Windows 驗證 golden v1 11/11、v2 5/5（A/B 各 3 次全過），integration 只剩既有 14 個（＋3 父）、HEAD 專屬失敗 0、階段 0 的 7 個全過；未合併、未 push | `pr/18-v2-prompt-fixes`（基底 06e3e85） | 2026-11-17 Claude Code |
 | 19 | 目標清單匯入路徑、開始測試不再隱性跑整個資料夾、單檔勾選、全部清空 | 實作完成；VM 非正式驗證通過，**待使用者 Windows 執行 `log\pr19-windows-verify.cmd`**；未合併、未 push | `pr/19-target-selection`（基底 a16a925） | 2026-11-18 Claude Code |
 | 21 | 429／503 退避加長（Retry-After、5／10／20 秒、最多 4 次）、v2 規格預測與其他選用模型請求失敗只影響該列或該輪 | **已驗收並合併至主線（1001e7f）** | `lane_edition` | 2026-11-21 Claude Code |
-| 22 | 常見遺忘邊界清單、docstring 範例、關係比對與逐列偵測評估 | 階段 1 完成待續接階段 2；fast 833/54、Python 992 OK、golden 11/5 零差異 | `pr/22-edge-variants`（基底 1001e7f） | 2026-11-24 Antigravity |
+| 22 | 常見遺忘邊界清單、docstring 範例、關係比對與逐列偵測評估 | 已合併主線（`28224f9`，為目前基底祖先），歷史階段記錄保留於下方 | `lane_edition` | 2026-11-25 Codex 核對 Git |
+| 23 | 固定 20 種 SStuB 模式、受控差異與規格二選一 | 實作及驗證完成，可送驗收；原完整入口中斷後補齊測試檔案覆蓋，既有失敗保留，新增未解決回歸 0；不 push | `pr/23-bug-patterns`（基底 `f5ad845`） | 2026-11-25 Codex |
+| 24 | 擴充輸入、呼叫／靜態檢查、防護候選 | 已合併主線（`f5ad845`）；本輪補齊原先缺少的中英文側欄設定 | `lane_edition`／介面補充在 PR23 | 2026-11-25 Codex 核對 Git |
+| 25 | 可疑列優先判定與共享二選一預算 | 尚未開始：新規格要求 PR23 先合併 `lane_edition`，待 PR23 使用者驗收 | 未建立 | 2026-11-25 Codex |
 | 20 | 結果資料夾流水號、舊結果相容讀取 | 完成，Windows 指定回歸通過，待使用者驗收；未合併／push | `pr/20-readable-folders`（基底 6961ceb） | 2026-11-19 Codex |
 
 評估集以架構文件 6.1 節為準：BMI、add、markupsafe、validators、learn-python、bottle、車輛管理主程式（排除副本與 `old backup/`）。
 
 ---
 
-## 2. PR #22 常見遺忘邊界清單、docstring 範例與關係比對（最新）
+## 2. PR #23 SStuB 候選與規格二選一（最新）
+
+- Agent：Codex，Windows 原生。基底／HEAD 起點 `f5ad845`，保留原有六份未追蹤 PR23 草稿後續修，沒有 reset／clean／覆蓋既有修改。原 PR24 內容已合併，只補設定介面。
+- 接點：`runRowStage.ts` 新增整批 capture 後的 `decideCapturedRows`；`bugPatterns.ts` 先沿用原值預測，再一次生成前 60 個來源候選、同程序差異執行、以三票規格二選一更新判定。關閉或無規格時走原逐列路徑。coverage／存活突變補列重用同一 session 的 12 組額度，不重置。
+- 安全與身分：候選只修改精確函式本體；UTF-8 byte splice 保留 Unicode、CRLF、分號同列與非目標來源，AST 相同候選先排序再去重。差異執行重新核來源 hash、本體外 AST、setup 與 mock，還原模組註冊；雜訊／guard／timeout 不交模型。不採用 provider 完整回應或應用 stdout 作裁判證據。
+- 判定與報告：候選 ≥2／觀察 0 才採候選；穩定 matched 衝突改 needs-review，既有 mismatch 不改；觀察 ≥2／候選 0 可確認但不消除獨立疑點。`pattern_findings.json` 記每票 basis、A/B 身分與原／新狀態，建議只存 hash 綁定最小 edit／行 before-after；不修改受測專案。`pattern-fix` 列只進 `test_spec_mismatch.py`，正常列繼續真實 unittest／coverage／突變。
+- PR24 補齊：`extendedVariants`、`callChecks`、`staticChecks` 與 PR23 `bugPatterns` 均有中英文 auto/off 選單及執行中防變更。完整驗證另發現 `evaluate_static_detection` 以套件匯入時找不到 `static_bug_checks`，基底 `f5ad845` 同樣失敗；改依套件／獨立腳本模式選相對／絕對匯入，新增兩模式回歸。PR24 的 `guard_candidates.py` 尚未接入，依規格留給 PR25；突變引擎檔案不動。
+- 模式明細與部分支援原因：[bug模式資料庫說明.md](bug模式資料庫說明.md)。PR23 提示全文只新增於 [v2_提示詞_待審.md](v2_提示詞_待審.md) 結尾；既有內容經位元組核對不變。
+- 驗證入口：新測試追加到既有完整 Python 清單後，盤點為 73 份。`verificationRunner.test.ts` 同步新增三份測試的明確清單與計數，原始 49 份順序雜湊維持原值，仍檢查 fast／integration 無交集且完整聯集；沒有移除或跳過既有回歸。
+- 新增回歸：Python 候選 9 案、差異執行 6 案、exact-fix 評估／套件匯入 2 案；Node 二選一規則／工具 DTO 共 5 案、設定開關與玩具錯版／乾淨版真實執行整合共 2 案、防洩題掃描與中英文設定介面各 1 案；另新增 `bmi-bug-patterns.json` 固定回覆 golden。既有 oracle 案例明確維持 bugPatterns=off，以隔離原有測試範圍。模型第二票失敗時保留第一票的已知計數，但不採用不完整組的判定。差異工具的模組名稱／helper 搜尋優先序須與 capture 相同，新增巢狀套件與同名 helper 的真實 capture 對照保護。
+- 驗證結果如下；完整原始日誌放 `log/`，不提交。**沒有宣稱 `test:full` 單次全綠，也沒有宣稱實驗室模型已通過。**
+
+| 範圍 | 結果與限制 | 日誌 |
+| --- | --- | --- |
+| `npm run test:full` | 已啟動 check-types／lint／compile 與全量 Node；程序在 `shortOutputPaths` 段停止，沒有最終摘要／可核對 exit code。保留原始紀錄，再從該完整檔案起補跑；原序列前 228 份＋補跑 86 份＝314 份 Node 來源檔覆蓋，不能把原命令稱為完整通過 | `pr23-full-verification.txt`、`pr23-node-recovery.json`、`pr23-node-remainder.txt` |
+| Node 原始失敗與基底比對 | 累積原始 22 個失敗（含父測試）：基底同名失敗 19 個，另有本輪初稿 3 個。後續修好並重驗通過 4 個（PR24 套件匯入、初稿 golden 順序、兩個清單計數案例），剩 **15 個既有案例＋3 個父測試**；新增未解決回歸 **0**。不比較為同一根因，只核對同名案例；基底為獨立 `f5ad845` 副本實跑 | `pr23-failure-comparison.json`；基底 `pr23-base-known-failures.txt`、`pr23-base-analysis-output.txt`、`pr23-base-stop-policy.txt` |
+| 完整 Python（73 份；兩輪） | 每輪 1028 案、2 errors、6 skipped；基底 70 份／1013 案同樣 2 errors、6 skipped。兩者都是 Git 測試；單跑 7 案通過，載入完整模組後單跑也通過且環境鍵沒有改變，真正順序根因待查。最後新增／補強的 17 案另已全過，不把全量錯誤抹去 | `pr23-python-full.txt`、`pr23-python-full-recheck.txt`、基底 `pr23-base-python-full.txt`、`pr23-python-git-recheck.txt`、`pr23-python-import-order.txt` |
+| 正式 related（本次產品與介面） | Node 22/22、Python 31/31；涵蓋最後的來源身分、setup／mock／async、開關、錯版／乾淨版、部分票數、工具失敗、防洩題及 PR24 評估器 | `pr23-final-related-official.txt` |
+| 驗證入口清單補強 | Node 16/16；原 49 份順序雜湊不變，新增 3 份明確列入清單與完整入口。正式編譯入口另驗 | `pr23-verification-runner-fixed.txt`、`pr23-verification-runner-official.txt` |
+| Golden | v1 11/11（含五個 public-command 情境與正規化）；既有 v2 七份全過。本輪新增 `bmi-bug-patterns.json` 最後單跑通過。新檔初稿在排序修正前記錄，只有 12 組中四處 rowId 順序變動，票數、判定、測試、突變數／分數皆相同；只修這個新檔的初始快照，HEAD 原有 golden 全數零修改 | `pr23-full-verification.txt`、`pr23-new-golden-order.json`、`pr23-new-golden-final.txt` |
+| 靜態與交付 | check-types、lint、Webview syntax、production esbuild、tracked worktree／reachable history 密鑰掃描、`git diff --check` 通過；PR23／24 防洩題測試均 0 命中。`mutation_operators_v3.py`、既有提示位元組及 `.codex/`／正式 `.aoci/` 版本控制檔案無差異 | 命令結果與上述 related 日誌 |
+
+- **BMI 固定回覆示範**：`log/pr23-bmi-demo-aOLhT3/summary.json` 與其 `pattern_findings.json`。候選 **60**、有可區分行為 **46**、判 **12** 組、預算已用完、未判 **48** 組；三票都刻意回 `unspecified`，所以 12 組均 inconclusive，沒有新 mismatch。總共 **43 次假模型請求**（1 情境＋6 值預測＋36 二選一），真實隔離測試保留兩個正常案例；builtin 突變 **57/96＝59.375%**，狀態 `usable`。不是完整品質通過，更不是實際小模型準確率。
+- **新列管的既有失敗**：`stopPolicy.test.ts` 的 HTTP 重試案例在基底同樣 `4 !== 3`。測試指定 `maxAttempts:3`，目前 helper 對 429／503 執行四次；本輪不擅改 PR21 政策或放寬測試。其餘 14 個案例／3 個父測試維持第 5 節歷史清單。
+- 限制：Python trace 只能搶占 Python 步驟；C 呼叫由 120 秒工具期限／更短原 target 期限終止整個程序，超時不可當完成。固定回覆不是實際小模型準確率；真實 gpt-oss／Codellama／DGX 驗收未跑。
+- 下一步：PR23 本機提交後交使用者驗收；獲准合併 `lane_edition` 後才建立 `pr/25-suspicious-first`。不 push。
+
+---
+
+## 2. PR #22 常見遺忘邊界清單、docstring 範例與關係比對（歷史）
 
 - Agent：Antigravity（Windows 原生）；起點 `lane_edition = 1001e7f`，分支 `pr/22-edge-variants`。無 AOCI MCP，待辦見第 4 節。不合併、不 push、不碰 `main`、不改計畫文件／v1／既有 golden／`eval/historical_bugs`／`eval/seeded_bugs`／`eval/eval_screening` 既有內容。
 - [x] **階段 1：常見遺忘邊界清單**：
@@ -1243,6 +1277,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 ---
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
+
+- 2026-11-25（Codex／PR23）：已載入 AOCI 正式索引並確認交付；治理仍 dirty/stale，業務變更均以當前來源核對。PR23／24／25 新規格明確禁止動 `.aoci/`、`.codex/`，因此本輪未啟動會更新治理資產的 Maintain／Apply。待使用者解除此限制後，對本輪變更與先前 PR24 一併維護；不以舊索引宣稱目前完整系統認知可靠。
 
 - 2026-11-24（Antigravity／PR #24）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 28224f9..pr/24-bug-checklist --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
 - 2026-11-24（Antigravity／PR #22）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 1001e7f..pr/22-edge-variants --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。

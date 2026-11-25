@@ -197,6 +197,12 @@
             "%contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1%"
           ]
         },
+        "llmUnitTest.bugPatterns": {
+          "type": "string",
+          "enum": ["auto", "off"],
+          "default": "auto",
+          "description": "%contributes.configuration.properties.llmUnitTest.bugPatterns.description%"
+        },
         "llmUnitTest.extendedVariants": {
           "type": "string",
           "enum": [

@@ -67,6 +67,9 @@ export interface RowCallCheckRecord {
 
 const IN_PLACE_KEYWORDS = ['modif', 'in place', 'in-place', 'mutat', 'sort', 'append', 'update'];
 
+export interface CapturedCase { row: CaseRow; capture: CaptureReport; setup?: string }
+export interface RowDecision { row: CaseRow; expectation: RowExpectation | null }
+
 export interface RowStageOptions {
     runtime: RowRuntime;
     facts: CaseTableFacts;
@@ -97,6 +100,8 @@ export interface RowStageOptions {
     validateRows?: (rows: CaseRow[]) => Promise<CaseRow[]>;
     /** PR #8 hook: decide the expected value after capture; default keeps the observed outcome. */
     decideExpected?: (row: CaseRow, capture: CaptureReport) => Promise<{ row: CaseRow; expectation: RowExpectation | null }>;
+    /** Optional source-alternative stage: capture the whole batch before choosing expectations. */
+    decideCapturedRows?: (cases: CapturedCase[]) => Promise<Map<string, RowDecision>>;
 }
 
 export interface RowStageResult {
@@ -143,19 +148,18 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
     const callCheckRecords: RowCallCheckRecord[] = [...(options.initialCallChecks ?? [])];
     const specTextLower = `${facts.docstring ?? ''}\n${options.requirementsText ?? ''}`.toLowerCase();
     const allowsInPlaceMutation = IN_PLACE_KEYWORDS.some(keyword => specTextLower.includes(keyword));
-    for (let index = 0; index < rows.length; index++) {
-        let row = rows[index];
-        if (row.status !== 'proposed') { continue; }
+    async function captureOne(index: number): Promise<CapturedCase | undefined> {
+        const row = rows[index];
         let setup: string | undefined;
         if (needsSetup(row.call) || facts.methodKind === 'instance') {
             const prompt = getRowSetupPrompt(rowSetupPromptInput(row, facts, runtime.target));
             const setupReply = await askOptional(options, 'row-setup', row.id, prompt.system, prompt.user, 'writer-row-setup');
-            if (setupReply === undefined) { rows[index] = transitionCaseRow(row, 'capture-failed', 'setup-request-failed'); continue; }
+            if (setupReply === undefined) { rows[index] = transitionCaseRow(row, 'capture-failed', 'setup-request-failed'); return; }
             setup = parseRowSetupResponse(setupReply, { requireInstance: facts.methodKind === 'instance' }) ?? undefined;
-            if (!setup) { rows[index] = transitionCaseRow(row, 'capture-failed', 'setup-unavailable'); continue; }
+            if (!setup) { rows[index] = transitionCaseRow(row, 'capture-failed', 'setup-unavailable'); return; }
             if (!await validateRowSetup(runtime, setup, row.id)) {
                 rows[index] = transitionCaseRow(row, 'capture-failed', 'setup-forbidden-mutation');
-                continue;
+                return;
             }
             setups.set(row.id, setup);
         }
@@ -165,10 +169,27 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             facts.dependencies, { callChecks: callChecksEnabled });
         if (capture.status !== 'captured' || !capture.actual) {
             rows[index] = transitionCaseRow(row, 'capture-failed', capture.reason || 'capture-failed');
-            continue;
+            return;
         }
-        row = transitionCaseRow(row, 'captured');
-        const decided = options.decideExpected ? await options.decideExpected(row, capture) : observedExpectation(row, capture);
+        return { row: transitionCaseRow(row, 'captured'), capture, ...(setup ? { setup } : {}) };
+    }
+    const capturedRows = new Map<string, CapturedCase>();
+    if (options.decideCapturedRows) {
+        for (let index = 0; index < rows.length; index++) {
+            if (rows[index].status !== 'proposed') { continue; }
+            const captured = await captureOne(index);
+            if (captured) { capturedRows.set(captured.row.id, captured); }
+        }
+    }
+    const batchDecisions = options.decideCapturedRows ? await options.decideCapturedRows([...capturedRows.values()]) : undefined;
+    for (let index = 0; index < rows.length; index++) {
+        if (rows[index].status !== 'proposed') { continue; }
+        const captured = capturedRows.get(rows[index].id) ?? await captureOne(index);
+        if (!captured) { continue; }
+        const { capture, setup } = captured;
+        let row = captured.row;
+        const decided = batchDecisions?.get(row.id)
+            ?? (options.decideExpected ? await options.decideExpected(row, capture) : observedExpectation(row, capture));
         row = decided.row;
         let expectation = decided.expectation;
         if (callChecksEnabled) {
@@ -361,7 +382,9 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             }
 
             row = transitionCaseRow(row, 'captured');
-            const decided = options.decideExpected ? await options.decideExpected(row, dualCapture.clean) : observedExpectation(row, dualCapture.clean);
+            const decided = options.decideCapturedRows
+                ? (await options.decideCapturedRows([{ row, capture: dualCapture.clean, ...(setup ? { setup } : {}) }])).get(row.id)!
+                : options.decideExpected ? await options.decideExpected(row, dualCapture.clean) : observedExpectation(row, dualCapture.clean);
             row = decided.row;
             if (!decided.expectation) {
                 rows[rowIndex] = row;

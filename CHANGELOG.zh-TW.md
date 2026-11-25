@@ -2,6 +2,15 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-25 PR #23（SStuB 模式與規格二選一）＋ PR #24 設定介面補齊
+
+- 新增 `sstub-catalog-v1`：依 TSSB-3M Table 1 保存固定 20 種模式／排名與兩份資料集比例；`sstub_candidates.py` 只改精確目標函式本體的一個敘述，保留來源其他位元組，先按 rank／位置排序，再依 AST 去重、取前 60 個。名稱距離、通用反義表與候選來源均依 PR23 固定規格，沒有評估案例專用改寫。
+- 新增單程序 `sstub_differential.py`：每個候選／案例建立新模組、literal、setup 與 Mock，沿用 capture 的安全檢查與 guard；過濾雜訊例外、逾時與違規結果，同列相同結果合併。來源 hash 與目標本體外 AST 皆須相符；應用來源不修改。
+- v2 在整批 capture／原值預測之後、正式測試產生之前，加入已核准的盲測二選一提示。三票 A／B／A、溫度 0.7，basis 必須逐字存在於單一規格來源；候選至少兩票且觀察結果零票才成立，既有 mismatch 保留、穩定 matched 衝突改待審。每目標含補列共用 12 組／最多 36 次額外請求，選用模型錯誤僅影響該組。
+- `bugPatterns=auto|off` 預設 auto，但只在 `specOracle=auto` 有 docstring／需求時啟用。新增 `pattern_findings.json` 與「建議修正」段；`pattern-fix` 列排除正式測試，規格支持的候選結果進規格不符測試。評估新增來源 hash 綁定的 UTF-8 edit 重放與 `exactFixFound` AST 比較。
+- 補齊 PR24 已合併但尚缺少的 `extendedVariants`、`callChecks`、`staticChecks` 側欄選項，以及 PR23 的 `bugPatterns` 中英文選項；執行中不套用變更。另修正 PR24 靜態評估器在套件模式下匯入失敗，補套件／獨立模組回歸。既有提示原文及 golden 不變，`mutation_operators_v3.py` 不變。
+- 驗證結果與固定回覆 BMI 示範數字記錄於 `docs/HANDOFF.md`。固定回覆回歸不代表真實小模型、DGX 或完整實驗室批次已通過。差異工具的 Python 呼叫 trace 期限為 2 秒；原生 C 呼叫不能即時搶占，宿主工具期限為 120 秒且受更短的原目標期限限制，超時保留工具失敗。
+
 ## 2026-11-24 PR #24（Bug 清單擴充：輸入變化、呼叫行為檢查、靜態檢查、通用防護候選）
 - 新增 `data/bug_patterns/extended_catalog.json`（`extended-catalog-v1`）與 `docs/bug清單擴充說明.md`；四處字面值白名單（`case_variants`、`case_row_validator`、`case_capture_runner`、`rowToTest`）一致支援 `iter(<list|tuple>)`、`float('nan')`/`float('inf')`/`float('-inf')` 並每次重新求值。
 - `case_variants.py` 於既有算子後附加 E07～E14 共 16 個擴充算子（每目標上限提高至 24），由 `llmUnitTest.extendedVariants`（預設 `auto`）控制；`edgeVariants: 'off'` 時一併關閉。

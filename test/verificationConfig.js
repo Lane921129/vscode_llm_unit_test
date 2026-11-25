@@ -9,7 +9,7 @@ const mochaTests = new Set(['core.test.ts', 'extension.test.ts']);
 // orchestratorGolden.test.ts intentionally stays in integration (and full):
 // its fixed role replies still drive real isolated Python and mutation workers.
 const fastNodeTests = new Set([
-    'analysisTargetBudget', 'analystPlanContract', 'artifactSafety',
+    'analysisTargetBudget', 'analystPlanContract', 'artifactSafety', 'bugPatterns',
     'batchPreflightPartition', 'batchPreflightSnapshot', 'batchRuntimeQualification',
     'candidateCheckpoint', 'candidateRejectionTracing', 'candidateToolFailureRouting', 'caseRowTests', 'caseScenarioPrompt', 'caseTable',
     'cleanerQualityRegression', 'cloudApi', 'cloudCredentials', 'connectionTimeout',
@@ -112,7 +112,10 @@ const pythonTests = [
     'python_scripts/test_mutant_capture.py',
     'python_scripts/test_eval_baseline_plain_llm.py',
     'python_scripts/test_eval_seeded_bugs.py',
-    'python_scripts/test_mine_bug_fix_commits.py'
+    'python_scripts/test_mine_bug_fix_commits.py',
+    'python_scripts/test_sstub_candidates.py',
+    'python_scripts/test_sstub_differential.py',
+    'python_scripts/test_pattern_fix_evaluation.py'
 ];
 const fastPythonTests = new Set([
     'python_scripts/test_static_type_shape.py',

@@ -35,6 +35,8 @@ const scenarios: Array<{
     extendedVariants?: 'auto' | 'off';
     callChecks?: 'auto' | 'off';
     staticChecks?: 'auto' | 'off';
+    specOracle?: 'auto' | 'off';
+    bugPatterns?: 'auto' | 'off';
     replies: string[];
 }> = [
     {
@@ -118,6 +120,13 @@ const scenarios: Array<{
             line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })
         ].join('\n')]
     }
+    ,{
+        name: 'bmi-bug-patterns', source: path.join(root, 'test', 'test_mut', 'bmi.py'), target: 'calculate_bmi',
+        specOracle: 'auto', bugPatterns: 'auto',
+        replies: [[line({ scenario: '一般體重', category: 'normal', args: '(65, 170)' }),
+            line({ scenario: '肥胖', category: 'normal', args: '(90, 170)' }),
+            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })].join('\n')]
+    }
 ];
 
 for (const scenario of scenarios) {
@@ -134,10 +143,17 @@ for (const scenario of scenarios) {
                 extendedVariants: scenario.extendedVariants ?? 'off',
                 callChecks: scenario.callChecks ?? 'off',
                 staticChecks: scenario.staticChecks ?? 'off',
+                bugPatterns: scenario.bugPatterns ?? 'off',
                 filePath: file, funcName: scenario.target, projectRoot: project, outputPath: path.join(directory, 'out'),
-                sessionDate: 'golden', pythonExecutable: python, specOracle: 'off', qualityAnalyst: scenario.qualityAnalyst ?? 'off',
+                sessionDate: 'golden', pythonExecutable: python, specOracle: scenario.specOracle ?? 'off', qualityAnalyst: scenario.qualityAnalyst ?? 'off',
                 testFocus: scenario.testFocus,
-                requestModel: async () => { const reply = replies.shift(); if (reply === undefined) { throw new Error('unexpected request'); } return reply; },
+                requestModel: async (system, user) => {
+                    if (scenario.name === 'bmi-bug-patterns' && system.startsWith('You judge which')) { return '{"choice":"unspecified","basis":""}'; }
+                    if (scenario.name === 'bmi-bug-patterns' && system.startsWith('You predict')) {
+                        return JSON.stringify({ expect: user.includes('(65, 170)') ? "return (22.49, '健康體位')" : "return (31.14, '肥胖')", basis: '計算並回傳 BMI 指數與對應的體重狀態' });
+                    }
+                    const reply = replies.shift(); if (reply === undefined) { throw new Error('unexpected request'); } return reply;
+                },
                 log: () => undefined, mutation: { engine: 'builtin', workers: 1, stageSeconds: 120 }
             });
             const stage = result.stage!;
@@ -172,11 +188,17 @@ for (const scenario of scenarios) {
                     testMethod: row.testMethod ?? null,
                     ...(scenario.caseTableReview === 'auto' ? { reviewFlags: row.reviewFlags ?? [] } : {}) })),
                 testFile: fs.readFileSync(stage.testFile!, 'utf8').replace(/\r\n/g, '\n'),
+                ...(scenario.bugPatterns === 'auto' ? { patternFindings: (() => {
+                    const report = JSON.parse(fs.readFileSync(path.join(result.directory, 'pattern_findings.json'), 'utf8'));
+                    return { candidateCount: report.candidateCount, distinguishableCandidates: report.distinguishableCandidates,
+                        usedGroups: report.usedGroups, budgetExhausted: report.budgetExhausted, unjudgedGroups: report.unjudgedGroups,
+                        decisions: report.findings.map((f: { rowId: string; decision: string }) => ({ rowId: f.rowId, decision: f.decision })) };
+                })() } : {}),
                 mutation: { engine: run.engine, selected: run.counts.selected, executed: run.counts.executed,
                     killed: run.counts.killed, survived: run.counts.survived, score: stage.mutation!.score }
             };
             const goldenFile = path.join(goldenDirectory, `${scenario.name}.json`);
-            if (update) {
+            if (update && !fs.existsSync(goldenFile)) {
                 fs.mkdirSync(goldenDirectory, { recursive: true });
                 fs.writeFileSync(goldenFile, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
             }
