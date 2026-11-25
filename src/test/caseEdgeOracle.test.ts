@@ -179,7 +179,7 @@ test('runCaseTablePipeline runs docstring-example end-to-end and catches mismatc
             filePath: src, funcName: 'is_positive', projectRoot: dir, outputPath: out,
             sessionDate: '2026-11-24',
             pythonExecutable: python,
-            specOracle: 'auto', caseTableReview: 'off', qualityAnalyst: 'off', edgeVariants: 'auto',
+            specOracle: 'auto', bugPatterns: 'off', caseTableReview: 'off', qualityAnalyst: 'off', edgeVariants: 'auto',
             log: () => {},
             requestModel: async (_sys, user) => {
                 if (user.includes('Write at most 8 lines')) {

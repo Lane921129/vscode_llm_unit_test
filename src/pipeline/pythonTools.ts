@@ -44,7 +44,9 @@ export const PYTHON_TOOLS = {
     caseOracleCompare: 'case_oracle_compare.py',
     caseVariants: 'case_variants.py',
     caseDocstringExamples: 'case_docstring_examples.py',
-    staticBugChecks: 'static_bug_checks.py'
+    staticBugChecks: 'static_bug_checks.py',
+    sstubCandidates: 'sstub_candidates.py',
+    sstubDifferential: 'sstub_differential.py'
 } as const;
 
 export function pythonToolPath(tool: keyof typeof PYTHON_TOOLS): string {

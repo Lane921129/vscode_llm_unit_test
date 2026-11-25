@@ -9,6 +9,7 @@ import { CaseRow, needsSetup } from './caseTable';
 import { buildCaseTableTestFile, buildRowTestMethod, RowTestContext } from './rowToTest';
 import { RowCallCheckRecord } from './runRowStage';
 import { formatStaticFindingsMarkdown, StaticBugFinding } from './staticBugChecks';
+import type { PatternFindingsReport } from './bugPatterns';
 
 export const SPEC_MISMATCH_TEST_FILE = 'test_spec_mismatch.py';
 export const CALL_CHECKS_FILE = 'call_checks.json';
@@ -28,7 +29,7 @@ function input(row: CaseRow): string {
 
 export function writeSpecMismatchArtifacts(directory: string, target: string, rows: readonly CaseRow[], context: RowTestContext,
     setups: ReadonlyMap<string, string>,
-    extras?: { callChecks?: readonly RowCallCheckRecord[]; staticFindings?: readonly StaticBugFinding[] }): SpecMismatchSummary {
+    extras?: { callChecks?: readonly RowCallCheckRecord[]; staticFindings?: readonly StaticBugFinding[]; patternFindings?: PatternFindingsReport }): SpecMismatchSummary {
     const mismatches = rows.filter(row => row.oracleStatus === 'spec-mismatch');
     const review = rows.filter(row => row.oracleStatus === 'needs-review');
     const entry = (row: CaseRow) => ({ id: row.id, scenario: row.scenario, category: row.category, input: input(row),
@@ -83,6 +84,14 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
     }
     if (extras?.staticFindings) {
         mdParts.push(formatStaticFindingsMarkdown(extras.staticFindings));
+    }
+    if (extras?.patternFindings) {
+        const supported = extras.patternFindings.findings.filter(finding => finding.decision === 'alternative-supported');
+        mdParts.push('## 建議修正 / Suggested changes', '',
+            ...supported.flatMap(finding => [`### ${finding.rowId} · ${finding.patternId} · line ${finding.line}`, '',
+                `Before: ${cell(finding.before)}`, `After: ${cell(finding.after)}`, '',
+                ...finding.votes.map((vote, index) => `- Vote ${index + 1} (${vote.choice}): ${cell(vote.basis)}${vote.basisVerified ? '' : ' (unverified)'}`), '']),
+            ...(supported.length ? [] : ['(none)']), '', 'See pattern_findings.json for all comparisons and the remaining budget.', '');
     }
     fs.writeFileSync(path.join(directory, 'spec_mismatch.md'), mdParts.join('\n'), 'utf8');
     let testFile: string | null = null;

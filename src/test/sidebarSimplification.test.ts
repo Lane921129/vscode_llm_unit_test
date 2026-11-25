@@ -105,6 +105,24 @@ function createMockEnvironment(options: { language?: 'zh-tw' | 'en'; initialStat
     return { html, elements, messages, receive: (msg: unknown) => receive({ data: msg }), currentState, makeEl };
 }
 
+test('PR #23/24: optional check controls are localized, send settings and stay inert while a run is stopping', () => {
+    for (const language of ['en', 'zh-tw'] as const) {
+        const view = createMockEnvironment({ language });
+        for (const key of ['extendedVariants', 'callChecks', 'staticChecks', 'bugPatterns']) {
+            const control = view.elements.get('pipeline-' + key)!;
+            assert.ok(control);
+            control.onchange!({ target: { value: 'off' } });
+            assert.equal(view.messages.at(-1).command, 'setPipelineSetting');
+            assert.equal(view.messages.at(-1).key, key);
+            assert.equal(view.messages.at(-1).value, 'off');
+        }
+        const count = view.messages.length;
+        view.receive({ command: 'analysisStopping' });
+        view.elements.get('pipeline-bugPatterns')!.onchange!({ target: { value: 'auto' } });
+        assert.equal(view.messages.length, count);
+    }
+});
+
 test('PR #13: advanced settings details is collapsed by default and persists user toggle', () => {
     // 1. Default HTML rendering has details without open attribute
     const htmlZh = getWebviewContent(t, 'zh-tw');

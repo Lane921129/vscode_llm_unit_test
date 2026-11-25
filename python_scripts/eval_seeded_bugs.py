@@ -10,6 +10,7 @@ Provides two subcommands:
 from __future__ import annotations
 
 import argparse
+import ast
 from datetime import datetime, timezone
 import json
 import os
@@ -700,7 +701,10 @@ def evaluate_static_detection(target_dir: Path | None,
                               target: str,
                               patch_text: str = '') -> dict[str, Any]:
     """True when a static finding rule appears on the bug copy at a line not matched on the clean copy."""
-    from static_bug_checks import check_target_source
+    if __package__:
+        from .static_bug_checks import check_target_source
+    else:
+        from static_bug_checks import check_target_source
     if not clean_source_file.is_file():
         return {'staticDetected': False, 'matchedRules': []}
     clean_findings = check_target_source(clean_source_file.read_text(encoding='utf-8'), target)
@@ -738,6 +742,42 @@ def evaluate_static_detection(target_dir: Path | None,
     return {'staticDetected': bool(matched), 'matchedRules': matched}
 
 
+def evaluate_exact_fix(target_dir, bug_source, clean_source, target):
+    """Check a source-bound suggestion by AST equality; never execute or modify either version."""
+    import hashlib
+    if __package__:
+        from .sstub_candidates import _find_target_node
+    else:
+        from sstub_candidates import _find_target_node
+    try:
+        report = json.loads((Path(target_dir) / 'pattern_findings.json').read_text(encoding='utf-8'))
+        clean_node = _find_target_node(ast.parse(clean_source), target)
+        if (not isinstance(report, dict) or report.get('version') != 'pattern-findings-v1'
+                or not isinstance(report.get('findings'), list) or clean_node is None):
+            return False
+        original = bug_source.encode('utf-8')
+        digest = hashlib.sha256(original).hexdigest()
+        for finding in report.get('findings', []):
+            if not isinstance(finding, dict):
+                continue
+            if finding.get('decision') != 'alternative-supported':
+                continue
+            edit = finding.get('edit') or {}
+            if not isinstance(edit, dict):
+                continue
+            start, end = edit.get('start'), edit.get('end')
+            if (edit.get('sourceSha256') != digest or type(start) is not int or type(end) is not int
+                    or not 0 <= start <= end <= len(original) or not isinstance(edit.get('replacement'), str)):
+                continue
+            candidate = (original[:start] + edit['replacement'].encode('utf-8') + original[end:]).decode('utf-8')
+            node = _find_target_node(ast.parse(candidate), target)
+            if node is not None and ast.dump(node, include_attributes=False) == ast.dump(clean_node, include_attributes=False):
+                return True
+    except (OSError, ValueError, TypeError, KeyError, UnicodeError, SyntaxError):
+        return False
+    return False
+
+
 def analyze_seeded_bugs(clean_dir: Path | str,
                         bugs_dir: Path | str = DEFAULT_BUGS_DIR,
                         method_results: dict[str, dict[str, Path | None]] | None = None,
@@ -770,6 +810,7 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         row_level_mismatch_count = 0
         row_level_review_count = 0
         static_detected_count = 0
+        exact_fix_count = 0
         written_as_correct_count = 0
         clean_unavailable_count = 0
         no_test_count = 0
@@ -804,7 +845,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                         'failedOnClean': False,
                         'writtenAsCorrect': False,
                         'detectedMismatch': False if is_v2 else 'N/A',
-                        'detectedNeedsReview': False if is_v2 else 'N/A'
+                        'detectedNeedsReview': False if is_v2 else 'N/A',
+                        'exactFixFound': False if is_v2 else 'N/A'
                     })
                     continue
 
@@ -816,6 +858,12 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                              if is_v2 else {'detectedMismatch': False, 'detectedNeedsReview': False, 'caughtRows': []})
                 static_info = (evaluate_static_detection(target_dir, clean_dir / source_file, None, target, bug.get('patch', ''))
                                if is_v2 else {'staticDetected': False, 'matchedRules': []})
+                exact_fix = False
+                if is_v2 and (target_dir / 'pattern_findings.json').is_file() and (clean_dir / source_file).is_file():
+                    clean_text = (clean_dir / source_file).read_bytes().decode('utf-8')
+                    exact_fix = evaluate_exact_fix(target_dir, apply_patch(clean_text, bug['patch']), clean_text, target)
+                if exact_fix:
+                    exact_fix_count += 1
                 if is_v2:
                     if spec_info['detectedMismatch']:
                         spec_mismatch_detected_count += 1
@@ -846,7 +894,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                         'detectedMismatch': spec_info['detectedMismatch'] if is_v2 else 'N/A',
                         'detectedNeedsReview': spec_info['detectedNeedsReview'] if is_v2 else 'N/A',
                         'rowLevelDetection': row_level if is_v2 else 'N/A',
-                        'staticDetected': static_info['staticDetected'] if is_v2 else 'N/A'
+                        'staticDetected': static_info['staticDetected'] if is_v2 else 'N/A',
+                        'exactFixFound': exact_fix if is_v2 else 'N/A'
                     })
                     continue
 
@@ -908,7 +957,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
                     'detectedMismatch': spec_info['detectedMismatch'] if is_v2 else 'N/A',
                     'detectedNeedsReview': spec_info['detectedNeedsReview'] if is_v2 else 'N/A',
                     'rowLevelDetection': row_level if is_v2 else 'N/A',
-                    'staticDetected': static_info['staticDetected'] if is_v2 else 'N/A'
+                    'staticDetected': static_info['staticDetected'] if is_v2 else 'N/A',
+                    'exactFixFound': exact_fix if is_v2 else 'N/A'
                 })
 
         # 3. False positive rate on clean copy
@@ -949,6 +999,7 @@ def analyze_seeded_bugs(clean_dir: Path | str,
             'rowLevelNeedsReviewDetectionRatio': (f"{row_level_review_count}/{eval_count}" if is_v2 else 'N/A'),
             'staticDetectionRate': (round(static_detected_count / eval_count, 4) if is_v2 else 'N/A'),
             'staticDetectionRatio': (f"{static_detected_count}/{eval_count}" if is_v2 else 'N/A'),
+            'exactFixFound': exact_fix_count if is_v2 else 'N/A',
             'bugWrittenAsCorrectAnswerRate': round(written_as_correct_count / eval_count, 4),
             'bugWrittenAsCorrectAnswerRatio': f"{written_as_correct_count}/{eval_count}",
             'cleanUnavailableCount': clean_unavailable_count,
@@ -978,8 +1029,8 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         '',
         '## 1. 三大指標綜整比較',
         '',
-        '| 方法 (Method) | 評估 Bug 數 | 目標層偵測 (spec-mismatch) | 列層偵測 (spec-mismatch) | 列層偵測 (+ needs-review) | 靜態偵測 (staticDetected) | Bug 被寫成正確答案比例 | 乾淨版無法重驗 | 沒有測試 | 乾淨版誤報 (每函式平均) |',
-        '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
+        '| 方法 (Method) | 評估 Bug 數 | 目標層偵測 (spec-mismatch) | 列層偵測 (spec-mismatch) | 列層偵測 (+ needs-review) | 靜態偵測 (staticDetected) | 找到正確修正 (exactFixFound) | Bug 被寫成正確答案比例 | 乾淨版無法重驗 | 沒有測試 | 乾淨版誤報 (每函式平均) |',
+        '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
     ]
 
     for m in report_methods:
@@ -995,7 +1046,7 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         clean_unavail = str(m.get('cleanUnavailableRatio', '0/0'))
         no_test = str(m.get('noTestRatio', '0/0'))
         fp_str = str(m['cleanFalsePositiveAverage']) if m['cleanFalsePositiveAverage'] != 'N/A' else 'N/A'
-        md_lines.append(f"| {m['method']} | {m['totalBugs']} | {det_mismatch} | {row_det_mismatch} | {row_det_review} | {static_det} | {written_correct} | {clean_unavail} | {no_test} | {fp_str} |")
+        md_lines.append(f"| {m['method']} | {m['totalBugs']} | {det_mismatch} | {row_det_mismatch} | {row_det_review} | {static_det} | {m['exactFixFound']} | {written_correct} | {clean_unavail} | {no_test} | {fp_str} |")
 
     md_lines.extend([
         '',
@@ -1006,6 +1057,7 @@ def analyze_seeded_bugs(clean_dir: Path | str,
         '3. **乾淨版無法重驗 (Clean recheck unavailable)**：測試在 bug 版通過，但在乾淨版重跑時因 runner 錯誤、環境阻擋、目標未呼叫或逾時等非被測行為因素無法重驗之數量；不計入分子。',
         '4. **沒有測試 (No test delivered)**：該目標未交付正式測試檔之數量；計入分母、不計入分子。',
         '5. **乾淨版誤報 (False positive rate on clean code)**：在未埋 bug 的乾淨版本上，每個函式產生的 `spec-mismatch` 列平均數。對照組與 v1 標為 N/A。',
+        '6. **找到正確修正 (exactFixFound)**：將規格支持、且來源摘要相符的建議套回 bug 版後，所選目標的 AST 與乾淨版相同之目標數；只做 AST 比較，不修改原程式，也不等於真實模型的泛化保證。',
         ''
     ])
 

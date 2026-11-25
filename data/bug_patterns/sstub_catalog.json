@@ -1,0 +1,287 @@
+{
+  "version": "sstub-catalog-v1",
+  "source": "TSSB-3M (Richter & Wehrheim, MSR 2022, arXiv:2201.12046) & PySStuBs (Kamienski et al., MSR 2021)",
+  "patterns": [
+    {
+      "id": "change-identifier-used",
+      "rank": 1,
+      "name": "Change Identifier Used",
+      "tssb3mCount": 237000,
+      "tssb3mShare": "16%",
+      "pysstubsShare": "12%",
+      "definition": "Replace a referenced variable or parameter identifier with another identifier in scope.",
+      "transforms": [
+        "replace-identifier-edit-distance",
+        "replace-identifier-param"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "change-binary-operand",
+      "rank": 2,
+      "name": "Change Binary Operand",
+      "tssb3mCount": 174000,
+      "tssb3mShare": "12%",
+      "pysstubsShare": "6%",
+      "definition": "Replace one operand of a binary arithmetic or comparison expression with another local identifier or constant.",
+      "transforms": [
+        "replace-binop-operand",
+        "replace-compare-operand"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "same-function-more-args",
+      "rank": 3,
+      "name": "Same Function More Args",
+      "tssb3mCount": 150000,
+      "tssb3mShare": "10%",
+      "pysstubsShare": "14%",
+      "definition": "Add an argument to a function call based on sibling calls to the same function in the module.",
+      "transforms": [
+        "add-call-arg-from-sibling"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "wrong-function-name",
+      "rank": 4,
+      "name": "Wrong Function Name",
+      "tssb3mCount": 134000,
+      "tssb3mShare": "9%",
+      "pysstubsShare": "12%",
+      "definition": "Replace a called function or method name with a nearby name in scope, builtin API, or antonym pair.",
+      "transforms": [
+        "replace-call-name-edit-distance",
+        "replace-call-name-antonym"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "add-function-around-expression",
+      "rank": 5,
+      "name": "Add Function Around Expression",
+      "tssb3mCount": 117000,
+      "tssb3mShare": "8%",
+      "pysstubsShare": "9%",
+      "definition": "Wrap an expression in a builtin conversion/aggregation call or unwrap an existing builtin call.",
+      "transforms": [
+        "unwrap-builtin-call",
+        "wrap-return-builtin-call"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "change-attribute-used",
+      "rank": 6,
+      "name": "Change Attribute Used",
+      "tssb3mCount": 104000,
+      "tssb3mShare": "7%",
+      "pysstubsShare": "7%",
+      "definition": "Replace an attribute accessed on an object with another attribute accessed on the same object in scope.",
+      "transforms": [
+        "replace-attribute-name"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "change-numeric-literal",
+      "rank": 7,
+      "name": "Change Numeric Literal",
+      "tssb3mCount": 97000,
+      "tssb3mShare": "6%",
+      "pysstubsShare": "7%",
+      "definition": "Adjust a numeric literal by plus/minus one, zero-one toggle, or factor of ten/hundred.",
+      "transforms": [
+        "numeric-plus-one",
+        "numeric-minus-one",
+        "numeric-zero-one-toggle",
+        "numeric-scale-10",
+        "numeric-scale-100"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "more-specific-if",
+      "rank": 8,
+      "name": "More Specific If",
+      "tssb3mCount": 68000,
+      "tssb3mShare": "5%",
+      "pysstubsShare": "3%",
+      "definition": "Strengthen a branch condition by conjoining a parameter truthiness or non-None check.",
+      "transforms": [
+        "conjoin-param-truthy",
+        "conjoin-param-not-none"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "add-method-call",
+      "rank": 9,
+      "name": "Add Method Call",
+      "tssb3mCount": 60000,
+      "tssb3mShare": "4%",
+      "pysstubsShare": "5%",
+      "definition": "Remove a trailing zero-argument method call or add .strip()/.lower() to a string-typed parameter.",
+      "transforms": [
+        "remove-trailing-method-call",
+        "add-str-method-call"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "add-elements-to-iterable",
+      "rank": 10,
+      "name": "Add Elements To Iterable",
+      "tssb3mCount": 57000,
+      "tssb3mShare": "4%",
+      "pysstubsShare": "3%",
+      "definition": "Remove an element from an iterable literal or insert a same-typed constant from the function.",
+      "transforms": [
+        "remove-iterable-element",
+        "insert-iterable-constant"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "same-function-less-args",
+      "rank": 11,
+      "name": "Same Function Less Args",
+      "tssb3mCount": 50000,
+      "tssb3mShare": "3%",
+      "pysstubsShare": "5%",
+      "definition": "Remove the last positional argument or a keyword argument from a call, or match a shorter sibling call.",
+      "transforms": [
+        "drop-last-positional-arg",
+        "drop-keyword-arg",
+        "drop-call-arg-from-sibling"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "change-boolean-literal",
+      "rank": 12,
+      "name": "Change Boolean Literal",
+      "tssb3mCount": 37000,
+      "tssb3mShare": "3%",
+      "pysstubsShare": "2%",
+      "definition": "Invert a True or False boolean literal.",
+      "transforms": [
+        "flip-boolean-literal"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "add-attribute-access",
+      "rank": 13,
+      "name": "Add Attribute Access",
+      "tssb3mCount": 32000,
+      "tssb3mShare": "2%",
+      "pysstubsShare": "2%",
+      "definition": "Remove one layer of attribute access or add an attribute observed on the same object in scope.",
+      "transforms": [
+        "unwrap-attribute-access",
+        "wrap-attribute-access"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "change-binary-operator",
+      "rank": 14,
+      "name": "Change Binary Operator",
+      "tssb3mCount": 29000,
+      "tssb3mShare": "2%",
+      "pysstubsShare": "1%",
+      "definition": "Swap a comparison, arithmetic, boolean, identity, or membership operator with a related operator.",
+      "transforms": [
+        "swap-compare-op",
+        "swap-arithmetic-op",
+        "swap-bool-op"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "same-function-wrong-caller",
+      "rank": 15,
+      "name": "Same Function Wrong Caller",
+      "tssb3mCount": 25000,
+      "tssb3mShare": "2%",
+      "pysstubsShare": "2%",
+      "definition": "Replace the receiver object of a method call with another identifier in scope.",
+      "transforms": [
+        "replace-method-receiver"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "less-specific-if",
+      "rank": 16,
+      "name": "Less Specific If",
+      "tssb3mCount": 22000,
+      "tssb3mShare": "2%",
+      "pysstubsShare": "1%",
+      "definition": "Drop one conjunct or disjunct from an and/or condition.",
+      "transforms": [
+        "drop-boolop-clause"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "change-keyword-argument-used",
+      "rank": 17,
+      "name": "Change Keyword Argument Used",
+      "tssb3mCount": 20000,
+      "tssb3mShare": "1%",
+      "pysstubsShare": "2%",
+      "definition": "Replace a keyword argument name with a nearby keyword name used in the module or edit-distance <= 2.",
+      "transforms": [
+        "replace-keyword-arg-name"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "change-unary-operator",
+      "rank": 18,
+      "name": "Change Unary Operator",
+      "tssb3mCount": 15000,
+      "tssb3mShare": "1%",
+      "pysstubsShare": "3%",
+      "definition": "Add or remove logical not or unary negation on an expression.",
+      "transforms": [
+        "toggle-unary-not",
+        "toggle-unary-minus"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "same-function-swap-args",
+      "rank": 19,
+      "name": "Same Function Swap Args",
+      "tssb3mCount": 8000,
+      "tssb3mShare": "<1%",
+      "pysstubsShare": "<1%",
+      "definition": "Swap two positional arguments in a call, two elements in a sequence literal, or operands of a non-commutative binary operator.",
+      "transforms": [
+        "swap-call-args",
+        "swap-sequence-elements",
+        "swap-binop-operands"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    },
+    {
+      "id": "change-constant-type",
+      "rank": 20,
+      "name": "Change Constant Type",
+      "tssb3mCount": 6000,
+      "tssb3mShare": "<1%",
+      "pysstubsShare": "3%",
+      "definition": "Convert a constant between int and float, numeric string and number, or None and empty/zero sentinel.",
+      "transforms": [
+        "toggle-int-float-const",
+        "toggle-numeric-str-const",
+        "toggle-none-empty-const"
+      ],
+      "citation": "https://arxiv.org/html/2201.12046#S3.T1; https://softwareprocess.es/pubs/kamienski2021MSR-pysstubs.pdf"
+    }
+  ]
+}
