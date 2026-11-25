@@ -71,5 +71,12 @@
   "contributes.configuration.properties.llmUnitTest.staticChecks.description": "僅 v2：對目標函式執行純 AST 靜態錯誤檢查。",
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.0": "啟用靜態檢查（預設）。",
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1": "關閉靜態檢查。",
-  "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "僅 v2：有規格時以只讀規格的二選一裁判比較來源候選（auto）；off 關閉比對。"
+  "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "僅 v2：有規格時以只讀規格的二選一裁判比較來源候選（auto）；off 關閉比對。",
+  "contributes.configuration.properties.llmUnitTest.requirementsFiles.description": "僅 v2：多份需求 Markdown 檔路徑清單，會與 requirementsFile 合併讀取。",
+  "contributes.configuration.properties.llmUnitTest.specDrafts.description": "僅 v2：目標函式完全沒有 docstring、需求與註解時，產生供人工確認的規格草稿（spec_draft.md）。",
+  "contributes.configuration.properties.llmUnitTest.specDrafts.enumDescriptions.0": "為無規格函式產生規格草稿（預設）。",
+  "contributes.configuration.properties.llmUnitTest.specDrafts.enumDescriptions.1": "不產生規格草稿。",
+  "contributes.configuration.properties.llmUnitTest.confirmationQueue.description": "僅 v2：將規格不一致列、待人工確認列與規格草稿彙整至 confirmation_queue.json。",
+  "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.0": "產生待確認清單供側邊欄回覆（預設）。",
+  "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.1": "不產生待確認清單。"
 }

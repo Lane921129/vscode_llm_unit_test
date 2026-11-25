@@ -10,6 +10,7 @@ import { buildCaseTableTestFile, buildRowTestMethod, RowTestContext } from './ro
 import { RowCallCheckRecord } from './runRowStage';
 import { formatStaticFindingsMarkdown, StaticBugFinding } from './staticBugChecks';
 import type { PatternFindingsReport } from './bugPatterns';
+import type { RequirementEntry } from './requirements';
 
 export const SPEC_MISMATCH_TEST_FILE = 'test_spec_mismatch.py';
 export const CALL_CHECKS_FILE = 'call_checks.json';
@@ -29,11 +30,24 @@ function input(row: CaseRow): string {
 
 export function writeSpecMismatchArtifacts(directory: string, target: string, rows: readonly CaseRow[], context: RowTestContext,
     setups: ReadonlyMap<string, string>,
-    extras?: { callChecks?: readonly RowCallCheckRecord[]; staticFindings?: readonly StaticBugFinding[]; patternFindings?: PatternFindingsReport }): SpecMismatchSummary {
+    extras?: { callChecks?: readonly RowCallCheckRecord[]; staticFindings?: readonly StaticBugFinding[]; patternFindings?: PatternFindingsReport; requirements?: readonly RequirementEntry[] }): SpecMismatchSummary {
     const mismatches = rows.filter(row => row.oracleStatus === 'spec-mismatch');
     const review = rows.filter(row => row.oracleStatus === 'needs-review');
+    const reqList = extras?.requirements ?? [];
+    const findReqSource = (basis: string | undefined, reqId?: string): string | undefined => {
+        if (reqId) {
+            const byId = reqList.find(r => r.id === reqId && r.sourceFile);
+            if (byId?.sourceFile) { return byId.sourceFile; }
+        }
+        if (!basis) { return undefined; }
+        const norm = basis.trim().toLowerCase();
+        if (!norm) { return undefined; }
+        const matched = reqList.find(r => r.sourceFile && r.text.toLowerCase().includes(norm));
+        return matched?.sourceFile;
+    };
     const entry = (row: CaseRow) => ({ id: row.id, scenario: row.scenario, category: row.category, input: input(row),
         requirementId: row.requirementId ?? null, oracleSource: row.oracleSource ?? null,
+        basisSourceFile: findReqSource(row.predictions?.[0]?.basis, row.requirementId) ?? null,
         specExpected: row.oracleStatus === 'spec-mismatch' ? row.expected ?? null : null,
         predictions: row.predictions ?? [], actual: row.actual ?? null, oracleStatus: row.oracleStatus });
     fs.writeFileSync(path.join(directory, 'spec_mismatch.json'), JSON.stringify({ version: 'spec-mismatch-v1', target,
@@ -46,8 +60,11 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
             const expectedText = predicted ? `${predicted.kind} ${cell(predicted.value)}`
                 : (row.oracleSource === 'relation' && row.predictions?.[0]?.value ? cell(row.predictions[0].value) : '-');
             const sourceText = row.oracleSource ?? (row.origin === 'docstring-example' ? 'docstring-example' : 'spec-oracle');
+            const basisText = row.predictions?.[0]?.basis ?? '-';
+            const basisFile = findReqSource(row.predictions?.[0]?.basis, row.requirementId);
+            const basisLabel = `${cell(basisText)}${basisFile ? ` [${cell(basisFile)}]` : ''}`;
             return `| ${row.id} | ${cell(row.scenario)} | ${cell(sourceText)} | \`${cell(input(row))}\` | ${expectedText} | `
-                + `${cell(row.predictions?.[0]?.basis ?? '-')}${row.predictions?.length && row.predictions.every(item => item.basisVerified) ? '' : ' (unverified)'} | `
+                + `${basisLabel}${row.predictions?.length && row.predictions.every(item => item.basisVerified) ? '' : ' (unverified)'} | `
                 + `${row.actual ? `${row.actual.kind} ${cell(row.actual.value)}` : '-'} |`;
         })] : ['(none)'];
     const mdParts = [

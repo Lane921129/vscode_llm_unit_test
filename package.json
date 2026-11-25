@@ -260,6 +260,40 @@
           "default": "",
           "description": "%contributes.configuration.properties.llmUnitTest.requirementsFile.description%"
         },
+        "llmUnitTest.requirementsFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "%contributes.configuration.properties.llmUnitTest.requirementsFiles.description%"
+        },
+        "llmUnitTest.specDrafts": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "default": "auto",
+          "description": "%contributes.configuration.properties.llmUnitTest.specDrafts.description%",
+          "enumDescriptions": [
+            "%contributes.configuration.properties.llmUnitTest.specDrafts.enumDescriptions.0%",
+            "%contributes.configuration.properties.llmUnitTest.specDrafts.enumDescriptions.1%"
+          ]
+        },
+        "llmUnitTest.confirmationQueue": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "default": "auto",
+          "description": "%contributes.configuration.properties.llmUnitTest.confirmationQueue.description%",
+          "enumDescriptions": [
+            "%contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.0%",
+            "%contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.1%"
+          ]
+        },
         "llmUnitTest.mutationEngine": {
           "type": "string",
           "enum": ["builtin", "mutatest", "mutmut", "auto"],

@@ -100,3 +100,16 @@ test('the relation prompt is blind to body/observed values and parses relation r
     assert.equal(parseRelationPrediction('{"relation":"same","basis":""}'), null);
     assert.equal(parseRelationPrediction('{"relation":"unknown","basis":"x"}'), null);
 });
+
+test('spec drafts (spec_draft.md) never appear in spec oracle prompts or pass basisVerified', () => {
+    const draftMarker = 'DRAFT_ONLY_STATEMENT_FROM_CODE_9876';
+    const specWithoutDocs = collectSpecSources({ ...facts, docstring: null }, []);
+    const specWithReqs = collectSpecSources(facts, [{ id: 'R1', text: 'High itself is a valid result.' }]);
+    for (const s of [specWithoutDocs, specWithReqs]) {
+        const predPrompt = getSpecPredictionPrompt(s, row, 'clamp');
+        const text = predPrompt.system + '\n' + predPrompt.user;
+        assert.ok(!text.includes(draftMarker));
+        assert.ok(!text.includes('spec_draft'));
+        assert.equal(basisVerified(draftMarker, s), false);
+    }
+});

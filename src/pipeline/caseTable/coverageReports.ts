@@ -35,7 +35,7 @@ export function writeRequirementsCoverage(directory: string, target: string, ent
     const lines = ['# 需求涵蓋表 / Requirements coverage', '',
         hasRequirementsFile ? `需求涵蓋率：${covered}/${report.total}` : '無需求檔 / No requirements file', '',
         '| 需求 | 說明 | 案例列與狀態 | 至少一列通過 |', '| --- | --- | --- | --- |',
-        ...requirements.map(entry => `| ${entry.id} | ${reportCell(entry.text)} | ${entry.rows.map(row => `${row.id}: ${row.status}`).join(', ') || '—'} | ${entry.hasPassingRow ? 'yes' : 'no'} |`)];
+        ...requirements.map(entry => `| ${entry.id}${entry.sourceFile ? ` (${reportCell(entry.sourceFile)})` : ''} | ${reportCell(entry.text)} | ${entry.rows.map(row => `${row.id}: ${row.status}`).join(', ') || '—'} | ${entry.hasPassingRow ? 'yes' : 'no'} |`)];
     fs.writeFileSync(path.join(directory, REQUIREMENTS_COVERAGE_MD), lines.join('\n') + '\n', 'utf8');
     return report;
 }
