@@ -3,7 +3,7 @@ import * as path from 'path';
 import { getRelationPrompt, getSpecPredictionPrompt, parseRelationPrediction, parseSpecPrediction, SPEC_PREDICTION_TEMPERATURE } from '../../roles/specOracle';
 import { CaseOutcome, CaseRow } from './caseTable';
 import { PatternFinding, PatternFindingsReport, PatternOptions, countPairwiseVotes, sourceEdit } from './bugPatterns';
-import { createPatternSource } from './patternSource';
+import { createPatternSource, PatternGroup } from './patternSource';
 import { collectPairwiseVotes } from './pairwiseVoting';
 import { CapturedCase, RowDecision, observedExpectation } from './runRowStage';
 import { OracleComparison } from './oracleDecision';
@@ -12,6 +12,38 @@ import { basisVerified, hasSpecSource } from './specSources';
 
 export type OracleRouting = 'suspicious-first' | 'all-rows';
 export const readOracleRouting = (value: unknown): OracleRouting => value === 'all-rows' ? 'all-rows' : 'suspicious-first';
+
+/** Count each original candidate across rows before choosing a representative.
+ * Python merges equal outcomes per row, not globally equivalent implementations.
+ */
+export function planPatternComparisons(groups: PatternGroup[], cases: CapturedCase[], consumed: Set<string>) {
+    const order = new Map(cases.map((item, index) => [item.row.id, index]));
+    const priority = (item: CapturedCase) => item.row.origin === 'analyst' ? 0
+        : item.row.origin === 'docstring-example' ? 1 : item.row.origin === 'variant' ? 3 : 2;
+    const candidates = new Map<string, { candidate: PatternGroup['candidate']; rows: Map<string, PatternGroup> }>();
+    for (const group of groups) {
+        for (const candidate of group.candidates) {
+            const entry = candidates.get(candidate.id) ?? { candidate, rows: new Map<string, PatternGroup>() };
+            if (!entry.rows.has(group.item.row.id)) { entry.rows.set(group.item.row.id, group); }
+            candidates.set(candidate.id, entry);
+        }
+    }
+    const result: Array<PatternGroup & { differingRows: number }> = [];
+    const sorted = [...candidates.values()].sort((a, b) => a.rows.size - b.rows.size || a.candidate.rank - b.candidate.rank);
+    for (const { candidate, rows } of sorted) {
+        if (consumed.has(candidate.id)) { continue; }
+        const group = [...rows.values()].sort((a, b) => priority(a.item) - priority(b.item)
+            || order.get(a.item.row.id)! - order.get(b.item.row.id)!)[0];
+        const merged = group.candidates.map(item => item.id);
+        const alreadyJudged = merged.some(id => consumed.has(id));
+        merged.forEach(id => consumed.add(id));
+        consumed.add(candidate.id);
+        if (alreadyJudged) { continue; }
+        result.push({ ...group, candidate, differingRows: rows.size,
+            difference: { ...group.difference, candidateId: candidate.id } });
+    }
+    return result;
+}
 type Source = NonNullable<PatternFinding['source']>;
 interface Options extends Omit<PatternOptions, 'ask'> {
     patterns: boolean;
@@ -42,6 +74,7 @@ export function createSuspiciousDecider(options: Options) {
     const source = options.patterns ? options.preparedSource ?? createPatternSource(options, true) : undefined;
     const captures = new Map<string, CapturedCase>();
     const seenPairs = new Set<string>();
+    const consumedCandidates = new Set<string>();
     const relationRows = new Set<string>();
     const requestFailures: OptionalModelFailureRecord[] = [];
     const report: PatternFindingsReport = { version: 'pattern-findings-v1', routing: 'suspicious-first',
@@ -105,14 +138,14 @@ export function createSuspiciousDecider(options: Options) {
             publish();
         }
         if (source && cases.length) {
-            const groups = (await source.differences(cases)).sort((a, b) => a.candidate.rank - b.candidate.rank);
+            const groups = await source.differences(cases);
             report.candidateCount = source.candidateCount;
             report.distinguishableCandidates = source.distinguishableCandidates;
-            for (const { candidate, difference, item } of groups) {
+            for (const { candidate, difference, item, differingRows } of planPatternComparisons(groups, cases, consumedCandidates)) {
                 candidateRows.add(item.row.id);
                 await judge(item, difference.candidateActual, 'pattern-fix', { ...difference,
                     patternId: candidate.patternId, rank: candidate.rank, line: candidate.line, before: candidate.before,
-                    after: candidate.after, edit: sourceEdit(options.source, candidate.source) });
+                    after: candidate.after, edit: sourceEdit(options.source, candidate.source), differingRows });
             }
         }
         // Generated variants retain the generator's operator-priority order.

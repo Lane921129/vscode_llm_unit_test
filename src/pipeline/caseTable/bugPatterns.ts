@@ -29,6 +29,7 @@ export interface PatternFinding {
     votes: PairwiseVote[]; observedVotes: number; alternativeVotes: number;
     decision: 'alternative-supported' | 'observed-supported' | 'observed-preferred' | 'inconclusive' | 'request-failed';
     priorStatus?: CaseRow['oracleStatus']; resultStatus?: CaseRow['oracleStatus']; reasonCode?: string;
+    differingRows?: number;
 }
 export interface PatternFindingsReport {
     version: 'pattern-findings-v1'; candidateCount: number; distinguishableCandidates: number;

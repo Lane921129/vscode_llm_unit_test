@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**2026-11-26 最新工作規格**：使用者提供「PR25 剩餘工作」；已核對最新 `lane_edition=6919ae2`，包含 PR25 合併 `cfc5cd2` 與 PR26 合併 `6919ae2`。本次在原資料夾建立 `pr/25b-followup`，依序完成候選排序、連續比較、註解規格與 mutant-pairwise，每項完整驗證後各提交；golden 如需更新另提交。不得操作 `../vscode_llm_unit_test_pr26`，不自行合併、不 push，不改計畫文件、`.codex/` 或 `.aoci/`。
+
 **2026-11-25 最新授權**：使用者核准「本機合併，接續 PR25」。PR23 實作提交 `b5edbc5` 已以 `dab047d` 合併到本機 `lane_edition`，目前在 `pr/25-suspicious-first`；PR24 已包含於基底，沒有重做。仍遵守「先保留本機提交，驗收後再 push」，本次不 push，也不自行合併 PR25。以下較舊「PR23 尚未核准合併」說明只保留作歷史。
 
 - **執行計畫**：`docs/三週改版架構_2026_11_04.md`（第 0 節：規則；第 9 節：PR 清單）
@@ -158,7 +160,14 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 
 ---
 
-## 2. PR #25 可疑列優先與請求統計（最新）
+## 2. PR #25b 剩餘工作（最新）
+
+- 分支 `pr/25b-followup`，基底 `6919ae2`；主線與 PR26 worktree 都不操作。
+- 第 1 項：`oracleRouting.ts:planPatternComparisons` 依每個候選的不同列數、目錄 rank 排序，選列按 Analyst／docstring／其他情境／變化列及同類原序；每候選與該列合併候選共用一次判定，跨補列記憶已消耗的候選 ID。`patternSource.ts` 保留合併候選的真實來源，finding 新增 `differingRows`。不把單列合併當作所有輸入上的全域等價。
+- 第 1 項單元 25 案通過；正式 related 入口（3 個 Node 檔）28/28 通過，包含真實 Python／coverage／builtin 突變（log/pr25b-item1-related-final.txt）。本項獨立本機提交；PR26 的草稿功能使舊 Oracle 專項多一次請求，該專項明確設定 `specDrafts: 'off'`，PR26 產品行為不改。
+- 第 2～4 項依序接續；舊 8 golden 必須零差異，`bmi-suspicious-first` 只能因本次第 1／2／4 項改變且獨立提交差異清單；註解功能新增專用 golden。完整驗證以獨立 `6919ae2` checkout 比對，背景基線日誌 `D:\read\專題\test\b25b-base-1126\log\pr25b-base-full.txt`；此路徑僅供本機紀錄，不是測試依賴。
+
+## 2. PR #25 可疑列優先與請求統計（歷史）
 
 - **基底／分支**：`dab047d`／`pr/25-suspicious-first`；本機提交後等待使用者驗收，不 push。
 - **實作**：`oracleRouting.ts` 依 SStuB／guard 差異、單票關係、單票值預測分流；`patternSource.ts` 共用候選快取與來源綁定差異工具；`pairwiseVoting.ts` 共用既有提示與 A/B/A，任何原版票即停。16 組預算、同列同結果去重與關係 12 列上限都跨補測共用；新路由不產生 `prediction-unstable`。`all-rows` 保留 PR23 行為。

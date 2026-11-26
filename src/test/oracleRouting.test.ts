@@ -4,7 +4,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash } from 'crypto';
 import { test, TestContext } from 'node:test';
-import { createSuspiciousDecider, readOracleRouting } from '../pipeline/caseTable/oracleRouting';
+import { createSuspiciousDecider, readOracleRouting, planPatternComparisons } from '../pipeline/caseTable/oracleRouting';
+import { PatternGroup } from '../pipeline/caseTable/patternSource';
 import { countPairwiseVotes, PairwiseVote, PatternCandidate } from '../pipeline/caseTable/bugPatterns';
 import { collectPairwiseVotes } from '../pipeline/caseTable/pairwiseVoting';
 import { CapturedCase, observedExpectation } from '../pipeline/caseTable/runRowStage';
@@ -111,11 +112,44 @@ test('candidate rank, duplicate pairs, shared sixteen-group budget and supplemen
     await h.decider([item('C3')]);
     assert.equal(h.requests.length, 48);
     assert.equal(h.decider.report.usedGroups, 16);
-    assert.equal(h.decider.report.unjudgedGroups, 5);
+    assert.equal(h.decider.report.unjudgedGroups, 4);
     assert.equal(h.decider.report.budgetExhausted, true);
     assert.equal(h.toolCalls.filter(c => c === 'sstub_candidates.py').length, 1);
     assert.equal(h.toolCalls.filter(c => c === 'guard_candidates.py').length, 1);
-    assert.equal(JSON.parse(fs.readFileSync(path.join(h.directory, 'pattern_findings.json'), 'utf8')).unjudgedGroups, 5);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(h.directory, 'pattern_findings.json'), 'utf8')).unjudgedGroups, 4);
+});
+
+function group(candidate: PatternCandidate, captured: CapturedCase, merged = [candidate]): PatternGroup {
+    return { candidate, candidates: merged, item: captured, difference: { candidateId: candidate.id, rowId: captured.row.id,
+        originalActual: captured.capture.actual!, candidateActual: outcome('99'), mergedCandidateIds: merged.map(c => c.id) } };
+}
+
+test('specific candidates precede broad candidates, even when a row merges both outcomes', () => {
+    const broad = candidate(1), narrow = candidate(20);
+    const cases = [item('C1'), item('C2'), item('C3')];
+    const planned = planPatternComparisons([group(broad, cases[0], [broad, narrow]), group(broad, cases[1]), group(broad, cases[2])], cases, new Set());
+    assert.deepEqual(planned.map(g => [g.candidate.id, g.differingRows]), [['P20', 1]]);
+});
+
+test('one row per candidate, Analyst then docstring then variant, preserving order within each origin', () => {
+    const c = candidate(1);
+    const cases = [item('C1', '1', 'variant'), item('C2', '1', 'docstring-example'), item('C3'), item('C4')];
+    const groups = [...cases].reverse().map(row => group(c, row));
+    const consumed = new Set<string>();
+    const selected = planPatternComparisons(groups, cases, consumed);
+    assert.equal(selected.length, 1);
+    assert.equal(selected[0].item.row.id, 'C3');
+    assert.equal(selected[0].differingRows, 4);
+    assert.deepEqual(planPatternComparisons(groups, cases, consumed), []);
+    assert.equal(planPatternComparisons(groups.slice(2), cases.slice(0, 2), new Set())[0].item.row.id, 'C2');
+    assert.equal(planPatternComparisons([groups[3]], [cases[0]], new Set())[0].item.row.id, 'C1');
+});
+
+test('equal row counts use catalog rank and place guard candidates after SStuBs', () => {
+    const cases = [item('C1'), item('C2')];
+    const guard = candidate(21, 21), high = candidate(20), low = candidate(2);
+    const selected = planPatternComparisons([group(guard, cases[0]), group(high, cases[0]), group(low, cases[1])], cases, new Set());
+    assert.deepEqual(selected.map(g => g.candidate.rank), [2, 20, 21]);
 });
 
 test('candidate-queued rows skip relation/value, early observed vote keeps a formal regression', async t => {

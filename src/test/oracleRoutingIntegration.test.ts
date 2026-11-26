@@ -20,7 +20,7 @@ test('default suspicious route with annotations but no specification never falls
         let requests = 0;
         const result = await runCaseTablePipeline({ filePath: file, funcName: 'advance', projectRoot: directory,
             outputPath: path.join(directory, 'out'), sessionDate: 'annotations', pythonExecutable: python, specOracle: 'auto', bugPatterns: 'auto',
-            edgeVariants: 'auto', extendedVariants: 'auto', caseTableReview: 'off', qualityAnalyst: 'off', callChecks: 'off',
+            edgeVariants: 'auto', extendedVariants: 'auto', caseTableReview: 'off', qualityAnalyst: 'off', callChecks: 'off', specDrafts: 'off',
             mutation: { engine: 'builtin', workers: 1, stageSeconds: 90 }, log: () => {},
             requestModel: async () => {
                 assert.equal(++requests, 1, 'only the initial scenario request is allowed');
