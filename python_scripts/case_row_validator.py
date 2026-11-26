@@ -32,6 +32,8 @@ DOTTED_NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$
 _STUB_NAME = '__case_row_target__'
 _METHOD_KIND_DECORATORS = frozenset({'staticmethod', 'classmethod'})
 ARGS_WRAPPED_SINGLE = 'args-wrapped-single'
+CHAIN_GLUE_MOCK_DROPPED = 'chain-glue-mock-dropped'
+SINGLE_IDENTIFIER = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 
 class RequestError(Exception):
@@ -180,10 +182,18 @@ def _check_call(row, signature):
 def _check_mocks(mocks, dependencies):
     if not isinstance(mocks, list):
         raise RowRejection('invalid-row', 'mocks must be a list')
+    retained = []
+    dropped = False
     for mock in mocks:
         if not isinstance(mock, dict):
             raise RowRejection('invalid-row', 'each mock must be an object')
         dependency, behavior, value = mock.get('dependency'), mock.get('behavior'), mock.get('value')
+        if (behavior == 'return' and isinstance(value, str)
+                and SINGLE_IDENTIFIER.fullmatch(value.strip())
+                and value.strip() not in ('None', 'True', 'False')
+                and any(name.startswith(value.strip() + '.') for name in dependencies)):
+            dropped = True
+            continue
         if not isinstance(dependency, str) or dependency not in dependencies:
             raise RowRejection('unknown-dependency', str(dependency))
         if behavior == 'raise':
@@ -193,12 +203,15 @@ def _check_mocks(mocks, dependencies):
             _literal(value, 'mock-value')
         else:
             raise RowRejection('invalid-row', 'mock behavior must be return or raise')
+        retained.append(mock)
+    return retained if dropped else None
 
 
 def validate_row(row, signature, dependencies):
     """Return the verdict for one row; never raises for row content."""
     row_id = row.get('id') if isinstance(row, dict) else None
     normalized = None
+    normalized_mocks = None
     try:
         if not isinstance(row_id, str) or not row_id:
             raise RowRejection('invalid-row', 'row id must be a non-empty string')
@@ -208,15 +221,23 @@ def validate_row(row, signature, dependencies):
                 raise RowRejection('invalid-row', 'needsSetup must be a non-empty string')
         else:
             normalized = _check_call(row, signature)
-        _check_mocks(row.get('mocks', []), dependencies)
+        normalized_mocks = _check_mocks(row.get('mocks', []), dependencies)
     except RowRejection as rejection:
         verdict = {'id': row_id, 'valid': False, 'reason': rejection.reason}
         if rejection.detail:
             verdict['detail'] = rejection.detail
         return verdict
+    verdict = {'id': row_id, 'valid': True}
+    normalizations = []
     if normalized is not None:
-        return {'id': row_id, 'valid': True, 'normalizedArgs': normalized, 'normalizations': [ARGS_WRAPPED_SINGLE]}
-    return {'id': row_id, 'valid': True}
+        verdict['normalizedArgs'] = normalized
+        normalizations.append(ARGS_WRAPPED_SINGLE)
+    if normalized_mocks is not None:
+        verdict['normalizedMocks'] = normalized_mocks
+        normalizations.append(CHAIN_GLUE_MOCK_DROPPED)
+    if normalizations:
+        verdict['normalizations'] = normalizations
+    return verdict
 
 
 def validate_request(request):

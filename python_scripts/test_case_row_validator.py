@@ -208,6 +208,65 @@ class DependencyTests(unittest.TestCase):
         ]), [('C1', False, 'mock-value-not-literal'), ('C2', False, 'mock-exception-invalid'), ('C3', False, 'invalid-row')])
 
 
+class ChainGlueNormalizationTests(unittest.TestCase):
+    dependencies = ('_connect', 'conn.cursor', 'cur.fetchone')
+
+    def check(self, mocks, args='(1,)', **fields):
+        item = row(args=args, mocks=mocks)
+        item.update(fields)
+        return validate_request(request('Garage.find', [item], dependencies=self.dependencies))['results'][0]
+
+    def test_chain_glue_is_dropped_and_terminal_mock_preserved_without_mutation(self):
+        mocks = [dict(dependency='_connect', behavior='return', value=' conn '),
+                 dict(dependency='conn.cursor', behavior='return', value='cur'),
+                 dict(dependency='cur.fetchone', behavior='return', value='(1,)')]
+        original = json.loads(json.dumps(mocks))
+        result = self.check(mocks)
+        self.assertEqual(result, {'id': 'C1', 'valid': True, 'normalizedMocks': [mocks[2]],
+                                  'normalizations': ['chain-glue-mock-dropped']})
+        self.assertEqual(mocks, original)
+        self.assertEqual(self.check(result['normalizedMocks']), {'id': 'C1', 'valid': True})
+
+    def test_a_terminal_object_name_without_an_ast_prefix_is_still_rejected(self):
+        self.assertEqual(self.check([dict(dependency='cur.fetchone', behavior='return', value='row')])['reason'],
+                         'mock-value-not-literal')
+
+    def test_none_true_and_false_are_never_glue_even_with_matching_prefixes(self):
+        for value in ('None', 'True', 'False'):
+            mocks = [dict(dependency='x', behavior='return', value=value)]
+            report = validate_request(request('Garage.find', [row(args='(1,)', mocks=mocks)],
+                                              dependencies=('x', value + '.child')))
+            self.assertEqual(report['results'], [{'id': 'C1', 'valid': True}])
+
+    def test_only_a_single_ascii_identifier_with_a_dot_prefix_can_be_glue(self):
+        for value in ('missing', 'connection', 'conn.cursor', 'conn()', '連線'):
+            with self.subTest(value=value):
+                self.assertEqual(self.check([dict(dependency='_connect', behavior='return', value=value)])['reason'],
+                                 'mock-value-not-literal')
+        report = validate_request(request('Garage.find', [row(args='(1,)', mocks=[
+            dict(dependency='_connect', behavior='return', value='conn')])], dependencies=('_connect', 'connection.cursor')))
+        self.assertEqual(report['results'][0]['reason'], 'mock-value-not-literal')
+
+    def test_raise_and_quoted_literals_keep_original_validation(self):
+        for behavior, value in [('raise', 'conn'), ('return', "'conn'")]:
+            self.assertEqual(self.check([dict(dependency='_connect', behavior=behavior, value=value)]), {'id': 'C1', 'valid': True})
+
+    def test_remaining_invalid_mock_rejects_row_without_partial_normalization(self):
+        mocks = [dict(dependency='_connect', behavior='return', value='conn'),
+                 dict(dependency='unknown', behavior='return', value='1')]
+        result = self.check(mocks)
+        self.assertEqual(result['reason'], 'unknown-dependency')
+        self.assertNotIn('normalizedMocks', result)
+
+    def test_args_and_glue_normalizations_compose_and_empty_mocks_are_reported(self):
+        result = self.check([dict(dependency='_connect', behavior='return', value='conn')], args='1')
+        self.assertEqual(result, {'id': 'C1', 'valid': True, 'normalizedArgs': '(1,)', 'normalizedMocks': [],
+                                 'normalizations': ['args-wrapped-single', 'chain-glue-mock-dropped']})
+        result = self.check([dict(dependency='_connect', behavior='return', value='conn')], needsSetup='connection fixture')
+        self.assertEqual(result['normalizedMocks'], [])
+        self.assertNotIn('normalizedArgs', result)
+
+
 class RowIsolationTests(unittest.TestCase):
     def test_one_bad_row_never_changes_the_verdict_of_the_others(self):
         good = row('C1', '(70, 175)')

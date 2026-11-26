@@ -7,6 +7,10 @@
 
 ## 0. 固定資訊
 
+**PR27 取代規格（2026-11-27 00:30）**：使用者擴為「測試交付與抓錯強化」，已從 `pr/27-mock-glue` 改名 `pr/27-delivery-and-scan`，worktree 路徑沿用。第 1 部分完成，接續 immutable patch 逐列失敗、generator list 化、pairwiseBudget=32 與 v2 128/256 請求上限、非可疑列 1 票盲測掃描。第 1～3 部分 golden 零差異；第 4～5 部分僅允許三份 bugPatterns golden 在新規格限定欄位變更，必附逐欄與新判定證據。尚待釐清原快照僅存 modelRequests 總數、沒有 byStep 的授權相容問題。原第 1 部分完整 Node 因規格擴充中止，最終必須重新完整驗證，主線基線繼續保留。不合併、不 push，不改提示詞、候選排序、計畫文件或 .aoci/.codex。
+
+**PR27 最新工作（規格日期 2026-11-27）**：依使用者指示從目前 `lane_edition=39e51fb` 建立獨立 worktree `D:\read\專題\test\pr27-mock-glue`、分支 `pr/27-mock-glue`；另以同一 commit 的 detached worktree 取得完整測試基線。不得合併或 push，不改提示詞、golden、計畫文件、`.codex/` 或 `.aoci/`。共用驗證器與 host 已加入 mock 膠合段正規化，Python 26／26、相關 Node 24／24 通過；真實串接 fixture 會產生 dict 並通過測試。離線重播無模型請求，三個 vehicle_db 函式均恢復 8 個有效 analyst 列、100% 行覆蓋，mutatest 12/13、14/15、6/7。完整 Node／Python 與唯讀全部 golden 正在執行；結報 `docs/PR27_結報_2026_11_27.md` 將補齊相對基線新增失敗數。get_app_dir 屬性 mock 與 _func_args_as_dict 函式物件輸入不在本次範圍；AOCI 維護因禁寫而留待監督對齊。
+
 **2026-11-26 下午 PR25c 最新授權**：接續 `pr/25b-followup`，16:30 前交付、每項獨立提交、不合併、不 push。SStuB 上限 200 並按模式輪流取，guard 12 不變。`32cc7fb` 與 QA auto 保留；三份 bugPatterns golden（bmi-bug-patterns、bmi-suspicious-first、bmi-comment-spec）只准候選統計、finding rowId／候選編號／differingRows 差異及純新增 equivalentCandidates；判決、請求數、測資、測試檔、突變分數不變。使用者拒絕新增代表排序規則，改為顯示同列同結果的所有其他候選，讓使用者選；BMI 驗收為 C3 mismatch，且代表或等效清單含 `< 24`。不改提示詞、突變引擎、計畫文件、`.codex/` 或 `.aoci/`。
 
 **2026-11-26 PR25c 第 4 項結果**：通用修正跨列合併候選被錯誤跳過的問題；排序與 16 組不變。finding、spec_mismatch.md、confirmation_queue.json 均保留等效候選。指定 BMI/R1 四列實跑 C3 mismatch，P82 `< 24` 在 P124 的等效清單；量到覆蓋 60%、突變 58.33%，不是高品質通過。Node 39／39、型別／相關 lint 通過，實測輸出見 `docs/validation/PR25c_BMI_demo_2026_11_26/`；完整驗證見下一段結報。AOCI 因使用者明確禁寫 `.aoci/` 未做維護，認知索引仍需監督後續對齊。

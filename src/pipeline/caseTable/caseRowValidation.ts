@@ -32,6 +32,7 @@ export interface CaseRowValidationResult {
     detail?: string;
     /** Rewritten literal call, e.g. "(70,)" when the model wrote "(70)". */
     normalizedArgs?: string;
+    normalizedMocks?: CaseMock[];
     normalizations?: string[];
 }
 
@@ -72,9 +73,14 @@ export function applyCaseRowValidation(rows: readonly CaseRow[], report: unknown
             const result = results.get(row.id);
             if (!result) { throw new Error(`case-row-validation-incomplete: no verdict for ${row.id}`); }
             if (!result.valid) { return { ...row, status: 'invalid', reason: result.reason }; }
-            if (result.normalizedArgs === undefined) { return row; }
-            if (needsSetup(row.call)) { throw new Error(`case-row-validation-malformed: normalized args for setup row ${row.id}`); }
-            return { ...row, call: { args: result.normalizedArgs, kwargs: row.call.kwargs },
+            if (result.normalizedArgs === undefined && result.normalizedMocks === undefined) { return row; }
+            if (result.normalizedArgs !== undefined && needsSetup(row.call)) {
+                throw new Error(`case-row-validation-malformed: normalized args for setup row ${row.id}`);
+            }
+            return { ...row,
+                ...(result.normalizedArgs !== undefined && !needsSetup(row.call)
+                    ? { call: { args: result.normalizedArgs, kwargs: row.call.kwargs } } : {}),
+                ...(result.normalizedMocks !== undefined ? { mocks: result.normalizedMocks.map(mock => ({ ...mock })) } : {}),
                 normalizations: [...(row.normalizations ?? []), ...(result.normalizations ?? [])] };
         })
     };
@@ -94,20 +100,35 @@ function readReport(report: unknown): { results: Map<string, CaseRowValidationRe
             throw new Error('case-row-validation-malformed: invalid result entry');
         }
         if (results.has(entry.id)) { throw new Error(`case-row-validation-malformed: duplicate verdict for ${entry.id}`); }
-        results.set(entry.id, entry.valid ? validResult(entry) : { id: entry.id, valid: false, reason: entry.reason as string });
+        const normalizedMocks = entry.normalizedMocks === undefined ? undefined : readNormalizedMocks(entry.normalizedMocks, entry.id);
+        results.set(entry.id, entry.valid ? validResult(entry, normalizedMocks) : { id: entry.id, valid: false, reason: entry.reason as string });
     }
     return { results, decorated: report.decorated };
 }
 
-function validResult(entry: Record<string, unknown>): CaseRowValidationResult {
+function validResult(entry: Record<string, unknown>, normalizedMocks?: CaseMock[]): CaseRowValidationResult {
     const id = entry.id as string;
-    if (entry.normalizedArgs === undefined && entry.normalizations === undefined) { return { id, valid: true }; }
+    if (entry.normalizedArgs === undefined && normalizedMocks === undefined && entry.normalizations === undefined) { return { id, valid: true }; }
     const normalizations = entry.normalizations;
-    if (typeof entry.normalizedArgs !== 'string' || !entry.normalizedArgs.trim() || !Array.isArray(normalizations)
+    if ((entry.normalizedArgs === undefined && normalizedMocks === undefined)
+        || (entry.normalizedArgs !== undefined && (typeof entry.normalizedArgs !== 'string' || !entry.normalizedArgs.trim())) || !Array.isArray(normalizations)
         || normalizations.length === 0 || !normalizations.every(code => typeof code === 'string' && code.length > 0)) {
         throw new Error(`case-row-validation-malformed: invalid normalization for ${id}`);
     }
-    return { id, valid: true, normalizedArgs: entry.normalizedArgs, normalizations: [...normalizations] as string[] };
+    return { id, valid: true, ...(entry.normalizedArgs !== undefined ? { normalizedArgs: entry.normalizedArgs as string } : {}),
+        ...(normalizedMocks !== undefined ? { normalizedMocks } : {}), normalizations: [...normalizations] as string[] };
+}
+
+function readNormalizedMocks(value: unknown, id: string): CaseMock[] {
+    if (!Array.isArray(value)) { throw new Error(`case-row-validation-malformed: invalid normalized mocks for ${id}`); }
+    return value.map(mock => {
+        if (!isRecord(mock) || Object.keys(mock).some(key => !['dependency', 'behavior', 'value'].includes(key))
+            || typeof mock.dependency !== 'string' || !mock.dependency.trim()
+            || (mock.behavior !== 'return' && mock.behavior !== 'raise') || typeof mock.value !== 'string' || !mock.value.trim()) {
+            throw new Error(`case-row-validation-malformed: invalid normalized mock for ${id}`);
+        }
+        return { dependency: mock.dependency, behavior: mock.behavior, value: mock.value };
+    });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

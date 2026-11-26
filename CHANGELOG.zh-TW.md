@@ -2,6 +2,12 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## PR #27：mock 串接正規化（規格日期 2026-11-27）
+
+- 共用 Python 列驗證器只對 return、單一 ASCII 識別字（排除 None／True／False）、存在對應 `value.` AST 相依前綴的膠合段移除；回報 normalizedMocks 與 chain-glue-mock-dropped，其餘 literal／dependency 檢查保留。
+- Host 嚴格驗證並套用 normalizedMocks，能與 args 正規化、setup 與原有代碼並存；不依角色分支，不修改 capture、測試生成器、提示詞或突變引擎。新增 Python 7 案與 Node 4 案，驗證器 26／26、相關 Node 24／24 通過。
+- screening 離線重播三個 vehicle_db 函式，各恢復 8 個有效 analyst 列、行覆蓋均 100%；真實 mutatest 分別 12／13（92.31%）、14／15（93.33%）、6／7（85.71%），沒有退回 builtin 或剔除尚存變異。完整 Node／Python 與唯讀 golden 驗證仍在執行，結果與未處理範圍見 `docs/PR27_結報_2026_11_27.md`。
+
 ## 2026-11-26 PR #25c 第 2 項（核准候選 golden）
 
 - 依使用者追加裁決，僅重錄 `bmi-bug-patterns`、`bmi-suspicious-first`、`bmi-comment-spec`。使用 `UPDATE_CASE_TABLE_GOLDEN=1`，先嚴格比對禁止變動欄位才寫入；QA auto 與 32cc7fb 保留。
