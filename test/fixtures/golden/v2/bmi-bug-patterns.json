@@ -50,59 +50,236 @@
   ],
   "testFile": "import unittest\nfrom unittest import mock\nimport bmi as target_module\n\n\nclass TestCaseTable(unittest.TestCase):\n    def test_c1(self):\n        \"\"\"C1 normal: 一般體重\"\"\"\n        result = target_module.calculate_bmi(*(65, 170), **{})\n        self.assertEqual(result, (22.49, '健康體位'))\n\n    def test_c2(self):\n        \"\"\"C2 normal: 肥胖\"\"\"\n        result = target_module.calculate_bmi(*(90, 170), **{})\n        self.assertEqual(result, (31.14, '肥胖'))\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
   "patternFindings": {
-    "candidateCount": 60,
-    "distinguishableCandidates": 46,
+    "candidateCount": 141,
+    "distinguishableCandidates": 85,
     "usedGroups": 12,
     "budgetExhausted": true,
-    "unjudgedGroups": 48,
+    "unjudgedGroups": 68,
     "decisions": [
       {
         "rowId": "C1",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       },
       {
         "rowId": "C2",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       },
       {
         "rowId": "C1",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       },
       {
         "rowId": "C2",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       },
       {
         "rowId": "C1",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": [
+          {
+            "id": "P19",
+            "patternId": "change-binary-operator",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm * 100)"
+          },
+          {
+            "id": "P33",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 100)), 2)"
+          },
+          {
+            "id": "P41",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 18.5)), 2)"
+          },
+          {
+            "id": "P51",
+            "patternId": "change-numeric-literal",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / (1.0)"
+          },
+          {
+            "id": "P73",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(20)), 2)"
+          },
+          {
+            "id": "P87",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(200)), 2)"
+          }
+        ]
       },
       {
         "rowId": "C2",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": [
+          {
+            "id": "P19",
+            "patternId": "change-binary-operator",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm * 100)"
+          },
+          {
+            "id": "P33",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 100)), 2)"
+          },
+          {
+            "id": "P41",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 18.5)), 2)"
+          },
+          {
+            "id": "P51",
+            "patternId": "change-numeric-literal",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / (1.0)"
+          },
+          {
+            "id": "P73",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(20)), 2)"
+          },
+          {
+            "id": "P87",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(200)), 2)"
+          }
+        ]
       },
       {
         "rowId": "C1",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       },
       {
         "rowId": "C2",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": [
+          {
+            "id": "P2",
+            "patternId": "change-binary-operand",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm / 2)"
+          }
+        ]
       },
       {
         "rowId": "C1",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": [
+          {
+            "id": "P20",
+            "patternId": "change-unary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (not 18.5 <= bmi < 24):"
+          },
+          {
+            "id": "P64",
+            "patternId": "change-binary-operand",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 100 <= bmi < 24:"
+          },
+          {
+            "id": "P70",
+            "patternId": "change-identifier-used",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= (height_cm) < 24:"
+          },
+          {
+            "id": "P75",
+            "patternId": "change-binary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 >= bmi < 24:"
+          },
+          {
+            "id": "P85",
+            "patternId": "change-binary-operand",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < 2:"
+          },
+          {
+            "id": "P89",
+            "patternId": "change-binary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi > 24:"
+          },
+          {
+            "id": "P120",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (185.0) <= bmi < 24:"
+          },
+          {
+            "id": "P122",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (1850.0) <= bmi < 24:"
+          },
+          {
+            "id": "P127",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (2.4):"
+          },
+          {
+            "id": "P129",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (0.24):"
+          }
+        ]
       },
       {
         "rowId": "C1",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       },
       {
         "rowId": "C2",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       },
       {
         "rowId": "C1",
-        "decision": "inconclusive"
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       }
     ]
   },

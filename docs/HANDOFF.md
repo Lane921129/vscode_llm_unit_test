@@ -9,7 +9,9 @@
 
 **2026-11-26 下午 PR25c 最新授權**：接續 `pr/25b-followup`，16:30 前交付、每項獨立提交、不合併、不 push。SStuB 上限 200 並按模式輪流取，guard 12 不變。`32cc7fb` 與 QA auto 保留；三份 bugPatterns golden（bmi-bug-patterns、bmi-suspicious-first、bmi-comment-spec）只准候選統計、finding rowId／候選編號／differingRows 差異及純新增 equivalentCandidates；判決、請求數、測資、測試檔、突變分數不變。使用者拒絕新增代表排序規則，改為顯示同列同結果的所有其他候選，讓使用者選；BMI 驗收為 C3 mismatch，且代表或等效清單含 `< 24`。不改提示詞、突變引擎、計畫文件、`.codex/` 或 `.aoci/`。
 
-**2026-11-26 PR25c 第 4 項結果**：通用修正跨列合併候選被錯誤跳過的問題；排序與 16 組不變。finding、spec_mismatch.md、confirmation_queue.json 均保留等效候選。指定 BMI/R1 四列實跑 C3 mismatch，P82 `< 24` 在 P124 的等效清單；量到覆蓋 60%、突變 58.33%，不是高品質通過。Node 39／39、型別／相關 lint 通過，實測輸出見 `docs/validation/PR25c_BMI_demo_2026_11_26/`；完整驗證與 golden 收尾進行中。AOCI 因使用者明確禁寫 `.aoci/` 未做維護，認知索引仍需監督後續對齊。
+**2026-11-26 PR25c 第 4 項結果**：通用修正跨列合併候選被錯誤跳過的問題；排序與 16 組不變。finding、spec_mismatch.md、confirmation_queue.json 均保留等效候選。指定 BMI/R1 四列實跑 C3 mismatch，P82 `< 24` 在 P124 的等效清單；量到覆蓋 60%、突變 58.33%，不是高品質通過。Node 39／39、型別／相關 lint 通過，實測輸出見 `docs/validation/PR25c_BMI_demo_2026_11_26/`；完整驗證見下一段結報。AOCI 因使用者明確禁寫 `.aoci/` 未做維護，認知索引仍需監督後續對齊。
+
+**2026-11-26 PR25c 已完成驗證**：三份指定 golden 以 UPDATE_CASE_TABLE_GOLDEN=1 受限重錄 3／3；全部 golden 套件 21／21，涵蓋 15 份快照。61 處差異與 32cc7fb 原已核准 22 處逐欄表見 `docs/PR25c_收尾結報_2026_11_26.md`；判決／請求數／測資／測試檔／突變不變，其他 12 份零差異。完整 Node 2065 案：2025 pass／38 fail／2 skipped，主線 2042 案／40 fail；新增失敗 0，PR26 確認迴圈與無規格路由兩案轉通過。兩個原始診斷字串差異已逐欄核實為暫存／計時／run ID／fixture 路徑 hash。Python 1038 案同主線兩個 Git 環境錯誤、6 skipped；相同允許 Git 的環境下兩案各重跑 2／2 通過，未改全域政策。型別／lint／建置／歷史密鑰掃描通過。full 因既有 Node 失敗停止，Python 與後段檢查另行執行；未合併、未 push。
 
 **2026-11-26 最新工作規格**：使用者提供「PR25 剩餘工作」；已核對最新 `lane_edition=6919ae2`，包含 PR25 合併 `cfc5cd2` 與 PR26 合併 `6919ae2`。本次在原資料夾建立 `pr/25b-followup`，依序完成候選排序、連續比較、註解規格與 mutant-pairwise，每項完整驗證後各提交；golden 如需更新另提交。不得操作 `../vscode_llm_unit_test_pr26`，不自行合併、不 push，不改計畫文件、`.codex/` 或 `.aoci/`。
 

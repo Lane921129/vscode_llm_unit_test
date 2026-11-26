@@ -1,0 +1,712 @@
+{
+  "baselineCommit": "6919ae2",
+  "node": {
+    "baseline": {
+      "tests": 2042,
+      "suites": 0,
+      "pass": 2000,
+      "fail": 40,
+      "cancelled": 0,
+      "skipped": 2,
+      "todo": 0
+    },
+    "current": {
+      "tests": 2065,
+      "suites": 0,
+      "pass": 2025,
+      "fail": 38,
+      "cancelled": 0,
+      "skipped": 2,
+      "todo": 0
+    },
+    "newFailures": [],
+    "currentFailures": [
+      {
+        "case": "historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+        "parent": false,
+        "line": 19
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > the real mutatest engine measures a preserved seed plus independently reviewed additions",
+        "parent": false,
+        "line": 142
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > a modified passing seed is rejected before a second execution, review or mutation",
+        "parent": false,
+        "line": 145
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation",
+        "parent": true,
+        "line": 148
+      },
+      {
+        "case": "real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+        "parent": false,
+        "line": 149
+      },
+      {
+        "case": "source comparison is inactive without a real specification or when either setting is off",
+        "parent": false,
+        "line": 187
+      },
+      {
+        "case": "instance methods get one Writer setup per row and then run as host-written tests",
+        "parent": false,
+        "line": 196
+      },
+      {
+        "case": "a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+        "parent": false,
+        "line": 197
+      },
+      {
+        "case": "an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+        "parent": false,
+        "line": 198
+      },
+      {
+        "case": "a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+        "parent": false,
+        "line": 201
+      },
+      {
+        "case": "a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+        "parent": false,
+        "line": 203
+      },
+      {
+        "case": "forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+        "parent": false,
+        "line": 220
+      },
+      {
+        "case": "a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+        "parent": false,
+        "line": 221
+      },
+      {
+        "case": "a real capture timeout is finalized as failed and the next target reports",
+        "parent": false,
+        "line": 222
+      },
+      {
+        "case": "errors before capture retain role diagnostics and a verifiable failed report",
+        "parent": false,
+        "line": 223
+      },
+      {
+        "case": "PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+        "parent": false,
+        "line": 283
+      },
+      {
+        "case": "PR #13b: full test focus preserves default order and records testFocus full",
+        "parent": false,
+        "line": 284
+      },
+      {
+        "case": "PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+        "parent": false,
+        "line": 287
+      },
+      {
+        "case": "AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+        "parent": false,
+        "line": 763
+      },
+      {
+        "case": "numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+        "parent": false,
+        "line": 830
+      },
+      {
+        "case": "a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+        "parent": false,
+        "line": 975
+      },
+      {
+        "case": "full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+        "parent": false,
+        "line": 1322
+      },
+      {
+        "case": "orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+        "parent": false,
+        "line": 1368
+      },
+      {
+        "case": "short artifacts cannot shadow the real target module tf.py",
+        "parent": false,
+        "line": 1545
+      },
+      {
+        "case": "HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+        "parent": false,
+        "line": 1706
+      },
+      {
+        "case": "pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+        "parent": false,
+        "line": 1734
+      },
+      {
+        "case": "distinguishable survivor row improves mutation score and is merged",
+        "parent": false,
+        "line": 1735
+      },
+      {
+        "case": "a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+        "parent": false,
+        "line": 1737
+      },
+      {
+        "case": "a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+        "parent": false,
+        "line": 1738
+      },
+      {
+        "case": "a survivor row that fails case_row_validator is recorded invalid and never captured",
+        "parent": false,
+        "line": 1739
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > repeat-length",
+        "parent": false,
+        "line": 2017
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > measured-too-slow",
+        "parent": false,
+        "line": 2019
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > qualification-consumed-retry",
+        "parent": false,
+        "line": 2020
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership",
+        "parent": true,
+        "line": 2021
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > stop",
+        "parent": false,
+        "line": 2072
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > length",
+        "parent": false,
+        "line": 2073
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > multi-finding",
+        "parent": false,
+        "line": 2074
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap",
+        "parent": true,
+        "line": 2075
+      }
+    ],
+    "baselineFailures": [
+      {
+        "case": "historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+        "parent": false,
+        "line": 19
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > the real mutatest engine measures a preserved seed plus independently reviewed additions",
+        "parent": false,
+        "line": 141
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > a modified passing seed is rejected before a second execution, review or mutation",
+        "parent": false,
+        "line": 144
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation",
+        "parent": true,
+        "line": 147
+      },
+      {
+        "case": "real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+        "parent": false,
+        "line": 148
+      },
+      {
+        "case": "source comparison is inactive without a real specification or when either setting is off",
+        "parent": false,
+        "line": 186
+      },
+      {
+        "case": "instance methods get one Writer setup per row and then run as host-written tests",
+        "parent": false,
+        "line": 195
+      },
+      {
+        "case": "a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+        "parent": false,
+        "line": 196
+      },
+      {
+        "case": "an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+        "parent": false,
+        "line": 197
+      },
+      {
+        "case": "a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+        "parent": false,
+        "line": 200
+      },
+      {
+        "case": "a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+        "parent": false,
+        "line": 202
+      },
+      {
+        "case": "forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+        "parent": false,
+        "line": 219
+      },
+      {
+        "case": "a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+        "parent": false,
+        "line": 220
+      },
+      {
+        "case": "a real capture timeout is finalized as failed and the next target reports",
+        "parent": false,
+        "line": 221
+      },
+      {
+        "case": "errors before capture retain role diagnostics and a verifiable failed report",
+        "parent": false,
+        "line": 222
+      },
+      {
+        "case": "PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+        "parent": false,
+        "line": 281
+      },
+      {
+        "case": "PR #13b: full test focus preserves default order and records testFocus full",
+        "parent": false,
+        "line": 282
+      },
+      {
+        "case": "PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+        "parent": false,
+        "line": 285
+      },
+      {
+        "case": "PR #26 end-to-end: bmi without docs drafts -> confirm 2 items -> rerun uses new spec & user decisions",
+        "parent": false,
+        "line": 324
+      },
+      {
+        "case": "AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+        "parent": false,
+        "line": 753
+      },
+      {
+        "case": "numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+        "parent": false,
+        "line": 820
+      },
+      {
+        "case": "default suspicious route with annotations but no specification never falls back to three-vote grading",
+        "parent": false,
+        "line": 916
+      },
+      {
+        "case": "a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+        "parent": false,
+        "line": 953
+      },
+      {
+        "case": "full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+        "parent": false,
+        "line": 1300
+      },
+      {
+        "case": "orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+        "parent": false,
+        "line": 1346
+      },
+      {
+        "case": "short artifacts cannot shadow the real target module tf.py",
+        "parent": false,
+        "line": 1523
+      },
+      {
+        "case": "HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+        "parent": false,
+        "line": 1683
+      },
+      {
+        "case": "pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+        "parent": false,
+        "line": 1711
+      },
+      {
+        "case": "distinguishable survivor row improves mutation score and is merged",
+        "parent": false,
+        "line": 1712
+      },
+      {
+        "case": "a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+        "parent": false,
+        "line": 1714
+      },
+      {
+        "case": "a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+        "parent": false,
+        "line": 1715
+      },
+      {
+        "case": "a survivor row that fails case_row_validator is recorded invalid and never captured",
+        "parent": false,
+        "line": 1716
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > repeat-length",
+        "parent": false,
+        "line": 1994
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > measured-too-slow",
+        "parent": false,
+        "line": 1996
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > qualification-consumed-retry",
+        "parent": false,
+        "line": 1997
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership",
+        "parent": true,
+        "line": 1998
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > stop",
+        "parent": false,
+        "line": 2049
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > length",
+        "parent": false,
+        "line": 2050
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > multi-finding",
+        "parent": false,
+        "line": 2051
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap",
+        "parent": true,
+        "line": 2052
+      }
+    ],
+    "resolvedOrNotReached": [
+      {
+        "case": "PR #26 end-to-end: bmi without docs drafts -> confirm 2 items -> rerun uses new spec & user decisions",
+        "parent": false,
+        "line": 324
+      },
+      {
+        "case": "default suspicious route with annotations but no specification never falls back to three-vote grading",
+        "parent": false,
+        "line": 916
+      }
+    ],
+    "diagnosticAudit": [
+      {
+        "case": "mutationImprovementIntegration.test.ts :: AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+        "classification": "same-failure-volatile-diagnostics",
+        "sameAfterReviewedNormalization": true,
+        "reviewedVolatileFields": [
+          "first.reason: temporary directory suffix",
+          "first.reason: session minute",
+          "first.reason: unittest elapsed seconds"
+        ],
+        "note": "僅暫存目錄、批次時間及 unittest 耗時不同；100.0 與 101 的原始斷言失敗、stage/category/sequence 及 actual=4/expected=1 均相同。",
+        "normalizedFingerprint": "762dd85450acf7843608b81af7a278c462d822481de1549ce34f4a796b6e8292"
+      },
+      {
+        "case": "writerOutputRecoveryIntegration.test.ts :: repeat-length",
+        "classification": "same-failure-volatile-diagnostics",
+        "sameAfterReviewedNormalization": true,
+        "reviewedVolatileFields": [
+          "events[*].runId",
+          "events[*].time",
+          "events[*].detail.deadlineAt",
+          "events[*].detail.stageDeadlineAt",
+          "events[*].detail.elapsedMs",
+          "events[*].detail.responseShape.responseHash"
+        ],
+        "note": "fixture 與主線同一 blob；其 incomplete 回覆含 mkdtemp 產生的 markerFile 路徑，故跨次 responseHash 不同。除 run/time/deadline/elapsed/hash 外所有事件內容與回覆 shape/preview 相同；actual=5/expected=2 相同。未保留原始回覆，不宣稱兩次回覆位元相同。",
+        "normalizedFingerprint": "e088354bbdfb47bd493c970a6d44c284ac9da3cf697667a97f08b3b0b954c735"
+      }
+    ],
+    "diagnostics": [
+      {
+        "case": "analysisOutput.test.ts :: historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+        "baselineFingerprint": "4b70d80aca4cc85ccf494b2cd3dbfca13ee60ad32382c34f2a31738a6e125b1a",
+        "currentFingerprint": "4b70d80aca4cc85ccf494b2cd3dbfca13ee60ad32382c34f2a31738a6e125b1a",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "bmiFocusedExpansionIntegration.test.ts :: the real mutatest engine measures a preserved seed plus independently reviewed additions",
+        "baselineFingerprint": "3463e98c5991ab790a8ec1986bb4d986806662da305f6a3594d523aead9264d5",
+        "currentFingerprint": "3463e98c5991ab790a8ec1986bb4d986806662da305f6a3594d523aead9264d5",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "bmiFocusedExpansionIntegration.test.ts :: a modified passing seed is rejected before a second execution, review or mutation",
+        "baselineFingerprint": "afb6f3cd31de33a958220f37ad2e18db1213a24ab6582f957250e384e5ce1478",
+        "currentFingerprint": "afb6f3cd31de33a958220f37ad2e18db1213a24ab6582f957250e384e5ce1478",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "bmiPreservationIntegration.test.ts :: real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+        "baselineFingerprint": "4324e931ff26fd5019d4375198720b68e5f6f8a8a7d6b31b338b6fee2e22563c",
+        "currentFingerprint": "4324e931ff26fd5019d4375198720b68e5f6f8a8a7d6b31b338b6fee2e22563c",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseBugPatternsIntegration.test.ts :: source comparison is inactive without a real specification or when either setting is off",
+        "baselineFingerprint": "3d2a5d8699947afbfa3954f3748c36307004b79a4a88d456620b68300d423455",
+        "currentFingerprint": "3d2a5d8699947afbfa3954f3748c36307004b79a4a88d456620b68300d423455",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseRowStageIntegration.test.ts :: instance methods get one Writer setup per row and then run as host-written tests",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseRowStageIntegration.test.ts :: a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseRowStageIntegration.test.ts :: an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseRowStageIntegration.test.ts :: a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseRowStageIntegration.test.ts :: a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseSetupGuardIntegration.test.ts :: forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+        "baselineFingerprint": "6d1568bc69ab56c0e71914bd8fb7897015de6d9dcbd6a7e7d38b2a461a37d957",
+        "currentFingerprint": "6d1568bc69ab56c0e71914bd8fb7897015de6d9dcbd6a7e7d38b2a461a37d957",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseSetupGuardIntegration.test.ts :: a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+        "baselineFingerprint": "6d1568bc69ab56c0e71914bd8fb7897015de6d9dcbd6a7e7d38b2a461a37d957",
+        "currentFingerprint": "6d1568bc69ab56c0e71914bd8fb7897015de6d9dcbd6a7e7d38b2a461a37d957",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseSetupGuardIntegration.test.ts :: a real capture timeout is finalized as failed and the next target reports",
+        "baselineFingerprint": "6d1568bc69ab56c0e71914bd8fb7897015de6d9dcbd6a7e7d38b2a461a37d957",
+        "currentFingerprint": "6d1568bc69ab56c0e71914bd8fb7897015de6d9dcbd6a7e7d38b2a461a37d957",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseSetupGuardIntegration.test.ts :: errors before capture retain role diagnostics and a verifiable failed report",
+        "baselineFingerprint": "6d1568bc69ab56c0e71914bd8fb7897015de6d9dcbd6a7e7d38b2a461a37d957",
+        "currentFingerprint": "6d1568bc69ab56c0e71914bd8fb7897015de6d9dcbd6a7e7d38b2a461a37d957",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseTableTestFocus.test.ts :: PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+        "baselineFingerprint": "0a1719009a2e7efaf5dfb55352ecff1024bc8491f00372f205a0a9c79c21ee57",
+        "currentFingerprint": "0a1719009a2e7efaf5dfb55352ecff1024bc8491f00372f205a0a9c79c21ee57",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseTableTestFocus.test.ts :: PR #13b: full test focus preserves default order and records testFocus full",
+        "baselineFingerprint": "0a1719009a2e7efaf5dfb55352ecff1024bc8491f00372f205a0a9c79c21ee57",
+        "currentFingerprint": "0a1719009a2e7efaf5dfb55352ecff1024bc8491f00372f205a0a9c79c21ee57",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "caseVariants.test.ts :: PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+        "baselineFingerprint": "ddf5ffa9bd925aa68612fcbe8968ab03eb12a32e741501c53a06403e6e2dba15",
+        "currentFingerprint": "ddf5ffa9bd925aa68612fcbe8968ab03eb12a32e741501c53a06403e6e2dba15",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "mutationImprovementIntegration.test.ts :: AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+        "baselineFingerprint": "ac065926503084c23b92f773c11d27a30b59dc9c7e88e2c179839169f83ace7f",
+        "currentFingerprint": "ae8b27eed520e8b9945550f8682ff58e93515c2729b699a8015e451517a6202d",
+        "sameDiagnostic": false
+      },
+      {
+        "case": "numericSkillIntegration.test.ts :: numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+        "baselineFingerprint": "cd75d550d137ecc813c13ce7ec80e429495feb1e01b7d43529c37ca29b55217c",
+        "currentFingerprint": "cd75d550d137ecc813c13ce7ec80e429495feb1e01b7d43529c37ca29b55217c",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "parameterFixturePipelineIntegration.test.ts :: a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+        "baselineFingerprint": "fc82d2fa298848e4260635b42debbfd3d71950eeb16086a90817c050c118e5d8",
+        "currentFingerprint": "fc82d2fa298848e4260635b42debbfd3d71950eeb16086a90817c050c118e5d8",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "reviewerDemoIntegration.test.ts :: full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+        "baselineFingerprint": "f52f0659ecf1602d08b430854f7b90943e2de3c2ba2487469f0a6186f3f31dac",
+        "currentFingerprint": "f52f0659ecf1602d08b430854f7b90943e2de3c2ba2487469f0a6186f3f31dac",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "roleOrchestratorIntegration.test.ts :: orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+        "baselineFingerprint": "9abc1b025baf4118f78c35b5296f4448b3a3ceeb82a52c9fb335b3f914959378",
+        "currentFingerprint": "9abc1b025baf4118f78c35b5296f4448b3a3ceeb82a52c9fb335b3f914959378",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "shortOutputPaths.test.ts :: short artifacts cannot shadow the real target module tf.py",
+        "baselineFingerprint": "a94808e511c2ef226744159c9f13c0bc2b87165326163360ef29b027aeaa1251",
+        "currentFingerprint": "a94808e511c2ef226744159c9f13c0bc2b87165326163360ef29b027aeaa1251",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "stopPolicy.test.ts :: HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+        "baselineFingerprint": "2ba4716d3689f32b08deb5546f77cdf7155ca49904b0fdbe1ad4118f150c8fd2",
+        "currentFingerprint": "2ba4716d3689f32b08deb5546f77cdf7155ca49904b0fdbe1ad4118f150c8fd2",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "survivorRow.test.ts :: pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "survivorRow.test.ts :: distinguishable survivor row improves mutation score and is merged",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "survivorRow.test.ts :: a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "survivorRow.test.ts :: a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "survivorRow.test.ts :: a survivor row that fails case_row_validator is recorded invalid and never captured",
+        "baselineFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "currentFingerprint": "6faa2026d9f6ef6144982a7cfb4b8061913aeb0716a37acdb3c114661160cc5d",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "writerOutputRecoveryIntegration.test.ts :: repeat-length",
+        "baselineFingerprint": "6b7170ca889ef7d3105de6154b1c5e1d415db7a9aec358a886ca82ae381a2009",
+        "currentFingerprint": "bc95f5ebc3d3c2caaa45e3ef311ffc97ee5d2e6bd322205626a0d9165e52eed3",
+        "sameDiagnostic": false
+      },
+      {
+        "case": "writerOutputRecoveryIntegration.test.ts :: measured-too-slow",
+        "baselineFingerprint": "0334fc4f7f5cd1e469c0479512b4f81d83632b6eadc3ad114f67bb4d217f8957",
+        "currentFingerprint": "0334fc4f7f5cd1e469c0479512b4f81d83632b6eadc3ad114f67bb4d217f8957",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "writerOutputRecoveryIntegration.test.ts :: qualification-consumed-retry",
+        "baselineFingerprint": "0334fc4f7f5cd1e469c0479512b4f81d83632b6eadc3ad114f67bb4d217f8957",
+        "currentFingerprint": "0334fc4f7f5cd1e469c0479512b4f81d83632b6eadc3ad114f67bb4d217f8957",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "writerRevisionOutputIntegration.test.ts :: stop",
+        "baselineFingerprint": "fd0156a1177de5a73e48ad3930e3018edecd09f0f1325ec65c4435f881a985b0",
+        "currentFingerprint": "fd0156a1177de5a73e48ad3930e3018edecd09f0f1325ec65c4435f881a985b0",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "writerRevisionOutputIntegration.test.ts :: length",
+        "baselineFingerprint": "fd0156a1177de5a73e48ad3930e3018edecd09f0f1325ec65c4435f881a985b0",
+        "currentFingerprint": "fd0156a1177de5a73e48ad3930e3018edecd09f0f1325ec65c4435f881a985b0",
+        "sameDiagnostic": true
+      },
+      {
+        "case": "writerRevisionOutputIntegration.test.ts :: multi-finding",
+        "baselineFingerprint": "b6993437d47ec7edee6cb40ac37b7fb2562b3b6076f1986abb72e6a7dd9d1fb0",
+        "currentFingerprint": "b6993437d47ec7edee6cb40ac37b7fb2562b3b6076f1986abb72e6a7dd9d1fb0",
+        "sameDiagnostic": true
+      }
+    ]
+  },
+  "python": {
+    "baseline": {
+      "total": 1032,
+      "failures": [
+        "test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy (python_scripts.test_secret_scan.SecretScanTests.test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy)\r",
+        "test_real_git_history_filters_messages_files_format_and_optimization (python_scripts.test_mine_bug_fix_commits.HistoricalBugMiningTests.test_real_git_history_filters_messages_files_format_and_optimization)\r"
+      ],
+      "result": [
+        "FAILED (errors=2, skipped=6)\r"
+      ]
+    },
+    "current": {
+      "total": 1038,
+      "failures": [
+        "test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy (python_scripts.test_secret_scan.SecretScanTests.test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy)\r",
+        "test_real_git_history_filters_messages_files_format_and_optimization (python_scripts.test_mine_bug_fix_commits.HistoricalBugMiningTests.test_real_git_history_filters_messages_files_format_and_optimization)\r"
+      ],
+      "result": [
+        "FAILED (errors=2, skipped=6)\r"
+      ]
+    },
+    "permissionControlledRerun": {
+      "baseline": "2/2 passed",
+      "current": "2/2 passed",
+      "globalGitPolicyChanged": false
+    }
+  },
+  "golden": {
+    "testsPassed": 21,
+    "failed": 0,
+    "snapshots": 15,
+    "changed": 3,
+    "unchanged": 12
+  },
+  "relatedNode": {
+    "passed": 39,
+    "failed": 0
+  },
+  "productionBuild": "passed",
+  "trackedAndReachableHistorySecretScan": "passed",
+  "scope": "Fixed model replies and real local tools; live LLM/DGX and the separate VS Code/Mocha suite are not covered."
+}

@@ -24,6 +24,26 @@ const coverageInstalled = spawnSync(python, ['-c', 'import coverage'], { stdio: 
 const COVERAGE_MISSING_NOTICE = '[v2 golden] coverage 套件不存在，覆蓋率成功路徑未驗證 (coverage package missing; coverage success path NOT verified)';
 const line = (fields: Record<string, string>) => JSON.stringify({ kwargs: '{}', mocks: '', requirement: '', ...fields });
 
+/** PR25c: recording existing snapshots is limited to the explicitly approved fields. */
+function stableGoldenFields(value: unknown): unknown {
+    const copy = JSON.parse(JSON.stringify(value));
+    const findings = copy.patternFindings;
+    if (findings) {
+        delete findings.candidateCount;
+        delete findings.distinguishableCandidates;
+        delete findings.unjudgedGroups;
+        if (Array.isArray(findings.decisions)) {
+            for (const decision of findings.decisions) {
+                delete decision.rowId;
+                delete decision.candidateId;
+                delete decision.differingRows;
+                delete decision.equivalentCandidates;
+            }
+        }
+    }
+    return copy;
+}
+
 const scenarios: Array<{
     name: string;
     source: string;
@@ -229,12 +249,18 @@ for (const scenario of scenarios) {
                     const report = JSON.parse(fs.readFileSync(path.join(result.directory, 'pattern_findings.json'), 'utf8'));
                     return { candidateCount: report.candidateCount, distinguishableCandidates: report.distinguishableCandidates,
                         usedGroups: report.usedGroups, budgetExhausted: report.budgetExhausted, unjudgedGroups: report.unjudgedGroups,
-                        decisions: report.findings.map((f: { rowId: string; decision: string }) => ({ rowId: f.rowId, decision: f.decision })) };
+                        decisions: report.findings.map((f: { rowId: string; decision: string; equivalentCandidates?: unknown[] }) => ({ rowId: f.rowId, decision: f.decision,
+                            ...(f.equivalentCandidates ? { equivalentCandidates: f.equivalentCandidates } : {}) })) };
                 })() } : {}),
                 mutation: { engine: run.engine, selected: run.counts.selected, executed: run.counts.executed,
                     killed: run.counts.killed, survived: run.counts.survived, score: stage.mutation!.score }
             };
             const goldenFile = path.join(goldenDirectory, `${scenario.name}.json`);
+            if (update && fs.existsSync(goldenFile) && ['bmi-bug-patterns', 'bmi-suspicious-first', 'bmi-comment-spec'].includes(scenario.name)) {
+                const previous = JSON.parse(fs.readFileSync(goldenFile, 'utf8'));
+                assert.deepEqual(stableGoldenFields(snapshot), stableGoldenFields(previous), 'unapproved golden difference; recording stopped');
+                fs.writeFileSync(goldenFile, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
+            }
             if (update && !fs.existsSync(goldenFile)) {
                 fs.mkdirSync(goldenDirectory, { recursive: true });
                 fs.writeFileSync(goldenFile, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
