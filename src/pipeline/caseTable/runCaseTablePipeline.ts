@@ -18,7 +18,10 @@ import { RejectedCaseLine } from './caseRowParser';
 import { applyCaseRowValidation, buildCaseRowValidationRequest } from './caseRowValidation';
 import { CaseTableFacts, readCaseTableFacts } from './caseTableFacts';
 import { writeCaseTable } from './caseTableStore';
-import { RequirementEntry, parseRequirements, writeRequirementsCoverage } from './requirements';
+import { RequirementEntry, loadRequirementsFiles, writeRequirementsCoverage } from './requirements';
+import { getSpecDraftPrompt, parseSpecDraftResponse, shouldDraftSpec, SpecDraftItem, SpecDraftsSetting, writeSpecDraft } from '../../roles/specDrafter';
+import { buildTargetConfirmationItems, ConfirmationQueueSetting, upsertConfirmationQueue } from './confirmationQueue';
+import { readUserDecisions } from './userDecisions';
 import { writeDesignFindings } from './designFindings';
 import { OptionalModelFailureRecord, optionalModelRequestFailure, summarizeOptionalModelFailures } from './optionalModelFailure';
 import { CaseTableQualityAssessment, writeCaseTableQuality } from './caseTableQuality';
@@ -68,7 +71,8 @@ export interface ModelRequestOptions {
 
 /** v2 role names recorded in role_events.jsonl (v1's event format is unchanged). */
 export type CaseTableRole = 'analyst-scenario' | 'analyst-scenario-correction' | 'writer-row-setup' | 'bug-fixer-row'
-    | 'analyst-spec' | 'analyst-spec-correction' | 'analyst-spec-pairwise' | 'quality-analyst' | 'quality-analyst-correction' | 'case-table-review' | 'case-table-review-correction';
+    | 'analyst-spec' | 'analyst-spec-correction' | 'analyst-spec-pairwise' | 'quality-analyst' | 'quality-analyst-correction' | 'case-table-review' | 'case-table-review-correction'
+    | 'spec-drafter';
 
 export interface RoleAskOptions {
     role: CaseTableRole;
@@ -96,6 +100,8 @@ export interface CaseTablePipelineOptions {
     pythonExecutable: string;
     /** Path of the requirements file, absolute or relative to projectRoot; empty means none. */
     requirementsFile?: string;
+    /** PR #26: additional requirements files merged after requirementsFile. */
+    requirementsFiles?: readonly string[];
     specOracle: SpecOracleSetting;
     requestModel: (system: string, user: string, options?: ModelRequestOptions) => Promise<string>;
     log: (text: string) => void;
@@ -119,6 +125,10 @@ export interface CaseTablePipelineOptions {
     /** PR #23: specification-only comparison of source alternatives (requires a specification). */
     bugPatterns?: BugPatternsSetting;
     oracleRouting?: OracleRouting;
+    /** PR #26: draft a human-reviewable specification when target has no docstring/requirements/comments (default 'auto'). */
+    specDrafts?: SpecDraftsSetting;
+    /** PR #26: append mismatch, needs-review, and draft items to batch confirmation_queue.json (default 'auto'). */
+    confirmationQueue?: ConfirmationQueueSetting;
     /** PR #8 hook passed to the row stage. */
     decideExpected?: RowStageOptions['decideExpected'];
     /** Sidebar result card updates (updateCoverage / updateOutcome with a caseTable summary). */
@@ -210,7 +220,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     state: CaseTableExecutionState): Promise<CaseTablePipelineResult> {
     const runTool = options.runPythonTool ?? ((script, args, input) => defaultRunPythonTool(options.pythonExecutable, script, args, input));
     const source = fs.readFileSync(options.filePath, 'utf8');
-    const requirements = readRequirementsFile(options.requirementsFile, options.projectRoot);
+    const { entries: requirements, resolvedFiles: resolvedReqFiles } = readAllRequirementsFiles(options.requirementsFile, options.requirementsFiles, options.projectRoot);
+    const userDecisions = readUserDecisions(options.projectRoot).decisions;
     const facts = await extractFacts(runTool, options.filePath, options.funcName);
     const spec = collectSpecSources(facts, requirements);
     const specOracleUsed = options.specOracle === 'auto' && hasSpecSource(spec);
@@ -375,6 +386,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             callChecks: callChecksSetting,
             requirementsText,
             validateRows: validateProposedRows,
+            userDecisions,
+            projectRootForDecisions: options.projectRoot,
             onOptionalModelFailure: record => { optionalFailures.push(record); },
             ...(decideExpected ? { decideExpected } : {}),
             ...(patternDecider ? { decideCapturedRows: patternDecider } : {})
@@ -453,7 +466,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         specMismatch = writeSpecMismatchArtifacts(directory, options.funcName, finalRows, rowTestContext(runtime, facts), stage.setups, {
             ...(callChecksSetting !== 'off' ? { callChecks: stage.callChecks ?? [] } : {}),
             ...(staticFindings ? { staticFindings } : {}),
-            ...(patternDecider ? { patternFindings: patternDecider.report } : {})
+            ...(patternDecider ? { patternFindings: patternDecider.report } : {}),
+            ...(requirements.length ? { requirements } : {})
         });
         options.log(`[v2] spec oracle ${specOracleUsed ? 'on' : 'off'}: ${specMismatch.specMismatchCount} spec mismatches, `
             + `${specMismatch.needsReviewCount} rows need manual review.`);
@@ -483,7 +497,35 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                 totalRows: finalRows.length, needsReviewCount: specMismatch!.needsReviewCount } });
     }
     const requirementsCoverage = writeRequirementsCoverage(directory, options.funcName, requirements, finalRows,
-        Boolean(options.requirementsFile?.trim()));
+        resolvedReqFiles.length > 0);
+    let draftItems: SpecDraftItem[] = [];
+    if (options.specDrafts !== 'off' && shouldDraftSpec({ docstring: facts.docstring, requirementsCount: requirements.length, targetSource: facts.source })) {
+        try {
+            const draftPrompt = getSpecDraftPrompt(facts.source);
+            const draftReply = await ask(draftPrompt.system, draftPrompt.user, { role: 'spec-drafter' });
+            draftItems = parseSpecDraftResponse(draftReply);
+            if (draftItems.length > 0) {
+                writeSpecDraft(directory, draftItems);
+            }
+        } catch (error) {
+            const reasonCode = optionalModelRequestFailure(error);
+            if (!reasonCode) { throw error; }
+            options.log(`[v2] spec-drafter request failed (${reasonCode}); continuing without draft.`);
+        }
+    }
+    if (options.confirmationQueue !== 'off') {
+        const queueItems = buildTargetConfirmationItems({
+            filePath: options.filePath,
+            projectRoot: options.projectRoot,
+            funcName: options.funcName,
+            targetDirectory: directory,
+            rows: finalRows,
+            drafts: draftItems
+        });
+        if (queueItems.length > 0) {
+            upsertConfirmationQueue(options.batchDirectory ?? directory, queueItems);
+        }
+    }
     const qualityAnalystEnabled = typeof options.qualityAnalyst === 'boolean' ? options.qualityAnalyst
         : readQualityAnalystSetting(options.qualityAnalyst) !== 'off';
     const findings = qualityAnalystEnabled ? writeDesignFindings(directory, options.funcName, stage?.survivorRows ?? [], finalRows) : undefined;
@@ -626,18 +668,13 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
     fs.writeFileSync(path.join(directory, 'final_report.md'), lines.join('\n') + '\n', 'utf8');
 }
 
-function readRequirementsFile(file: string | undefined, projectRoot: string): RequirementEntry[] {
-    const configured = file?.trim();
-    if (!configured) { return []; }
-    const resolved = path.isAbsolute(configured) ? configured : path.join(projectRoot, configured);
-    let text: string;
-    try { text = fs.readFileSync(resolved, 'utf8'); } catch {
-        throw new AnalysisStageError('environment', 'requirements-file', 'The configured requirements file cannot be read.',
-            { reasonCode: 'requirements-file-unreadable' });
-    }
-    try { return parseRequirements(text); } catch (error) {
-        throw new AnalysisStageError('environment', 'requirements-file', (error as Error).message,
-            { reasonCode: 'requirements-file-invalid' });
+function readAllRequirementsFiles(legacyFile: string | undefined, files: readonly string[] | undefined, projectRoot: string): { entries: RequirementEntry[]; resolvedFiles: string[] } {
+    try {
+        return loadRequirementsFiles(legacyFile, files, projectRoot);
+    } catch (error) {
+        const msg = (error as Error).message;
+        const reasonCode = msg.startsWith('requirements-file-unreadable') ? 'requirements-file-unreadable' : 'requirements-file-invalid';
+        throw new AnalysisStageError('environment', 'requirements-file', msg, { reasonCode });
     }
 }
 

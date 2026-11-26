@@ -510,6 +510,17 @@ export function getWebviewContent(t: (key: string, ...args: any[]) => string, cu
         <p id="run-block-reason" role="status" aria-live="polite" style="display:none; margin-top:6px; color:var(--vscode-editorWarning-foreground);"></p>
     </div>
 
+    <details id="confirmation-queue-details" style="margin-bottom:12px;">
+        <summary>${t('ui.confirmationQueueTitle')} (<span id="confirmation-open-count">0</span>)</summary>
+        <div class="content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span id="confirmation-queue-status" style="font-size:11px; opacity:0.8;">${t('ui.confirmationQueueEmpty')}</span>
+                <button type="button" id="btn-refresh-confirmations" style="margin:0; padding:2px 8px; font-size:11px;">${t('ui.confirmationRefresh')}</button>
+            </div>
+            <div id="confirmation-queue-list"></div>
+        </div>
+    </details>
+
     <details id="coverage-dashboard-details" open style="margin-bottom:12px;">
         <summary>${t('ui.coverageDashboard')}</summary>
         <div class="content">
@@ -1249,6 +1260,9 @@ export function getWebviewContent(t: (key: string, ...args: any[]) => string, cu
                 case 'setRequirementsFile':
                     document.getElementById('requirements-file').value = typeof msg.path === 'string' ? msg.path : '';
                     break;
+                case 'setConfirmationQueue':
+                    renderConfirmationQueue(msg.queue || { items: [] }, msg.queueDirectory || '');
+                    break;
                 case 'stopPolicySettings':
                     if (!analysisRunning && !stopPolicyTouched) {
                         document.getElementById('failure-limit').value = msg.settings.failureLimit;
@@ -1758,6 +1772,101 @@ export function getWebviewContent(t: (key: string, ...args: any[]) => string, cu
             document.getElementById('requirements-file').value = '';
             vscode.postMessage({ command: 'setPipelineSetting', key: 'requirementsFile', value: '' });
         };
+        const btnRefreshConfirmations = document.getElementById('btn-refresh-confirmations');
+        if (btnRefreshConfirmations) {
+            btnRefreshConfirmations.onclick = () => {
+                vscode.postMessage({ command: 'loadConfirmationQueue' });
+            };
+        }
+        let currentConfirmationQueueDir = '';
+        function renderConfirmationQueue(queue, queueDir) {
+            currentConfirmationQueueDir = queueDir || '';
+            const items = Array.isArray(queue && queue.items) ? queue.items : [];
+            const openCount = items.filter(it => it.status === 'open').length;
+            const badge = document.getElementById('confirmation-open-count');
+            if (badge) badge.textContent = String(openCount);
+            const statusEl = document.getElementById('confirmation-queue-status');
+            if (statusEl) {
+                statusEl.textContent = items.length ? (openCount + ' / ' + items.length + ' open') : '${t('ui.confirmationQueueEmpty')}';
+            }
+            const container = document.getElementById('confirmation-queue-list');
+            if (!container) return;
+            container.innerHTML = '';
+            if (!items.length) return;
+            const groups = new Map();
+            items.forEach(item => {
+                const key = (item.targetFile || '') + '::' + (item.funcName || '');
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(item);
+            });
+            groups.forEach((groupItems, targetKey) => {
+                groupItems.sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1));
+                const box = document.createElement('div');
+                box.style.cssText = 'border:1px solid var(--vscode-editorGroup-border); border-radius:4px; padding:6px; margin-bottom:8px;';
+                const header = document.createElement('div');
+                header.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-weight:600; font-size:11px;';
+                const title = document.createElement('span');
+                title.textContent = targetKey;
+                const rerunBtn = document.createElement('button');
+                rerunBtn.type = 'button';
+                rerunBtn.textContent = '${t('ui.confirmationRerunTarget')}';
+                rerunBtn.style.cssText = 'margin:0; padding:2px 6px; font-size:10px;';
+                rerunBtn.onclick = () => {
+                    const first = groupItems[0];
+                    vscode.postMessage({ command: 'rerunTargetWithLatestSpec', targetFile: first.targetFile, funcName: first.funcName });
+                };
+                header.appendChild(title);
+                header.appendChild(rerunBtn);
+                box.appendChild(header);
+                groupItems.forEach(item => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.style.cssText = 'border-top:1px solid var(--vscode-editorGroup-border); padding:4px 0; font-size:11px; opacity:' + (item.status === 'open' ? '1' : '0.65') + ';';
+                    const summary = document.createElement('div');
+                    summary.textContent = '[' + item.type + ' / ' + item.status + '] ' + (item.type === 'draft' ? ((item.draftId || '') + ': ' + (item.draftText || '')) : ((item.rowId || '') + ' ' + (item.callDisplay || '') + (item.reason ? ' (' + item.reason + ')' : '')));
+                    rowDiv.appendChild(summary);
+                    if (item.suggestedFix) {
+                        const fixPre = document.createElement('pre');
+                        fixPre.style.cssText = 'margin:3px 0; padding:3px; font-size:10px; white-space:pre-wrap; user-select:all; background:var(--vscode-editor-inactiveSelectionBackground);';
+                        fixPre.textContent = 'Line ' + item.suggestedFix.line + ': ' + item.suggestedFix.before + ' -> ' + item.suggestedFix.after;
+                        rowDiv.appendChild(fixPre);
+                    }
+                    if (item.status === 'open') {
+                        const inputEl = document.createElement('input');
+                        inputEl.type = 'text';
+                        inputEl.placeholder = item.type === 'draft' ? 'Edit draft spec (optional)' : 'Correct spec sentence (optional)';
+                        inputEl.value = item.type === 'draft' ? (item.draftText || '') : '';
+                        inputEl.style.cssText = 'width:100%; margin:3px 0; font-size:11px;';
+                        rowDiv.appendChild(inputEl);
+                        const btnRow = document.createElement('div');
+                        btnRow.style.cssText = 'display:flex; flex-wrap:wrap; gap:4px; margin-top:2px;';
+                        const addBtn = (label, action) => {
+                            const b = document.createElement('button');
+                            b.type = 'button';
+                            b.textContent = label;
+                            b.style.cssText = 'margin:0; padding:2px 6px; font-size:10px;';
+                            b.onclick = () => {
+                                vscode.postMessage({ command: 'answerConfirmationItem', queueDirectory: currentConfirmationQueueDir, itemId: item.id, action, specText: inputEl.value });
+                            };
+                            btnRow.appendChild(b);
+                        };
+                        if (item.type === 'mismatch') {
+                            addBtn('程式有錯', 'program-wrong');
+                            addBtn('程式是對的', 'program-right');
+                        } else if (item.type === 'needs-review') {
+                            addBtn('這是 bug', 'bug');
+                            addBtn('這是預期行為', 'expected-behavior');
+                        } else if (item.type === 'draft') {
+                            addBtn('確認', 'confirm-draft');
+                            addBtn('刪除', 'delete-draft');
+                        }
+                        addBtn('略過', 'skip');
+                        rowDiv.appendChild(btnRow);
+                    }
+                    box.appendChild(rowDiv);
+                });
+                container.appendChild(box);
+            });
+        }
         document.getElementById('mutation-engine').onchange = (e) => {
             if (analysisRunning) return;
             vscode.postMessage({ command: 'setMutationEngine', engine: e.target.value });

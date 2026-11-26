@@ -153,6 +153,8 @@ for (const scenario of scenarios) {
                 callChecks: scenario.callChecks ?? 'off',
                 staticChecks: scenario.staticChecks ?? 'off',
                 bugPatterns: scenario.bugPatterns ?? 'off',
+                specDrafts: 'off',
+                confirmationQueue: 'off',
                 filePath: file, funcName: scenario.target, projectRoot: project, outputPath: path.join(directory, 'out'),
                 sessionDate: 'golden', pythonExecutable: python, specOracle: scenario.specOracle ?? 'off', qualityAnalyst: scenario.qualityAnalyst ?? 'off',
                 testFocus: scenario.testFocus,

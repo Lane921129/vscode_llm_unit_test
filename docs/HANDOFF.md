@@ -1313,6 +1313,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-25（Antigravity／PR #26）：於獨立 worktree `../vscode_llm_unit_test_pr26`（分支 `pr/26-confirmation-loop`，基底 `dab047d`）完成，無 AOCI MCP 未呼叫；請具工具能力的 agent 在合併後依 `git diff dab047d..pr/26-confirmation-loop --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
+
 - 2026-11-25（Codex／PR23）：已載入 AOCI 正式索引並確認交付；治理仍 dirty/stale，業務變更均以當前來源核對。PR23／24／25 新規格明確禁止動 `.aoci/`、`.codex/`，因此本輪未啟動會更新治理資產的 Maintain／Apply。待使用者解除此限制後，對本輪變更與先前 PR24 一併維護；不以舊索引宣稱目前完整系統認知可靠。
 
 - 2026-11-24（Antigravity／PR #24）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 28224f9..pr/24-bug-checklist --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
@@ -1433,6 +1435,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-25（Antigravity／PR #26，Windows 原生，worktree `../vscode_llm_unit_test_pr26`）：從 `lane_edition` (`dab047d`，含 PR #22/#23/#24) 開立 `pr/26-confirmation-loop`，全程未碰原 repo 目錄。完成多份需求文件合併與跨檔重複檢查（`requirementsFiles`、`sourceFile`）、無規格函式 `spec-drafter`（`spec_draft.md` 盲測隔離）、批次 `confirmation_queue.json`、側邊欄「待確認」區塊與重跑按鈕、確認寫回需求檔（無檔時自動建 `requirements.md`）及 `.llm-unit-test/decisions.json` 判決沿用（`oracleSource: "user"`，評估工具不讀取）。Windows 驗證全過：`check-types`、`lint`、`test:webview`、`test:related`（Node 13/13）、`test:fast`（Node 842/842、Python 55/55）、`compile`、`test:golden`（v1 11/11、v2 8/8 零差異）。
 
 - 2026-11-24（Antigravity／PR #24，Windows 原生）：從 `lane_edition` (`28224f9`，尚未合併 PR #23) 開立 `pr/24-bug-checklist`。完成清單資料檔 `data/bug_patterns/extended_catalog.json` 與 `docs/bug清單擴充說明.md`、四處字面值白名單（`iter`、`float('nan'|'inf'|'-inf')`）、16 個擴充邊界算子（上限 24）、呼叫行為檢查（`repeatCall`/`argumentMutation`/`mockCalls`＋`call_checks.json`）、純 AST 7 條靜態檢查（`static_bug_checks.py`＋`static_findings.json`）、`eval_seeded_bugs.py` 新增重驗與 `staticDetected`、`guard_candidates.py`（O01，待 PR #23 合併後接入）、防洩題掃描 0 命中與 `bmi-extended-checks.json` 新 golden。Windows 驗證全過：`check-types`、`lint`、`test:fast`（103/5）、`test:related`（Node 19/19、Python 37/37）、`test:python`（1013 OK/4 skipped + 歷史掃描）、`test:webview`、`test:golden`（11/7 零差異）、`compile`。
 

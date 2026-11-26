@@ -6,6 +6,7 @@ import { runLocalRuntimeQualificationProbe } from '../llm/localRuntimeRequalific
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
+import { answerConfirmationItem, CONFIRMATION_QUEUE_FILE, readConfirmationQueue } from '../pipeline/caseTable/confirmationQueue';
 import { getWebviewContent } from './webviewContent';
 import { initI18n, t } from '../i18n';
 import { extractFunctionsWithAst, findPythonFilesInDir } from '../utils/utils';
@@ -377,6 +378,50 @@ export class MutationViewProvider implements vscode.WebviewViewProvider {
                         await this.rememberRunPreference(config, 'requirementsFile', fileUri[0].fsPath);
                         this.webview?.postMessage({ command: 'setRequirementsFile', path: fileUri[0].fsPath });
                     }
+                    break;
+                }
+
+                case 'loadConfirmationQueue': {
+                    const outRoot = config.get<string>('outputPath', '') || vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || '';
+                    const latestDir = this.findLatestConfirmationQueueDir(outRoot);
+                    const queue = latestDir ? readConfirmationQueue(latestDir) : { version: 'confirmation-queue-v1', updatedAt: '', items: [] };
+                    this.webview?.postMessage({ command: 'setConfirmationQueue', queue, queueDirectory: latestDir ?? '' });
+                    break;
+                }
+
+                case 'answerConfirmationItem': {
+                    const projectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || '';
+                    const queueDir = typeof message.queueDirectory === 'string' ? message.queueDirectory : '';
+                    if (!queueDir || !projectRoot || typeof message.itemId !== 'string' || typeof message.action !== 'string') { break; }
+                    try {
+                        const res = answerConfirmationItem({
+                            queueDirectory: queueDir,
+                            projectRoot,
+                            itemId: message.itemId,
+                            action: message.action,
+                            specText: typeof message.specText === 'string' ? message.specText : undefined,
+                            legacyRequirementsFile: config.get<string>('requirementsFile', ''),
+                            requirementsFiles: config.get<string[]>('requirementsFiles', [])
+                        });
+                        if (res.appendedRequirement?.createdNewFile) {
+                            const existingList = config.get<string[]>('requirementsFiles', []);
+                            if (!existingList.includes(res.appendedRequirement.filePath)) {
+                                await config.update('requirementsFiles', [...existingList, res.appendedRequirement.filePath], vscode.ConfigurationTarget.Workspace);
+                            }
+                        }
+                        this.webview?.postMessage({ command: 'setConfirmationQueue', queue: res.queue, queueDirectory: queueDir });
+                    } catch (err) {
+                        vscode.window.showErrorMessage(String(err));
+                    }
+                    break;
+                }
+
+                case 'rerunTargetWithLatestSpec': {
+                    if (this.activeAnalysis) { break; }
+                    const projectRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || '';
+                    if (!projectRoot || typeof message.targetFile !== 'string' || typeof message.funcName !== 'string') { break; }
+                    const absFile = path.isAbsolute(message.targetFile) ? message.targetFile : path.resolve(projectRoot, message.targetFile);
+                    void vscode.commands.executeCommand('llmUnitTest.generateUnitTests', absFile, message.funcName);
                     break;
                 }
 
@@ -1173,6 +1218,32 @@ export class MutationViewProvider implements vscode.WebviewViewProvider {
             console.error(localize("掃描專案檔案失敗"), e);
         }
         return files.sort((left, right) => compareCaseInsensitive(left.name, right.name));
+    }
+
+    private findLatestConfirmationQueueDir(rootDir: string): string | null {
+        if (!rootDir || !fs.existsSync(rootDir)) { return null; }
+        let latestDir: string | null = null;
+        let latestMtime = -1;
+        const visit = (dir: string, depth: number) => {
+            if (depth > 4) { return; }
+            let entries: fs.Dirent[];
+            try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+            for (const entry of entries) {
+                if (entry.isFile() && entry.name === CONFIRMATION_QUEUE_FILE) {
+                    try {
+                        const stat = fs.statSync(path.join(dir, entry.name));
+                        if (stat.mtimeMs > latestMtime) {
+                            latestMtime = stat.mtimeMs;
+                            latestDir = dir;
+                        }
+                    } catch { /* ignore */ }
+                } else if (entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules') {
+                    visit(path.join(dir, entry.name), depth + 1);
+                }
+            }
+        };
+        visit(rootDir, 0);
+        return latestDir;
     }
 
     private async findPythonFunctions(filePath: string): Promise<string[]> {

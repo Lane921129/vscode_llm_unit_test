@@ -15,6 +15,7 @@ import { TestFocus } from '../testFocus';
 import { buildCaseTableTestFile, buildRowTestMethod, RowExpectation, RowTestContext, rowTestMethodName } from './rowToTest';
 import { captureRow, captureSurvivorRow, CaptureReport, CoverageMeasurement, fixPreservesContract, measureCoverage, measureMutation, MutationMeasurement, RowRuntime, runTestFile, validateRowSetup, ArgumentMutationRecord, MockCallRecord, RepeatCallRecord } from './rowExecution';
 import { CallChecksSetting } from './caseVariants';
+import { findUserDecision, UserDecisionEntry } from './userDecisions';
 import { getRowSetupPrompt, parseRowSetupResponse, RowSetupPromptInput } from '../../roles/unittestWriter';
 import { getRowFixPrompt, parseRowFixResponse, ROW_FIX_MAX_ATTEMPTS } from '../../roles/bugFixer';
 import { getSurvivorRowCorrectionPrompt, getSurvivorRowPrompt, parseSurvivorReply } from '../../roles/qualityAnalyst';
@@ -102,6 +103,9 @@ export interface RowStageOptions {
     decideExpected?: (row: CaseRow, capture: CaptureReport) => Promise<{ row: CaseRow; expectation: RowExpectation | null }>;
     /** Optional source-alternative stage: capture the whole batch before choosing expectations. */
     decideCapturedRows?: (cases: CapturedCase[]) => Promise<Map<string, RowDecision>>;
+    /** PR #26: persistent user decisions loaded from .llm-unit-test/decisions.json. */
+    userDecisions?: readonly UserDecisionEntry[];
+    projectRootForDecisions?: string;
 }
 
 export interface RowStageResult {
@@ -173,22 +177,50 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         }
         return { row: transitionCaseRow(row, 'captured'), capture, ...(setup ? { setup } : {}) };
     }
+    const userDecisions = options.userDecisions ?? [];
+    const decisionsRoot = options.projectRootForDecisions ?? path.dirname(runtime.sourceFile);
+    function applyUserDecision(row: CaseRow, capture: CaptureReport): RowDecision | undefined {
+        if (!userDecisions.length) { return undefined; }
+        const found = findUserDecision(userDecisions, runtime.sourceFile, decisionsRoot, runtime.target, row.call);
+        if (!found) { return undefined; }
+        const actual = capture.actual!;
+        if (found.verdict === 'program-right' || found.verdict === 'expected-behavior') {
+            return {
+                row: { ...row, actual, expected: { ...actual, source: 'observed', confirmedBySpec: true }, oracleStatus: 'spec-matched', oracleSource: 'user' },
+                expectation: { ...actual, exceptionReference: capture.exception?.reference ?? null }
+            };
+        }
+        return {
+            row: { ...row, actual, expected: { ...actual, source: 'spec', confirmedBySpec: true }, oracleStatus: 'spec-mismatch', oracleSource: 'user' },
+            expectation: null
+        };
+    }
+
     const capturedRows = new Map<string, CapturedCase>();
+    const preDecidedByUser = new Map<string, RowDecision>();
     if (options.decideCapturedRows) {
         for (let index = 0; index < rows.length; index++) {
             if (rows[index].status !== 'proposed') { continue; }
             const captured = await captureOne(index);
-            if (captured) { capturedRows.set(captured.row.id, captured); }
+            if (captured) {
+                capturedRows.set(captured.row.id, captured);
+                const userDec = applyUserDecision(captured.row, captured.capture);
+                if (userDec) { preDecidedByUser.set(captured.row.id, userDec); }
+            }
         }
     }
-    const batchDecisions = options.decideCapturedRows ? await options.decideCapturedRows([...capturedRows.values()]) : undefined;
+    const casesForBatchOracle = [...capturedRows.values()].filter(c => !preDecidedByUser.has(c.row.id));
+    const batchDecisions = options.decideCapturedRows && casesForBatchOracle.length > 0
+        ? await options.decideCapturedRows(casesForBatchOracle) : undefined;
     for (let index = 0; index < rows.length; index++) {
         if (rows[index].status !== 'proposed') { continue; }
         const captured = capturedRows.get(rows[index].id) ?? await captureOne(index);
         if (!captured) { continue; }
         const { capture, setup } = captured;
         let row = captured.row;
-        const decided = batchDecisions?.get(row.id)
+        const userDecided = preDecidedByUser.get(row.id) ?? applyUserDecision(row, capture);
+        const decided = userDecided
+            ?? batchDecisions?.get(row.id)
             ?? (options.decideExpected ? await options.decideExpected(row, capture) : observedExpectation(row, capture));
         row = decided.row;
         let expectation = decided.expectation;

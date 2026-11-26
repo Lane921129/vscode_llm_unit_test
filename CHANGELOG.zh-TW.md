@@ -11,6 +11,12 @@
 - 固定回覆端到端對照：BMI 40→17 次、玩具模組 37→21 次請求，判定、覆蓋率與突變分數相同；都為 usable，非完整品質通過。新增全開的 `bmi-suspicious-first` golden，27 列、96 個 builtin 突變均完成，殺死 63 個。新增路由、64 種投票等價路徑、共享預算、guard、範例、持久化、統計、側欄及防洩題回歸。
 - 完整驗證與基線失敗對照見 `docs/HANDOFF.md`；規則對照及數據見 `docs/可疑列優先流程.md`。提示詞與突變算子原文不變，未使用實模型或宣稱小模型／DGX 已驗收；使用者驗收前不 push。
 
+## 2026-11-25 PR #26（使用者確認迴圈：多份需求文件、規格草稿、待確認清單與判決沿用）
+- 新增 `llmUnitTest.requirementsFiles`（字串陣列）並保留舊 `requirementsFile` 合併讀取；跨檔檢查重複編號（指出檔名與編號），`RequirementEntry` 新增 `sourceFile` 並於 `requirements_coverage.md` 與 `spec_mismatch.md` 顯示來源檔名。
+- 新增 `src/roles/specDrafter.ts`（`llmUnitTest.specDrafts`，預設 `auto`）：僅於目標無 docstring、無需求且無註解時產出 `spec_draft.md`（最多 6 行 `D1: ...`）；草稿絕不傳入任何規格裁判或 `basisVerified`。
+- 新增 `src/pipeline/caseTable/confirmationQueue.ts`（`llmUnitTest.confirmationQueue`，預設 `auto`）彙整 `mismatch`/`needs-review`/`draft` 至批次 `confirmation_queue.json`（穩定雜湊 `id`、`open | answered | skipped`）；側邊欄新增「待確認」區塊支援逐條回覆、可複製建議修正（絕不自動改使用者程式）與「用最新規格重跑」。
+- 新增 `src/pipeline/caseTable/userDecisions.ts` 儲存使用者判決至 `.llm-unit-test/decisions.json`（`decisions-v1`）並於重跑時沿用（`oracleSource: "user"`），評估工具 `eval_seeded_bugs.py` 不讀取使用者判決；確認後之規格自動附加至第一份需求檔（無需求檔時自動於專案根目錄建立 `requirements.md` 並更新設定）。
+
 ## 2026-11-25 PR #23（SStuB 模式與規格二選一）＋ PR #24 設定介面補齊
 
 - 新增 `sstub-catalog-v1`：依 TSSB-3M Table 1 保存固定 20 種模式／排名與兩份資料集比例；`sstub_candidates.py` 只改精確目標函式本體的一個敘述，保留來源其他位元組，先按 rank／位置排序，再依 AST 去重、取前 60 個。名稱距離、通用反義表與候選來源均依 PR23 固定規格，沒有評估案例專用改寫。
