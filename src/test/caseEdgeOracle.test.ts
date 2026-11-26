@@ -23,6 +23,7 @@ const baseFacts: CaseTableFacts = {
     signature: 'check(s: str) -> bool',
     parameters: [{ name: 's', kind: 'positional_or_keyword', annotation: 'str', default: null }],
     returns: 'bool',
+    comments: [], commentsTruncated: false,
     docstring: 'Validate string s.\nReject trailing newlines.\nAccept lowercase letters.',
     branches: [], raises: [], dependencies: [],
     source: 'def check(s: str) -> bool:\n    return True\n'

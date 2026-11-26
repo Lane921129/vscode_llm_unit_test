@@ -12,7 +12,9 @@ or a call on a local bound from such a call (`cur.fetchone` after
 import ast
 import builtins
 import json
+import io
 import sys
+import tokenize
 
 VERSION = 'case-table-facts-v1'
 MAX_BRANCHES = 20
@@ -225,6 +227,29 @@ def _class_context(source, owner):
     return '\n'.join(header + body)
 
 
+def _comments(source, node):
+    comments, remaining, truncated = [], 600, False
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        if token.type != tokenize.COMMENT or not node.lineno <= token.start[0] <= node.end_lineno:
+            continue
+        text = token.string[1:].strip()
+        if not text or text.lower().startswith(('type:', 'noqa', 'pragma', 'pylint:', 'fmt:')):
+            continue
+        try:
+            statements = ast.parse(text).body
+        except (SyntaxError, ValueError):
+            statements = []
+        if statements and not (len(statements) == 1 and isinstance(statements[0], ast.Expr)
+                               and isinstance(statements[0].value, (ast.Name, ast.Constant))):
+            continue
+        if len(text) > remaining:
+            truncated = True
+        if remaining:
+            comments.append(text[:remaining])
+            remaining -= len(comments[-1])
+    return comments, truncated
+
+
 def collect_facts(source, target):
     try:
         tree = ast.parse(source)
@@ -237,6 +262,7 @@ def collect_facts(source, target):
         parameters = parameters[1:]
     names = {param['name'] for param in parameters}
     segment = ast.get_source_segment(source, node) or ''
+    comments, comments_truncated = _comments(source, node)
     return {
         'version': VERSION,
         'target': target,
@@ -248,6 +274,8 @@ def collect_facts(source, target):
         'parameters': parameters,
         'returns': ast.unparse(node.returns) if node.returns else None,
         'docstring': ast.get_docstring(node),
+        'comments': comments,
+        'commentsTruncated': comments_truncated,
         'branches': _branches(node),
         'raises': _raises(node),
         'dependencies': _dependencies(node, _module_names(tree), names),

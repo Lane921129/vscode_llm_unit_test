@@ -71,6 +71,41 @@ class FactsTests(unittest.TestCase):
         self.assertEqual(self.facts['raises'], ['FileNotFoundError', 'ValueError'])
         self.assertEqual(self.facts['methodKind'], 'module')
 
+    def test_filtered_comments_only_target_tokens_in_source_order(self):
+        source = '''# Outside target.
+def target(x):
+    # Keep the upper endpoint inclusive.
+    # result = x + 1
+    # return x
+    # f(x)
+    # type: ignore
+    # noqa: E123
+    # pragma: no cover
+    # pylint: disable=unused
+    # fmt: off
+    #
+    # marker
+    # 42
+    text = "# inside a string"
+    return x  # Preserve the input value.
+def other():
+    # Outside this function.
+    pass
+'''
+        facts = collect_facts(source, 'target')
+        self.assertEqual(facts['comments'], ['Keep the upper endpoint inclusive.', 'marker', '42', 'Preserve the input value.'])
+        self.assertFalse(facts['commentsTruncated'])
+
+    def test_comments_limit_counts_unicode_and_truncates_the_tail(self):
+        text = '🙂' * 590
+        source = f'def target():\n    # {text}\n    # another intent sentence\n    # last intent sentence\n    pass\n'
+        facts = collect_facts(source, 'target')
+        self.assertEqual(facts['comments'], [text, 'another in'])
+        self.assertTrue(facts['commentsTruncated'])
+        self.assertEqual(sum(map(len, facts['comments'])), 600)
+        exact = collect_facts(f'def target():\n    # {"字" * 600}\n    pass\n', 'target')
+        self.assertFalse(exact['commentsTruncated'])
+
     def test_branch_conditions_cover_if_elif_while_ifexp_and_assert(self):
         self.assertEqual([(b['kind'], b['condition']) for b in self.facts['branches']], [
             ('if', 'not os.path.exists(path)'), ('elif', 'retries < 0'), ('while', 'retries > LIMIT'),

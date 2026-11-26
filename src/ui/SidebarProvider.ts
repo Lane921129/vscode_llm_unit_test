@@ -358,7 +358,7 @@ export class MutationViewProvider implements vscode.WebviewViewProvider {
                     const allowed: Record<string, readonly string[] | null> = {
                         pipelineVersion: ['v1', 'v2-case-table'], specOracle: ['auto', 'off'], qualityAnalyst: ['auto', 'off'], caseTableReview: ['auto', 'off'], edgeVariants: ['auto', 'off'],
                         extendedVariants: ['auto', 'off'], callChecks: ['auto', 'off'], staticChecks: ['auto', 'off'], bugPatterns: ['auto', 'off'],
-                        oracleRouting: ['suspicious-first', 'all-rows'], requirementsFile: null
+                        oracleRouting: ['suspicious-first', 'all-rows'], commentSpec: ['auto', 'off'], requirementsFile: null
                     };
                     const choices = allowed[message.key];
                     if (!this.activeAnalysis && message.key in allowed && typeof message.value === 'string'
@@ -1281,7 +1281,7 @@ export class MutationViewProvider implements vscode.WebviewViewProvider {
 
 /** v2 pipeline settings shown in the sidebar; values outside the declared enums fall back to the defaults. */
 function pipelineSettings(config: vscode.WorkspaceConfiguration): { version: string; specOracle: string; qualityAnalyst: string; caseTableReview: string; edgeVariants: string;
-    extendedVariants: string; callChecks: string; staticChecks: string; bugPatterns: string; oracleRouting: string; requirementsFile: string } {
+    extendedVariants: string; callChecks: string; staticChecks: string; bugPatterns: string; oracleRouting: string; commentSpec: string; requirementsFile: string } {
     const version = config.get<string>('pipelineVersion', 'v1');
     const specOracle = config.get<string>('specOracle', 'auto');
     const qualityAnalyst = config.get<string>('qualityAnalyst', 'auto');
@@ -1295,5 +1295,6 @@ function pipelineSettings(config: vscode.WorkspaceConfiguration): { version: str
         staticChecks: config.get<string>('staticChecks', 'auto') === 'off' ? 'off' : 'auto',
         bugPatterns: config.get<string>('bugPatterns', 'auto') === 'off' ? 'off' : 'auto',
         oracleRouting: config.get<string>('oracleRouting', 'suspicious-first') === 'all-rows' ? 'all-rows' : 'suspicious-first',
+        commentSpec: config.get<string>('commentSpec', 'auto') === 'off' ? 'off' : 'auto',
         requirementsFile: typeof requirementsFile === 'string' ? requirementsFile : '' };
 }

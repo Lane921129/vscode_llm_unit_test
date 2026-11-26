@@ -15,7 +15,7 @@ import { CaseOutcome, CasePrediction, CaseRow } from './caseTable';
 import { CaptureReport } from './rowExecution';
 import { RowExpectation } from './rowToTest';
 import { observedExpectation } from './runRowStage';
-import { SpecSources, basisVerified, hasSpecSource } from './specSources';
+import { SpecSources, basisSource, basisVerified, hasSpecSource } from './specSources';
 import {
     RelationPrediction, SPEC_PREDICTION_COUNT, SPEC_PREDICTION_TEMPERATURE, SpecPrediction,
     getRelationCorrectionPrompt, getRelationPrompt, getSpecPredictionCorrectionPrompt, getSpecPredictionPrompt,
@@ -96,10 +96,18 @@ export function createSpecDecider(options: SpecDeciderOptions) {
     async function decideExpected(row: CaseRow, capture: CaptureReport): Promise<{ row: CaseRow; expectation: RowExpectation | null }> {
         if (capture.actual) { capturedActuals.set(row.id, capture.actual); }
         const baseObserved = observedExpectation(row, capture);
+        const record = (prediction: SpecPrediction): CasePrediction => {
+            const source = basisSource(prediction.basis, options.spec);
+            if (source === 'comment') {
+                row = { ...row, commentBased: true };
+                baseObserved.row = { ...baseObserved.row, commentBased: true };
+            }
+            return { ...prediction, basisVerified: basisVerified(prediction.basis, options.spec), ...(source ? { basisSource: source } : {}) };
+        };
 
         if (row.origin === 'docstring-example' && row.docstringExpected) {
             const comparison = await compare({ actual: capture.actual, actualMro: capture.exception?.mro ?? [], predictions: [row.docstringExpected] });
-            const recorded: CasePrediction[] = [{ ...row.docstringExpected, basis: 'docstring example', basisVerified: true }];
+            const recorded: CasePrediction[] = [{ ...row.docstringExpected, basis: 'docstring example', basisVerified: true, basisSource: 'docstring' }];
             if (comparison.matchesActual) {
                 return {
                     row: { ...baseObserved.row, predictions: recorded, expected: { ...capture.actual!, source: 'spec', confirmedBySpec: true },
@@ -125,17 +133,21 @@ export function createSpecDecider(options: SpecDeciderOptions) {
             try {
                 for (let attempt = 0; attempt < k; attempt++) {
                     const pred = await predictRelationOnce(parentRow, row);
-                    if (pred) { relationPredictions.push(pred); } else { missingRelation = true; }
+                    if (pred) {
+                        relationPredictions.push(pred);
+                        record({ kind: parentActual.kind, value: `relation:${pred.relation}`, basis: pred.basis });
+                    } else { missingRelation = true; }
                 }
             } catch (error) {
                 const reasonCode = optionalModelRequestFailure(error);
                 if (!reasonCode) { throw error; }
                 requestFailures.push({ rowId: row.id, step: 'spec-prediction', reasonCode });
+                baseObserved.row = { ...baseObserved.row, predictions: relationPredictions.map(item => record({
+                    kind: parentActual.kind, value: `relation:${item.relation}`, basis: item.basis })) };
                 return applyUnexpectedExceptionFallback(row, capture, baseObserved);
             }
-            const recorded: CasePrediction[] = relationPredictions.map(item => ({
+            const recorded: CasePrediction[] = relationPredictions.map(item => record({
                 kind: parentActual.kind, value: `relation:${item.relation}`, basis: item.basis,
-                basisVerified: basisVerified(item.basis, options.spec)
             }));
             const observedWithRel = observedExpectation({ ...row, predictions: recorded }, capture);
             const consistent = !missingRelation && relationPredictions.length === k
@@ -176,15 +188,16 @@ export function createSpecDecider(options: SpecDeciderOptions) {
         try {
             for (let attempt = 0; attempt < k; attempt++) {
                 const prediction = await predictOnce(row);
-                if (prediction) { predictions.push(prediction); } else { missing = true; }
+                if (prediction) { predictions.push(prediction); record(prediction); } else { missing = true; }
             }
         } catch (error) {
             const reasonCode = optionalModelRequestFailure(error);
             if (!reasonCode) { throw error; }
             requestFailures.push({ rowId: row.id, step: 'spec-prediction', reasonCode });
+            baseObserved.row = { ...baseObserved.row, predictions: predictions.map(record) };
             return baseObserved;
         }
-        const recorded: CasePrediction[] = predictions.map(item => ({ ...item, basisVerified: basisVerified(item.basis, options.spec) }));
+        const recorded: CasePrediction[] = predictions.map(record);
         const observed = observedExpectation({ ...row, predictions: recorded }, capture);
         if (missing) { return { row: { ...observed.row, oracleStatus: 'prediction-unstable' }, expectation: observed.expectation }; }
         const comparison = await compare({ actual: capture.actual, actualMro: capture.exception?.mro ?? [], predictions });

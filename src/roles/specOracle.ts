@@ -64,6 +64,19 @@ export function formatSpecCall(functionName: string, args: string, kwargs: strin
     return `${functionName}(${[...positional, ...keywords].filter(Boolean).join(', ')})`;
 }
 
+function commentLines(spec: SpecSources): string[] {
+    return spec.comments.length ? ['', 'Code comments (written by the developer; they may be outdated, and the docstring and requirements take precedence):',
+        ...spec.comments.map(comment => `- ${comment}`)] : [];
+}
+
+/** Only the user-approved comment additions; an empty corpus keeps legacy bytes. */
+function withComments(text: string, spec: SpecSources): string {
+    return spec.comments.length ? text.replace('Use only the docstring, type annotations and requirements given.',
+        'Use only the docstring, type annotations, requirements and code comments given.')
+        .replace('copy word for word one passage from the docstring or from a single requirement that decides the answer',
+            'copy word for word one passage from the docstring, from a single requirement, or from a single code comment that decides the answer') : text;
+}
+
 function specLines(spec: SpecSources, row: CaseRow, functionName: string): string[] {
     // User-approved 2026-11-09: no scenario text, only the call, mocks and spec sources.
     const call = needsSetup(row.call) ? [`Inputs: ${row.call.needsSetup}`] : [`Call: ${formatSpecCall(functionName, row.call.args, row.call.kwargs)}`];
@@ -80,6 +93,7 @@ function specLines(spec: SpecSources, row: CaseRow, functionName: string): strin
         '',
         'Requirements:',
         ...(spec.requirements.length ? spec.requirements.map(entry => `${entry.id}: ${entry.text}`) : ['(none)']),
+        ...commentLines(spec),
         '',
         ...call,
         'Mocked dependencies:',
@@ -96,7 +110,7 @@ const FORMAT = [
 ];
 
 export function getSpecPredictionPrompt(spec: SpecSources, row: CaseRow, functionName: string): { system: string; user: string } {
-    return { system: SYSTEM, user: [...specLines(spec, row, functionName), '', ...FORMAT, 'Output only that one JSON line.'].join('\n') };
+    return { system: withComments(SYSTEM, spec), user: [...specLines(spec, row, functionName), '', ...FORMAT.map(line => withComments(line, spec)), 'Output only that one JSON line.'].join('\n') };
 }
 
 export type PairwiseChoice = 'A' | 'B' | 'either' | 'unspecified';
@@ -121,8 +135,8 @@ export function getPairwiseSpecPrompt(spec: SpecSources, row: CaseRow, functionN
     // Move the existing call to immediately before the outcomes without changing other roles' prompts.
     const callIndex = lines.length - (row.mocks.length || 1) - 2;
     const [call] = lines.splice(callIndex, 1);
-    return { system: PAIRWISE_SYSTEM, user: [...lines, '', call,
-        `Outcome A: ${outcomeA.kind} ${outcomeA.value}`, `Outcome B: ${outcomeB.kind} ${outcomeB.value}`, '', ...PAIRWISE_FORMAT].join('\n') };
+    return { system: withComments(PAIRWISE_SYSTEM, spec), user: [...lines, '', call,
+        `Outcome A: ${outcomeA.kind} ${outcomeA.value}`, `Outcome B: ${outcomeB.kind} ${outcomeB.value}`, '', ...PAIRWISE_FORMAT.map(line => withComments(line, spec))].join('\n') };
 }
 
 export function parsePairwisePrediction(response: string): PairwisePrediction | null {
@@ -174,6 +188,7 @@ function relationSpecLines(spec: SpecSources, originalRow: CaseRow, variantRow: 
         '',
         'Requirements:',
         ...(spec.requirements.length ? spec.requirements.map(entry => `${entry.id}: ${entry.text}`) : ['(none)']),
+        ...commentLines(spec),
         '',
         origCall,
         varCall,
@@ -183,7 +198,7 @@ function relationSpecLines(spec: SpecSources, originalRow: CaseRow, variantRow: 
 }
 
 export function getRelationPrompt(spec: SpecSources, originalRow: CaseRow, variantRow: CaseRow, functionName: string): { system: string; user: string } {
-    return { system: RELATION_SYSTEM, user: [...relationSpecLines(spec, originalRow, variantRow, functionName), '', ...RELATION_FORMAT, 'Output only that one JSON line.'].join('\n') };
+    return { system: withComments(RELATION_SYSTEM, spec), user: [...relationSpecLines(spec, originalRow, variantRow, functionName), '', ...RELATION_FORMAT.map(line => withComments(line, spec)), 'Output only that one JSON line.'].join('\n') };
 }
 
 export type RelationProblem = 'invalid-json' | 'relation-format' | 'basis-empty';
@@ -207,8 +222,8 @@ export function diagnoseRelationPrediction(response: string): RelationProblem | 
 export function getRelationCorrectionPrompt(spec: SpecSources, originalRow: CaseRow, variantRow: CaseRow, functionName: string, previous: string,
     problem: RelationProblem = diagnoseRelationPrediction(previous) ?? 'invalid-json'): { system: string; user: string } {
     const shown = previous.length > 300 ? previous.slice(0, 300) : previous;
-    return { system: RELATION_SYSTEM, user: [...relationSpecLines(spec, originalRow, variantRow, functionName), '',
-        `Your previous answer could not be used: ${shown}`, `Problem: ${RELATION_PROBLEMS[problem]}.`, ...RELATION_FORMAT, 'Output only one corrected JSON line.'].join('\n') };
+    return { system: withComments(RELATION_SYSTEM, spec), user: [...relationSpecLines(spec, originalRow, variantRow, functionName), '',
+        `Your previous answer could not be used: ${shown}`, `Problem: ${RELATION_PROBLEMS[problem]}.`, ...RELATION_FORMAT.map(line => withComments(line, spec)), 'Output only one corrected JSON line.'].join('\n') };
 }
 
 export function parseRelationPrediction(response: string): RelationPrediction | null {
@@ -236,8 +251,8 @@ const SPEC_PROBLEMS: Record<SpecPredictionProblem, string> = {
 export function getSpecPredictionCorrectionPrompt(spec: SpecSources, row: CaseRow, functionName: string, previous: string,
     problem: SpecPredictionProblem = diagnoseSpecPrediction(previous) ?? 'invalid-json'): { system: string; user: string } {
     const shown = previous.length > 300 ? previous.slice(0, 300) : previous;
-    return { system: SYSTEM, user: [...specLines(spec, row, functionName), '', `Your previous answer could not be used: ${shown}`,
-        `Problem: ${SPEC_PROBLEMS[problem]}.`, ...FORMAT, 'Output only one corrected JSON line.'].join('\n') };
+    return { system: withComments(SYSTEM, spec), user: [...specLines(spec, row, functionName), '', `Your previous answer could not be used: ${shown}`,
+        `Problem: ${SPEC_PROBLEMS[problem]}.`, ...FORMAT.map(line => withComments(line, spec)), 'Output only one corrected JSON line.'].join('\n') };
 }
 
 /** Why parseSpecPrediction rejected a reply; null when the reply is usable. */

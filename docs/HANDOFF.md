@@ -166,7 +166,9 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 - 第 1 項：`oracleRouting.ts:planPatternComparisons` 依每個候選的不同列數、目錄 rank 排序，選列按 Analyst／docstring／其他情境／變化列及同類原序；每候選與該列合併候選共用一次判定，跨補列記憶已消耗的候選 ID。`patternSource.ts` 保留合併候選的真實來源，finding 新增 `differingRows`。不把單列合併當作所有輸入上的全域等價。
 - 第 1 項單元 25 案通過；正式 related 入口（3 個 Node 檔）28/28 通過，包含真實 Python／coverage／builtin 突變（log/pr25b-item1-related-final.txt）。本項獨立本機提交；PR26 的草稿功能使舊 Oracle 專項多一次請求，該專項明確設定 `specDrafts: 'off'`，PR26 產品行為不改。
 - 第 2 項完成：連續比較逐鏈運算子與左右運算元的單點候選，原行 token 改寫保留註解／Unicode／CRLF。候選 11 案、真實隔離差異 6 案通過（`log/pr25b-item2-{python,differential}.txt`）。未改其他候選規則、排序或 limit；第 3～4 項依序接續。
-- 舊 8 golden 必須零差異，`bmi-suspicious-first` 只能因本次第 1／2／4 項改變且獨立提交差異清單；註解功能新增專用 golden。完整驗證以獨立 `6919ae2` checkout 比對，背景基線日誌 `D:\read\專題\test\b25b-base-1126\log\pr25b-base-full.txt`；此路徑僅供本機紀錄，不是測試依賴。
+- 第 3 項完成：註解靜態篩選／600 字上限、`commentSpec` 全接線、三組原提示逐字比對、投票來源／註解列標記與報告、排除註解偵測指標、PR26 草稿篩選判斷。Node 36／36、既有相關 9／9、facts Python 9／9、評估 Python 17／17、型別／相關 lint／Webview 通過；新 `bmi-comment-spec` golden 真實 coverage／builtin 量測通過。`log/pr25b-item3-*` 留證。
+- 側欄與 PR26 回歸 21 通過、1 個既有端到端測試在「confirmed requirements 應產生 You predict 請求」斷言失敗；已啟動 `6919ae2` 同案比對（`log/pr25b-base-pr26.txt`），本次未改該測試或放寬裁判。
+- 舊 8 golden 要求零差異；實測 `bmi-bug-patterns` 因第 2 項候選增加，只有 `distinguishableCandidates:46→47`、`unjudgedGroups:48→50`，與「不得停用新功能」衝突，已向使用者提出具體裁決，尚未修改此 golden。`bmi-suspicious-first` 只能因第 1／2／4 項改變且獨立提交差異清單。完整驗證以獨立 `6919ae2` checkout 比對，背景日誌 `D:\read\專題\test\b25b-base-1126\log\pr25b-base-full.txt`；此路徑僅供本機紀錄，不是測試依賴。
 
 ## 2. PR #25 可疑列優先與請求統計（歷史）
 

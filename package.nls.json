@@ -73,6 +73,7 @@
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1": "Disable static bug checks.",
   "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "v2 only: compare source alternatives using a specification-only A/B judge when specifications are available (auto); off disables comparisons.",
   "contributes.configuration.properties.llmUnitTest.oracleRouting.description": "v2 only: judge suspicious rows first (default), or use all rows for experimental comparison.",
+  "contributes.configuration.properties.llmUnitTest.commentSpec.description": "v2 only: use filtered code comments as secondary specification evidence; off preserves prompts without comments.",
   "contributes.configuration.properties.llmUnitTest.requirementsFiles.description": "v2 only: optional list of Markdown requirements files merged after requirementsFile.",
   "contributes.configuration.properties.llmUnitTest.specDrafts.description": "v2 only: draft a human-reviewable specification when a target has no docstring, requirements, or comments.",
   "contributes.configuration.properties.llmUnitTest.specDrafts.enumDescriptions.0": "Generate specification drafts for undocumented functions (default).",

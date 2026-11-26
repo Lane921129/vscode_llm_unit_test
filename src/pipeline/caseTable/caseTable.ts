@@ -7,6 +7,7 @@
  */
 
 import { TestFocus } from '../testFocus';
+import type { BasisSource } from './specSources';
 
 export const CASE_TABLE_VERSION = 'case-table-v1';
 
@@ -55,6 +56,7 @@ export interface CaseOutcome {
 export interface CasePrediction extends CaseOutcome {
     basis: string;
     basisVerified: boolean;
+    basisSource?: BasisSource;
 }
 
 export interface CaseExpected extends CaseOutcome {
@@ -84,6 +86,7 @@ export interface CaseRow {
     expected?: CaseExpected;
     oracleStatus?: OracleStatus;
     oracleSource?: SpecMismatchSource;
+    commentBased?: boolean;
     status: CaseRowStatus;
     /** Reason code when the row is invalid or failed. */
     reason?: string;

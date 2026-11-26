@@ -16,7 +16,7 @@ const row: CaseRow = { id: 'C1', origin: 'analyst', category: 'boundary', scenar
 const actual = { kind: 'return' as const, value: 'False' };
 const alternate = { kind: 'return' as const, value: 'True' };
 const spec: SpecSources = { signature: 'inside(value)', docstring: 'The endpoint is included in the allowed interval.',
-    annotations: [], returns: 'bool', requirements: [] };
+    annotations: [], returns: 'bool', requirements: [], comments: [] };
 const capture = { id: 'C1', status: 'captured' as const, actual };
 const vote = (supports: PairwiseVote['supports']): PairwiseVote => ({ choice: 'A', basis: spec.docstring!,
     basisVerified: true, observedPosition: 'A', supports });

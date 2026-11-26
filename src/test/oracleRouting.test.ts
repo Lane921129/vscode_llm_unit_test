@@ -17,7 +17,7 @@ import { validateCaseTable } from '../pipeline/caseTable/caseTableStore';
 import { SpecSources } from '../pipeline/caseTable/specSources';
 
 const basis = 'Return the documented outcome for the supplied value.';
-const spec = { signature: 'sample(value)', docstring: basis, annotations: [], requirements: [], returns: 'int' };
+const spec = { signature: 'sample(value)', docstring: basis, annotations: [], requirements: [], returns: 'int', comments: [] as string[] };
 const outcome = (value: string) => ({ kind: 'return' as const, value });
 const item = (id: string, value = '1', origin: CaseRow['origin'] = 'analyst', parentRowId?: string): CapturedCase => ({
     row: { id, origin, scenario: 'documented input', category: 'normal', call: { args: '(7,)', kwargs: '{}' }, mocks: [],

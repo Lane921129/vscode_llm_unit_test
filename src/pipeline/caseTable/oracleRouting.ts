@@ -8,7 +8,7 @@ import { collectPairwiseVotes } from './pairwiseVoting';
 import { CapturedCase, RowDecision, observedExpectation } from './runRowStage';
 import { OracleComparison } from './oracleDecision';
 import { OptionalModelFailureRecord, optionalModelRequestFailure } from './optionalModelFailure';
-import { basisVerified, hasSpecSource } from './specSources';
+import { basisSource, hasSpecSource } from './specSources';
 
 export type OracleRouting = 'suspicious-first' | 'all-rows';
 export const readOracleRouting = (value: unknown): OracleRouting => value === 'all-rows' ? 'all-rows' : 'suspicious-first';
@@ -85,8 +85,7 @@ export function createSuspiciousDecider(options: Options) {
         fs.writeFileSync(path.join(options.directory, 'pattern_findings.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
     };
     publish();
-    const verified = (basis: string) => basisVerified(basis, options.spec)
-        && [options.spec.docstring ?? '', ...options.spec.requirements.map(r => r.text)].some(text => text.includes(basis));
+    const verified = (basis: string) => basisSource(basis, options.spec, true) !== undefined;
     function failure(error: unknown, rowId: string, step: OptionalModelFailureRecord['step']): string {
         const reasonCode = optionalModelRequestFailure(error);
         if (!reasonCode) { throw error; }
@@ -98,6 +97,12 @@ export function createSuspiciousDecider(options: Options) {
     }
     async function decide(cases: CapturedCase[]): Promise<Map<string, RowDecision>> {
         const decisions = new Map<string, RowDecision>();
+        const recordBasis = (id: string, basis: string) => {
+            if (basisSource(basis, options.spec, true) === 'comment') {
+                const prior = decisions.get(id)!;
+                decisions.set(id, { ...prior, row: { ...prior.row, commentBased: true } });
+            }
+        };
         for (const item of cases) {
             captures.set(item.row.id, item);
             decisions.set(item.row.id, item.row.origin === 'docstring-example' && item.row.docstringExpected
@@ -134,6 +139,7 @@ export function createSuspiciousDecider(options: Options) {
                 finding.reasonCode = failure(error, item.row.id, 'pairwise');
                 finding.decision = 'request-failed';
             }
+            if (finding.votes.some(vote => vote.basisSource === 'comment')) { recordBasis(item.row.id, finding.votes.find(vote => vote.basisSource === 'comment')!.basis); }
             report.findings.push(finding);
             publish();
         }
@@ -161,7 +167,14 @@ export function createSuspiciousDecider(options: Options) {
                 const prompt = getRelationPrompt(options.spec, parent.row, row, options.target);
                 const prediction = parseRelationPrediction(await options.ask(prompt.system, prompt.user,
                     { role: 'analyst-spec', step: 'relation', temperature: SPEC_PREDICTION_TEMPERATURE }));
-                if (!prediction || prediction.relation === 'unspecified' || !verified(prediction.basis)) { continue; }
+                if (!prediction) { continue; }
+                recordBasis(row.id, prediction.basis);
+                const relationSource = basisSource(prediction.basis, options.spec, true);
+                const relationPrior = decisions.get(row.id)!;
+                decisions.set(row.id, { ...relationPrior, row: { ...relationPrior.row, predictions: [{ kind: parent.capture.actual!.kind,
+                    value: `relation:${prediction.relation}`, basis: prediction.basis, basisVerified: verified(prediction.basis),
+                    ...(relationSource ? { basisSource: relationSource } : {}) }] } });
+                if (prediction.relation === 'unspecified' || !verified(prediction.basis)) { continue; }
                 const comparison = await compare(item, parent.capture.actual!);
                 if (!comparison.parsed || !comparison.actualLiteral) { continue; }
                 const same = comparison.matchesActual;
@@ -183,11 +196,17 @@ export function createSuspiciousDecider(options: Options) {
                 const prediction = parseSpecPrediction(await options.ask(prompt.system, prompt.user,
                     { role: 'analyst-spec', step: 'spec-prediction', temperature: SPEC_PREDICTION_TEMPERATURE }));
                 if (!prediction) { continue; }
+                recordBasis(row.id, prediction.basis);
+                const predictionSource = basisSource(prediction.basis, options.spec, true);
+                const predictionPrior = decisions.get(row.id)!;
+                decisions.set(row.id, { ...predictionPrior, row: { ...predictionPrior.row, predictions: [{ ...prediction,
+                    basisVerified: verified(prediction.basis), ...(predictionSource ? { basisSource: predictionSource } : {}) }] } });
                 const comparison = await compare(item, prediction);
                 if (!comparison.parsed || !comparison.actualLiteral) { continue; }
                 if (comparison.matchesActual) {
                     const prior = decisions.get(row.id)!;
-                    decisions.set(row.id, { ...prior, row: { ...prior.row, predictions: [{ ...prediction, basisVerified: verified(prediction.basis) }],
+                    const source = basisSource(prediction.basis, options.spec, true);
+                    decisions.set(row.id, { ...prior, row: { ...prior.row, predictions: [{ ...prediction, basisVerified: verified(prediction.basis), ...(source ? { basisSource: source } : {}) }],
                         oracleStatus: 'spec-matched', oracleSource: 'spec-oracle',
                         expected: { ...item.capture.actual!, source: 'spec', confirmedBySpec: false, votes: 1 } } });
                 } else { await judge(item, prediction, 'prediction-pairwise'); }

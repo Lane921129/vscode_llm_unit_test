@@ -49,7 +49,7 @@ test('the Bug Fixer prompt states exactly what may change and limits the reply t
 test('the spec prompt asks for a verbatim basis and its correction names why the last answer was unusable', () => {
     const spec = collectSpecSources({ version: 'case-table-facts-v1', target: 'clamp', className: null, methodKind: 'module', isAsync: false,
         signature: facts.signature, parameters: [], returns: null, docstring: facts.docstring, branches: [], raises: [], dependencies: [],
-        source: facts.source }, [{ id: 'R1', text: 'High itself is a valid result.' }]);
+        source: facts.source, comments: [], commentsTruncated: false }, [{ id: 'R1', text: 'High itself is a valid result.' }]);
     const row: CaseRow = { id: 'C1', origin: 'analyst', scenario: 'above', category: 'boundary', call: { args: '(11,)', kwargs: '{}' },
         mocks: [], status: 'captured' };
     const basis = '- "basis": copy word for word one passage from the docstring or from a single requirement that decides the answer; do not reword or combine sentences';

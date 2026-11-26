@@ -22,6 +22,7 @@ export default {
         staticChecks: "靜態檢查（只提供提示）",
         bugPatterns: "來源候選的規格比對",
         oracleRouting: "規格裁判分流",
+        commentSpec: "程式註解作為第二順位規格",
         oracleRoutingSuspicious: "可疑列優先（預設）",
         oracleRoutingAll: "所有列（實驗對照）",
         edgeVariantsAuto: "開啟（auto，預設）",

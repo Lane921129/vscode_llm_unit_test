@@ -4,7 +4,7 @@ import { createHash } from 'crypto';
 import { PairwiseChoice } from '../../roles/specOracle';
 import { CaseOutcome, CaseRow } from './caseTable';
 import { CapturedCase, RowDecision, observedExpectation } from './runRowStage';
-import { SpecSources } from './specSources';
+import { BasisSource, SpecSources } from './specSources';
 import { optionalModelRequestFailure, OptionalModelFailureRecord } from './optionalModelFailure';
 import { createPatternSource } from './patternSource';
 import { collectPairwiseVotes } from './pairwiseVoting';
@@ -21,6 +21,7 @@ export interface PatternDifference {
 export interface PairwiseVote {
     choice: PairwiseChoice; basis: string; basisVerified: boolean; observedPosition: 'A' | 'B';
     supports: 'observed' | 'alternative' | 'neither';
+    basisSource?: BasisSource;
 }
 export interface PatternFinding {
     rowId: string; candidateId?: string; patternId?: string; rank?: number; line?: number; before?: string; after?: string;
@@ -123,6 +124,10 @@ export function createPatternDecider(options: PatternOptions) {
                 finding.decision = 'request-failed';
                 finding.reasonCode = reasonCode;
                 requestFailures.push({ rowId: item.row.id, step: 'pairwise', reasonCode });
+            }
+            if (finding.votes.some(vote => vote.basisSource === 'comment')) {
+                const next = decisions.get(item.row.id)!;
+                decisions.set(item.row.id, { ...next, row: { ...next.row, commentBased: true } });
             }
             report.findings.push(finding);
             report.distinguishableCandidates = source.distinguishableCandidates;
