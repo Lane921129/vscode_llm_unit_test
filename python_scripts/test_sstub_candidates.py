@@ -181,6 +181,36 @@ class TestSstubCandidates(unittest.TestCase):
         self.assertEqual(generate_sstub_candidates('def f():\n    return 1\ndef f():\n    return 2\n', 'f'), [])
         self.assertEqual(damerau_levenshtein('CA', 'ABC'), 2)
 
+    def test_chained_comparisons_edit_each_link_and_keep_source_line(self):
+        source = 'def target(a, x, b):\n    return a <= x <= b  # retain intent\n'
+        candidates = generate_sstub_candidates(source, 'target', 1000)
+        operators = [c for c in candidates if c['transform'] == 'swap-compare-op']
+        for after in ('    return a < x <= b  # retain intent', '    return a <= x < b  # retain intent'):
+            candidate = next(c for c in operators if c['after'] == after)
+            self.assertEqual(candidate['before'], source.splitlines()[1])
+            self.assertEqual(candidate['line'], 2)
+            self.assertEqual(sum(type(a) != type(b) for a, b in zip(ast.parse(source).body[0].body[0].value.ops,
+                              ast.parse(candidate['source']).body[0].body[0].value.ops)), 1)
+        tree = ast.parse(source)
+        fn = tree.body[0]
+        edits = list(_mutations_for_node(fn.body[0].value, ('value',), fn.body[0], _collect_scope_info(tree, fn, False)))
+        self.assertNotIn('swap-binop-operands', {transform for _, transform, _ in edits})
+        operand_sources = [ast.unparse(c) for _, transform, c in edits if transform == 'replace-compare-operand']
+        for expected in ('x <= x <= b', 'a <= a <= b', 'a <= x <= a'):
+            self.assertIn(expected, operand_sources)
+
+    def test_chained_comparisons_preserve_multiline_comments_unicode_and_crlf(self):
+        source = 'def target(a, x, b):\r\n    café = 1; result = (a <=  # first\r\n        x <= b)  # second\r\n    return result\r\n'
+        candidates = generate_sstub_candidates(source, 'target', 1000)
+        for line, before, after in ((2, '    café = 1; result = (a <=  # first', '    café = 1; result = (a <  # first'),
+                                    (3, '        x <= b)  # second', '        x < b)  # second')):
+            candidate = next(c for c in candidates if c['transform'] == 'swap-compare-op' and c['after'] == after)
+            self.assertEqual((candidate['line'], candidate['before']), (line, before))
+            self.assertEqual(candidate['source'], source.replace(before, after))
+        keyword_source = 'def target(a, x, b):\n    return (a is  # keep\n        not x is not b)\n'
+        keyword_candidates = generate_sstub_candidates(keyword_source, 'target', 1000)
+        self.assertTrue(any('a is  # keep\n         x is not b' in c['source'] for c in keyword_candidates))
+
     def test_name_distance_and_constants_do_not_create_domain_specific_rewrites(self):
         source = 'def target(obj):\n    return obj.alpha + obj.omega\n'
         generated = generate_sstub_candidates(source, 'target', 1000)
