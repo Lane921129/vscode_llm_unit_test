@@ -81,7 +81,7 @@ async function replay(settings, target, inputDirectory, directory) {
             failures.push({ id: row.id, stage: 'capture', reason: capture.reason ?? 'capture-unavailable' }); continue;
         }
         const expected = { ...capture.actual, exceptionReference: capture.exception?.reference ?? null };
-        const method = buildRowTestMethod(row, context, expected);
+        const method = buildRowTestMethod({ ...row, ...(capture.materialized ? { materialized: capture.materialized } : {}) }, context, expected);
         const executed = await runTestFile(runtime, `case_${row.id.toLowerCase()}`, buildCaseTableTestFile(context, [method]), false, row.id);
         if (!executed.passed || !executed.targetObserved) {
             failures.push({ id: row.id, stage: 'test', reason: executed.passed ? 'target-not-observed' : 'test-failed' }); continue;
@@ -104,6 +104,7 @@ async function replay(settings, target, inputDirectory, directory) {
     const coverage = await measureCoverage(runtime, code);
     summary.lineCoverage = coverage.linePercent;
     summary.coverage = coverage;
+    json(path.join(directory, 'summary.json'), summary);
     const mutation = await measureMutation(runtime, merged.testFile, {
         engine: 'mutatest', workers: 1, stageSeconds: settings.stageSeconds, className: facts.className ?? ''
     });
@@ -141,7 +142,8 @@ async function main() {
             console.log(JSON.stringify({ target, validRows: result.validRows, passedRows: result.passedRows,
                 validAnalystRows: result.validAnalystRows, lineCoverage: result.lineCoverage, mutation: result.mutation }));
         } catch (error) {
-            results.push({ target, failure: error.message }); process.exitCode = 1;
+            const partial = path.join(directory, target, 'summary.json');
+            results.push({ ...(fs.existsSync(partial) ? JSON.parse(fs.readFileSync(partial, 'utf8')) : {}), target, failure: error.message }); process.exitCode = 1;
             console.error(`${target}: replay failed; see local evidence artifacts.`);
         }
     }
@@ -152,7 +154,7 @@ async function main() {
         '# PR27 offline mock-glue replay', '', 'No model requests; expected values use fresh captured behavior, not independent requirements.', '',
         '| Target | Valid analyst / all | Passing analyst / all | Line coverage | mutatest killed/executed | Score |',
         '| --- | --- | --- | --- | --- | --- |', ...results.map(item => item.failure
-            ? `| ${item.target} | N/A | N/A | N/A | unavailable | N/A |`
+            ? `| ${item.target} | ${item.validAnalystRows ?? 'N/A'} / ${item.validRows ?? 'N/A'} | ${item.passedAnalystRows ?? 'N/A'} / ${item.passedRows ?? 'N/A'} | ${item.lineCoverage ?? 'N/A'} | unavailable | N/A |`
             : `| ${item.target} | ${item.validAnalystRows} / ${item.validRows} | ${item.passedAnalystRows} / ${item.passedRows} | ${item.lineCoverage ?? 'N/A'} | ${item.mutation.counts.killed}/${item.mutation.counts.executed} | ${item.mutation.score ?? 'N/A'} |`), ''
     ].join('\n'), 'utf8');
     console.log(`Evidence: ${directory}`);

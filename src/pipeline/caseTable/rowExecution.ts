@@ -52,6 +52,7 @@ export interface CaptureReport {
     status: 'captured' | 'capture-failed';
     reason?: string;
     actual?: { kind: 'return' | 'raise'; value: string };
+    materialized?: 'list';
     exception?: { name: string; mro: string[]; reference: ExceptionReference | null };
     repeatCall?: RepeatCallRecord;
     argumentMutation?: ArgumentMutationRecord[];
@@ -87,7 +88,8 @@ export async function captureRow(runtime: RowRuntime, row: CaptureRequestRow, de
     if (run.code !== 0) { throw runnerCrashed('capture', run.code, { ...run, rowId: row.id, knownSecrets: runtime.knownSecrets }); }
     let report: CaptureReport & { error?: string };
     try { report = JSON.parse(run.stdout); } catch { throw runnerCrashed('capture', run.code, { ...run, rowId: row.id, knownSecrets: runtime.knownSecrets }); }
-    if (report.error || report.id !== row.id || !['captured', 'capture-failed'].includes(report.status)) {
+    if (report.error || report.id !== row.id || !['captured', 'capture-failed'].includes(report.status)
+        || (report.materialized !== undefined && report.materialized !== 'list')) {
         throw runnerCrashed('capture', run.code, { ...run, rowId: row.id, knownSecrets: runtime.knownSecrets });
     }
     return report;

@@ -4,6 +4,7 @@ Each case runs the runner in a subprocess: the runtime guard installs audit hook
 that must not leak into the rest of the Python test process.
 """
 import json
+import ast
 import os
 import subprocess
 import sys
@@ -34,6 +35,37 @@ def slug(value):
 
 def target_type_error():
     raise TypeError('real target error')
+
+
+def values(count):
+    yield from range(count)
+
+
+def failing_values():
+    yield 1
+    raise ValueError('iteration failed')
+
+
+def overflowing_cleanup():
+    try:
+        yield from range(1001)
+    finally:
+        raise TypeError('cleanup failed')
+
+
+def guarded_cleanup():
+    try:
+        yield from range(1001)
+    finally:
+        open('generator-cleanup-must-not-write', 'w').write('blocked')
+
+
+def mocked_values():
+    yield _connect().cursor().fetchone()
+
+
+async def async_values():
+    yield 1
 
 
 class NotFound(LookupError):
@@ -79,6 +111,33 @@ DEPENDENCIES = [
 
 
 class CaptureRunnerTests(unittest.TestCase):
+    def test_generators_are_materialized_with_a_strict_thousand_item_boundary(self):
+        small = self.capture('values', {'args': '(3,)'})
+        self.assertEqual(small['actual'], {'kind': 'return', 'value': '[0, 1, 2]'})
+        self.assertEqual(small['materialized'], 'list')
+        exact = self.capture('values', {'args': '(1000,)'})
+        self.assertEqual(len(ast.literal_eval(exact['actual']['value'])), 1000)
+        oversized = self.capture('values', {'args': '(1001,)'})
+        self.assertEqual((oversized['status'], oversized['reason']), ('capture-failed', 'generator-too-long'))
+        cleanup = self.capture('overflowing_cleanup', {'args': '()'})
+        self.assertEqual(cleanup['reason'], 'generator-too-long')
+
+    def test_iteration_exception_retains_materialization_and_mock_scope(self):
+        failed = self.capture('failing_values', {'args': '()'})
+        self.assertEqual(failed['actual'], {'kind': 'raise', 'value': 'ValueError'})
+        self.assertEqual(failed['materialized'], 'list')
+        mocked = self.capture('mocked_values', {'args': '()', 'mocks': [
+            {'dependency': 'cur.fetchone', 'behavior': 'return', 'value': '(3,)'}]})
+        self.assertEqual(mocked['actual'], {'kind': 'return', 'value': '[(3,)]'})
+
+    def test_generator_cleanup_stays_guarded_and_async_generators_remain_unsupported(self):
+        blocked = self.capture('guarded_cleanup', {'args': '()'})
+        self.assertEqual(blocked['reason'], 'isolation-blocked')
+        self.assertFalse(os.path.exists(os.path.join(self.directory, 'generator-cleanup-must-not-write')))
+        asynchronous = self.capture('async_values', {'args': '()'})
+        self.assertEqual(asynchronous['reason'], 'return-not-literal')
+        self.assertNotIn('materialized', asynchronous)
+
     def test_immutable_patch_only_fails_its_row_and_keeps_the_dependency_name(self):
         for target, dependency, args, expected in [
                 ('parse_datetime', 'datetime.strptime', "('2024-01-02',)", '2024'),

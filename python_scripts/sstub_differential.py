@@ -14,7 +14,7 @@ import sys
 import time
 from unittest import mock
 
-from case_capture_runner import CaptureFailure, _literal, _resolve, row_patches, is_literal
+from case_capture_runner import CaptureFailure, _literal, _resolve, row_patches, is_literal, materialize_generator
 from case_row_assertions import validate_setup
 from runtime_policy import RuntimePolicyError, guarded_runtime
 from sstub_candidates import _find_target_node
@@ -94,6 +94,7 @@ def _execute_row_on_module(module, target, row, dependencies, timeout_seconds, e
                     result.close()
                     raise CaptureFailure('async-runtime-unavailable')
                 result = event_loop.run_until_complete(result)
+            result = materialize_generator(result)
             literal, text = is_literal(result)
             if not literal:
                 raise CaptureFailure('return-not-literal')

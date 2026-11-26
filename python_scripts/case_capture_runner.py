@@ -17,6 +17,7 @@ import asyncio
 import builtins
 import importlib
 import inspect
+from itertools import islice
 import json
 import os
 import sys
@@ -182,6 +183,28 @@ def is_literal(value):
         return False, None
 
 
+def materialize_generator(value):
+    """Bound synchronous generator observation; never execute deferred cleanup outside the guard."""
+    if not inspect.isgenerator(value):
+        return value
+    from runtime_policy import RuntimePolicyError
+    too_long = False
+    try:
+        items = list(islice(value, 1001))
+        too_long = len(items) > 1000
+        if too_long:
+            raise CaptureFailure('generator-too-long')
+        return items
+    finally:
+        try:
+            value.close()
+        except RuntimePolicyError:
+            raise
+        except Exception:
+            if not too_long:
+                raise
+
+
 def capture(request):
     if request.get('version') != REQUEST_VERSION:
         return {'version': REPORT_VERSION, 'error': 'invalid-request'}
@@ -252,11 +275,15 @@ def capture(request):
 
             def _invoke_once(c_target, c_args, c_kwargs):
                 with row_patches(module, row, request.get('dependencies', [])) as mock_nodes:
+                    materialized = None
                     try:
                         res = c_target(*c_args, **c_kwargs)
                         if inspect.iscoroutine(res):
                             res = asyncio.run(res)
-                    except RuntimePolicyError:
+                        if inspect.isgenerator(res):
+                            materialized = 'list'
+                            res = materialize_generator(res)
+                    except (RuntimePolicyError, CaptureFailure):
                         raise
                     except Exception as failure:  # the observed outcome of the real target
                         exc_type = type(failure)
@@ -268,19 +295,23 @@ def capture(request):
                                 'reference': exception_reference(exc_type, module)
                             },
                             'mock_nodes': mock_nodes,
+                            **({'materialized': materialized} if materialized else {}),
                         }
                 lit, text = is_literal(res)
                 if not lit:
                     if type(res).__name__ == 'ValidationError':
                         return {'actual': {'kind': 'return', 'value': repr(res)}, 'mock_nodes': mock_nodes}
                     raise CaptureFailure('return-not-literal', type(res).__name__)
-                return {'actual': {'kind': 'return', 'value': text}, 'mock_nodes': mock_nodes}
+                return {'actual': {'kind': 'return', 'value': text}, 'mock_nodes': mock_nodes,
+                        **({'materialized': materialized} if materialized else {})}
 
             call_checks_enabled = bool(request.get('callChecks', False))
             callable_target, args, kwargs = _prepare_call()
             before_snaps = _snapshot_args(args, kwargs) if call_checks_enabled else []
             first = _invoke_once(callable_target, args, kwargs)
             report.update(status='captured', actual=first['actual'])
+            if first.get('materialized'):
+                report['materialized'] = first['materialized']
             if 'exception' in first:
                 report['exception'] = first['exception']
 

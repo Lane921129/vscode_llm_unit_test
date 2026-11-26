@@ -2,6 +2,12 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## PR #27 第 3 部分：同步 generator 觀察與重播
+
+- capture 與差分共用最多 1000 元素的同步 generator 展開；超額為 generator-too-long，迭代例外按一般例外觀察。清理仍在 guard 內，async generator 不擴充。
+- capture 的 materialized=list 經主機保留至案例表與 QA 列，回傳值測試使用 list(result)，迭代例外也在 assertRaises 內展開。一般 list 回傳與既有斷言不變；不改模型提示。
+- Python capture／差分 23／23、包含 generator 與前兩部分的相關 Node 24／24 通過。可攜式 fixture 涵蓋正常、空 generator 與延後拋例外；第 1～3 部分全部 golden 零差異驗證與新離線對象重播進行中。
+
 ## PR #27 第 2 部分：不可替換 mock 逐列失敗
 
 - capture 與候選差分共用 row_patches，只有 patch 安裝或 mock 值設定的 TypeError／AttributeError 分流為 patch-target-immutable，detail 綁依賴名稱。目標函式真正拋出的例外仍是實際觀察結果，不把不可替換 patch 當成候選差異。

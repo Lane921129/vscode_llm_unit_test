@@ -191,7 +191,8 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             rows[index] = transitionCaseRow(row, 'capture-failed', capture.reason || 'capture-failed');
             return;
         }
-        return { row: transitionCaseRow(row, 'captured'), capture, ...(setup ? { setup } : {}) };
+        return { row: { ...transitionCaseRow(row, 'captured'), ...(capture.materialized ? { materialized: capture.materialized } : {}) },
+            capture, ...(setup ? { setup } : {}) };
     }
     const userDecisions = options.userDecisions ?? [];
     const decisionsRoot = options.projectRootForDecisions ?? path.dirname(runtime.sourceFile);
@@ -429,7 +430,7 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
                 continue;
             }
 
-            row = transitionCaseRow(row, 'captured');
+            row = { ...transitionCaseRow(row, 'captured'), ...(dualCapture.clean.materialized ? { materialized: dualCapture.clean.materialized } : {}) };
             const mutantAlternatives: MutantAlternative[] = dualCapture.mutant?.status === 'captured' && dualCapture.mutant.actual
                 ? [survivorPairwiseAlternative(row.id, dualCapture.mutant.actual, survivor, facts)] : [];
             const decided = options.decideCapturedRows

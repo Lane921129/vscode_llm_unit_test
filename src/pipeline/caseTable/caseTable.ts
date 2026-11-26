@@ -74,6 +74,8 @@ export interface CaseRow {
     category: CaseCategory;
     call: CaseCall;
     mocks: CaseMock[];
+    /** Executed capture expanded a synchronous generator before recording its outcome. */
+    materialized?: 'list';
     requirementId?: string;
     /** For origin='variant': parent row id and mutation operator name. */
     parentRowId?: string;

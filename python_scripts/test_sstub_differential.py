@@ -13,6 +13,22 @@ from sstub_differential import REPORT_VERSION, REQUEST_VERSION, run_differential
 
 
 class TestSstubDifferential(unittest.TestCase):
+    def test_generator_differences_use_materialized_values_and_ignore_oversized_candidates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'sample.py'
+            source = 'def values(x):\n    yield x\n'
+            file.write_text(source, encoding='utf-8')
+            request = {'version': REQUEST_VERSION, 'file': str(file), 'target': 'values',
+                'rows': [{'id': 'C1', 'args': '(2,)', 'mocks': [], 'actual': {'kind': 'return', 'value': '[2]'}}],
+                'candidates': [{'id': 'P1', 'rank': 1, 'source': source.replace('yield x', 'yield x + 1')},
+                    {'id': 'P2', 'rank': 2, 'source': source.replace('yield x', 'yield from range(1001)')}]}
+            run = subprocess.run([sys.executable, '-B', str(ROOT / 'python_scripts/sstub_differential.py')], input=json.dumps(request),
+                text=True, encoding='utf-8', capture_output=True, timeout=30)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            report = json.loads(run.stdout)
+            self.assertEqual([item['candidateId'] for item in report['differences']], ['P1'])
+            self.assertEqual(report['differences'][0]['candidateActual'], {'kind': 'return', 'value': '[3]'})
+
     def test_immutable_patch_is_not_a_candidate_exception_and_other_rows_still_compare(self):
         with tempfile.TemporaryDirectory() as directory:
             file = Path(directory) / 'sample.py'

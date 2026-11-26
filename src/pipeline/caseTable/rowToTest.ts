@@ -95,11 +95,13 @@ export function buildRowTestMethod(row: CaseRow, context: RowTestContext, expect
         const reference = expected.exceptionReference;
         const exception = reference ? (reference.kind === 'builtin' ? exceptionExpression(reference.path) : `target_module.${reference.path}`) : 'Exception';
         if (reference && !PYTHON_NAME.test(reference.path)) { throw new Error(`row-test-invalid-exception: ${reference.path}`); }
-        inner.push(`with self.assertRaises(${exception})${reference ? '' : ' as raised'}:`, `    ${call}`);
+        inner.push(`with self.assertRaises(${exception})${reference ? '' : ' as raised'}:`, `    ${row.materialized === 'list' ? `list(${call})` : call}`);
         if (!reference) { assertion = [`self.assertEqual(type(raised.exception).__name__, ${JSON.stringify(expected.value)})`]; }
     } else {
         inner.push(`result = ${call}`);
-        if (expected.value === "float('nan')" || expected.value === 'float("nan")') {
+        if (row.materialized === 'list') {
+            assertion = [`self.assertEqual(list(result), ${expected.value})`];
+        } else if (expected.value === "float('nan')" || expected.value === 'float("nan")') {
             assertion = ['self.assertTrue(math.isnan(result))'];
         } else if (expected.value.startsWith('ValidationError(')) {
             assertion = [`self.assertEqual(repr(result), ${JSON.stringify(expected.value)})`];
