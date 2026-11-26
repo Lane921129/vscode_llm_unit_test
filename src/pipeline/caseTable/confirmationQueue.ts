@@ -73,10 +73,11 @@ function readSuggestedFixesByRow(targetDirectory: string): Map<string, Suggested
     if (!fs.existsSync(pfPath)) { return map; }
     try {
         const data = JSON.parse(fs.readFileSync(pfPath, 'utf8')) as {
-            findings?: Array<{ rowId?: string; verdict?: string; patternId?: string; line?: number; before?: string; after?: string }>;
+            findings?: Array<{ rowId?: string; verdict?: string; source?: string; decision?: string; patternId?: string; line?: number; before?: string; after?: string }>;
         };
         for (const f of data.findings ?? []) {
-            if (f.rowId && f.verdict === 'candidate' && typeof f.line === 'number' && typeof f.before === 'string' && typeof f.after === 'string') {
+            if (f.rowId && (f.verdict === 'candidate' || (f.source === 'mutant-pairwise' && f.decision === 'alternative-supported'))
+                && typeof f.line === 'number' && typeof f.before === 'string' && typeof f.after === 'string') {
                 map.set(f.rowId, { line: f.line, before: f.before, after: f.after, patternId: f.patternId ?? 'pattern-fix' });
             }
         }

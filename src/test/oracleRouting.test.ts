@@ -8,13 +8,15 @@ import { createSuspiciousDecider, readOracleRouting, planPatternComparisons } fr
 import { PatternGroup } from '../pipeline/caseTable/patternSource';
 import { countPairwiseVotes, PairwiseVote, PatternCandidate } from '../pipeline/caseTable/bugPatterns';
 import { collectPairwiseVotes } from '../pipeline/caseTable/pairwiseVoting';
-import { CapturedCase, observedExpectation } from '../pipeline/caseTable/runRowStage';
+import { CapturedCase, observedExpectation, survivorPairwiseAlternative } from '../pipeline/caseTable/runRowStage';
 import { CaseRow } from '../pipeline/caseTable/caseTable';
 import { emptyModelRequestSteps, modelRequestStep } from '../pipeline/caseTable/modelRequestSteps';
 import { AnalysisStageError } from '../utils/executionFailureCategory';
 import { createSpecDecider } from '../pipeline/caseTable/oracleDecision';
 import { validateCaseTable } from '../pipeline/caseTable/caseTableStore';
 import { SpecSources } from '../pipeline/caseTable/specSources';
+import { buildTargetConfirmationItems } from '../pipeline/caseTable/confirmationQueue';
+import { writeSpecMismatchArtifacts } from '../pipeline/caseTable/specMismatchReport';
 
 const basis = 'Return the documented outcome for the supplied value.';
 const spec = { signature: 'sample(value)', docstring: basis, annotations: [], requirements: [], returns: 'int', comments: [] as string[] };
@@ -68,6 +70,68 @@ function harness(t: TestContext,
     });
     return { decider, requests, toolCalls, directory };
 }
+
+for (const verdict of ['mutant', 'original', 'no-spec'] as const) {
+    test(`mutant-pairwise ${verdict}: uses captured outcomes and the existing vote gate`, async t => {
+        const { decider, requests, directory, toolCalls } = harness(t, ({ index }) => JSON.stringify({
+            choice: verdict === 'original' ? 'A' : index % 2 === 0 ? 'B' : 'A', basis
+        }), [], [], [], true, verdict === 'no-spec' ? { ...spec, docstring: null } : spec);
+        const captured = item('C1', '1', 'quality-analyst');
+        const result = (await decider([captured], [{ rowId: 'C1', mutantId: 'M1', outcome: outcome('2'), line: 2,
+            before: '    return value', after: '    return value + 1' }])).get('C1')!;
+        assert.equal(decider.report.usedGroups, 0);
+        assert.deepEqual(toolCalls, []);
+        assert.equal(requests.length, verdict === 'no-spec' ? 0 : verdict === 'original' ? 1 : 3);
+        if (verdict !== 'mutant') {
+            assert.equal(result.expectation?.value, '1');
+            assert.notEqual(result.row.oracleStatus, 'spec-mismatch');
+            return;
+        }
+        assert.equal(result.expectation, null);
+        assert.equal(result.row.oracleSource, 'mutant-pairwise');
+        assert.equal(result.row.expected?.value, '2');
+        assert.equal(decider.report.mutantGroups, 1);
+        const finding = decider.report.findings[0];
+        assert.equal(finding.source, 'mutant-pairwise');
+        assert.equal(finding.before, '    return value');
+        writeSpecMismatchArtifacts(directory, 'sample', [result.row], { moduleName: 'sample', target: 'sample', methodKind: 'module', isAsync: false, dependencies: [] },
+            new Map(), { patternFindings: decider.report });
+        assert.match(fs.readFileSync(path.join(directory, 'spec_mismatch.md'), 'utf8'), /Before:     return value\nAfter:     return value \+ 1/);
+        assert.match(fs.readFileSync(path.join(directory, 'test_spec_mismatch.py'), 'utf8'), /self.assertEqual\(result, 2\)/);
+        const queue = buildTargetConfirmationItems({ filePath: path.join(directory, 'sample.py'), projectRoot: directory,
+            funcName: 'sample', targetDirectory: directory, rows: [result.row], drafts: [] });
+        assert.deepEqual(queue[0].suggestedFix, { line: 2, before: '    return value', after: '    return value + 1', patternId: 'mutant-pairwise' });
+    });
+}
+
+test('survivor suggested changes prefer actual codeChange and fall back to the correct source-file line with from/to', () => {
+    const survivor = { id: 'M1', line: 12, from: 'Gt', to: 'GtE' };
+    const facts = { source: 'def f(value):\r\n    café = value\r\n    return café > 0\r\n', startLine: 10 };
+    const fallback = survivorPairwiseAlternative('C3', outcome('1'), survivor, facts);
+    assert.equal(fallback.before, '    return café > 0');
+    assert.equal(fallback.after, 'Gt -> GtE');
+    const exact = survivorPairwiseAlternative('C3', outcome('1'), { ...survivor,
+        codeChange: { before: 'return café > 0', after: 'return café >= 0' } }, facts);
+    assert.equal(exact.before, 'return café > 0');
+    assert.equal(exact.after, 'return café >= 0');
+});
+
+test('mutant-pairwise still runs after all sixteen source groups are exhausted', async t => {
+    const candidates = Array.from({ length: 16 }, (_, i) => candidate(i + 1));
+    const groups = candidates.map((c, index) => ({ candidateId: c.id, rowId: 'C1', value: String(index + 100) }));
+    const { decider, requests, toolCalls } = harness(t, ({ index }) => JSON.stringify(index < 48
+        ? { choice: 'unspecified', basis: '' } : { choice: index % 2 === 0 ? 'B' : 'A', basis }), groups, candidates);
+    await decider([item('C1')]);
+    assert.equal(decider.report.usedGroups, 16);
+    const calls = toolCalls.length;
+    const result = (await decider([item('C2', '1', 'quality-analyst')], [{ rowId: 'C2', mutantId: 'M2', outcome: outcome('2'),
+        line: 2, before: '    return value', after: 'Add -> Sub' }])).get('C2')!;
+    assert.equal(decider.report.usedGroups, 16);
+    assert.equal(decider.report.mutantGroups, 1);
+    assert.equal(requests.length, 51);
+    assert.equal(toolCalls.length, calls, 'the already-captured mutant is not regenerated as SStuB source candidates');
+    assert.equal(result.row.oracleStatus, 'spec-mismatch');
+});
 
 test('early stopping has exactly the fixed-three mismatch verdict for every four-way vote sequence', async () => {
     for (const first of ['observed', 'alternative', 'either', 'unspecified']) {

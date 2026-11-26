@@ -5,7 +5,7 @@ import { CaseOutcome, CaseRow } from './caseTable';
 import { PatternFinding, PatternFindingsReport, PatternOptions, countPairwiseVotes, sourceEdit } from './bugPatterns';
 import { createPatternSource, PatternGroup } from './patternSource';
 import { collectPairwiseVotes } from './pairwiseVoting';
-import { CapturedCase, RowDecision, observedExpectation } from './runRowStage';
+import { CapturedCase, MutantAlternative, RowDecision, observedExpectation } from './runRowStage';
 import { OracleComparison } from './oracleDecision';
 import { OptionalModelFailureRecord, optionalModelRequestFailure } from './optionalModelFailure';
 import { basisSource, hasSpecSource } from './specSources';
@@ -95,7 +95,7 @@ export function createSuspiciousDecider(options: Options) {
     async function compare(item: CapturedCase, alternative: CaseOutcome) {
         return options.compare({ actual: item.capture.actual, actualMro: item.capture.exception?.mro ?? [], predictions: [alternative] });
     }
-    async function decide(cases: CapturedCase[]): Promise<Map<string, RowDecision>> {
+    async function decide(cases: CapturedCase[], mutants: readonly MutantAlternative[] = []): Promise<Map<string, RowDecision>> {
         const decisions = new Map<string, RowDecision>();
         const recordBasis = (id: string, basis: string) => {
             if (basisSource(basis, options.spec, true) === 'comment') {
@@ -109,15 +109,19 @@ export function createSuspiciousDecider(options: Options) {
                 ? await options.decideExpected(item.row, item.capture) : observedExpectation(item.row, item.capture));
         }
         if (!hasSpecSource(options.spec)) { publish(); return decisions; }
-        const candidateRows = new Set<string>();
+        const mutantRows = new Set(mutants.map(mutant => mutant.rowId));
+        const candidateRows = new Set<string>(mutantRows);
         async function judge(item: CapturedCase, alternative: CaseOutcome, origin: Source,
             metadata: Partial<PatternFinding> = {}) {
             alternative = { kind: alternative.kind, value: alternative.value };
             const key = JSON.stringify([item.row.id, alternative]);
             if (seenPairs.has(key)) { return; }
             seenPairs.add(key);
-            if (report.usedGroups >= report.budget) { report.unjudgedGroups++; return; }
-            report.usedGroups++;
+            if (origin === 'mutant-pairwise') { report.mutantGroups = (report.mutantGroups ?? 0) + 1; }
+            else {
+                if (report.usedGroups >= report.budget) { report.unjudgedGroups++; return; }
+                report.usedGroups++;
+            }
             const prior = decisions.get(item.row.id)!;
             const finding: PatternFinding = { ...metadata, rowId: item.row.id, source: origin,
                 originalActual: item.capture.actual!, candidateActual: alternative, votes: [], observedVotes: 0,
@@ -143,8 +147,15 @@ export function createSuspiciousDecider(options: Options) {
             report.findings.push(finding);
             publish();
         }
-        if (source && cases.length) {
-            const groups = await source.differences(cases);
+        for (const mutant of mutants) {
+            const item = cases.find(entry => entry.row.id === mutant.rowId);
+            if (!item) { continue; }
+            await judge(item, mutant.outcome, 'mutant-pairwise', { candidateId: mutant.mutantId,
+                patternId: 'mutant-pairwise', line: mutant.line, before: mutant.before, after: mutant.after });
+        }
+        const sourceCases = cases.filter(item => !mutantRows.has(item.row.id));
+        if (source && sourceCases.length) {
+            const groups = await source.differences(sourceCases);
             report.candidateCount = source.candidateCount;
             report.distinguishableCandidates = source.distinguishableCandidates;
             for (const { candidate, difference, item, differingRows } of planPatternComparisons(groups, cases, consumedCandidates)) {

@@ -70,6 +70,22 @@ const IN_PLACE_KEYWORDS = ['modif', 'in place', 'in-place', 'mutat', 'sort', 'ap
 
 export interface CapturedCase { row: CaseRow; capture: CaptureReport; setup?: string }
 export interface RowDecision { row: CaseRow; expectation: RowExpectation | null }
+export interface MutantAlternative {
+    rowId: string;
+    mutantId: string;
+    outcome: NonNullable<CaptureReport['actual']>;
+    line: number;
+    before: string;
+    after: string;
+}
+
+export function survivorPairwiseAlternative(rowId: string, outcome: MutantAlternative['outcome'], survivor: {
+    id: string; line: number; from: string; to: string; codeChange?: { before: string; after: string };
+}, facts: Pick<CaseTableFacts, 'source' | 'startLine'>): MutantAlternative {
+    return { rowId, mutantId: survivor.id, outcome, line: survivor.line,
+        before: survivor.codeChange?.before ?? facts.source.split(/\r?\n/)[survivor.line - (facts.startLine ?? 1)] ?? survivor.from,
+        after: survivor.codeChange?.after ?? `${survivor.from} -> ${survivor.to}` };
+}
 
 export interface RowStageOptions {
     runtime: RowRuntime;
@@ -102,7 +118,7 @@ export interface RowStageOptions {
     /** PR #8 hook: decide the expected value after capture; default keeps the observed outcome. */
     decideExpected?: (row: CaseRow, capture: CaptureReport) => Promise<{ row: CaseRow; expectation: RowExpectation | null }>;
     /** Optional source-alternative stage: capture the whole batch before choosing expectations. */
-    decideCapturedRows?: (cases: CapturedCase[]) => Promise<Map<string, RowDecision>>;
+    decideCapturedRows?: (cases: CapturedCase[], mutants?: readonly MutantAlternative[]) => Promise<Map<string, RowDecision>>;
     /** PR #26: persistent user decisions loaded from .llm-unit-test/decisions.json. */
     userDecisions?: readonly UserDecisionEntry[];
     projectRootForDecisions?: string;
@@ -414,8 +430,10 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             }
 
             row = transitionCaseRow(row, 'captured');
+            const mutantAlternatives: MutantAlternative[] = dualCapture.mutant?.status === 'captured' && dualCapture.mutant.actual
+                ? [survivorPairwiseAlternative(row.id, dualCapture.mutant.actual, survivor, facts)] : [];
             const decided = options.decideCapturedRows
-                ? (await options.decideCapturedRows([{ row, capture: dualCapture.clean, ...(setup ? { setup } : {}) }])).get(row.id)!
+                ? (await options.decideCapturedRows([{ row, capture: dualCapture.clean, ...(setup ? { setup } : {}) }], mutantAlternatives)).get(row.id)!
                 : options.decideExpected ? await options.decideExpected(row, dualCapture.clean) : observedExpectation(row, dualCapture.clean);
             row = decided.row;
             if (!decided.expectation) {

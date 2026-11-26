@@ -105,7 +105,8 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         mdParts.push(formatStaticFindingsMarkdown(extras.staticFindings));
     }
     if (extras?.patternFindings) {
-        const supported = extras.patternFindings.findings.filter(finding => finding.decision === 'alternative-supported' && finding.edit);
+        const supported = extras.patternFindings.findings.filter(finding => finding.decision === 'alternative-supported'
+            && (finding.edit || (finding.source === 'mutant-pairwise' && finding.before !== undefined && finding.after !== undefined)));
         mdParts.push('## 建議修正 / Suggested changes', '',
             ...supported.flatMap(finding => [`### ${finding.rowId} · ${finding.patternId} · line ${finding.line}`, '',
                 `Before: ${cell(finding.before ?? '')}`, `After: ${cell(finding.after ?? '')}`, '',
