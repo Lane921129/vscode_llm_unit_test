@@ -15,6 +15,11 @@ export interface PatternCandidate {
     id: string; patternId: string; rank: number; transform: string; line: number;
     before: string; after: string; source: string;
 }
+export type EquivalentCandidate = Pick<PatternCandidate, 'id' | 'patternId' | 'line' | 'before' | 'after'>;
+export function otherEquivalentCandidates(candidates: readonly PatternCandidate[], representativeId: string): EquivalentCandidate[] {
+    return candidates.filter(candidate => candidate.id !== representativeId)
+        .map(({ id, patternId, line, before, after }) => ({ id, patternId, line, before, after }));
+}
 export interface PatternDifference {
     candidateId: string; rowId: string; originalActual: CaseOutcome; candidateActual: CaseOutcome; mergedCandidateIds: string[];
 }
@@ -31,6 +36,8 @@ export interface PatternFinding {
     decision: 'alternative-supported' | 'observed-supported' | 'observed-preferred' | 'inconclusive' | 'request-failed';
     priorStatus?: CaseRow['oracleStatus']; resultStatus?: CaseRow['oracleStatus']; reasonCode?: string;
     differingRows?: number;
+    /** Same outcome on this tested row only; not a proof of program equivalence. */
+    equivalentCandidates?: EquivalentCandidate[];
 }
 export interface PatternFindingsReport {
     version: 'pattern-findings-v1'; candidateCount: number; distinguishableCandidates: number;
@@ -96,7 +103,7 @@ export function createPatternDecider(options: PatternOptions) {
         if (!cases.length) { return decisions; }
         const groups = await source.differences(cases);
         report.candidateCount = source.candidateCount;
-        for (const { candidate, difference: diff, item } of groups) {
+        for (const { candidate, candidates, difference: diff, item } of groups) {
             const key = JSON.stringify([diff.rowId, diff.candidateActual]);
             if (seen.has(key)) { continue; }
             seen.add(key);
@@ -105,6 +112,7 @@ export function createPatternDecider(options: PatternOptions) {
             const prior = decisions.get(diff.rowId) ?? observedExpectation(item.row, item.capture);
             const finding: PatternFinding = { ...diff, patternId: candidate.patternId, rank: candidate.rank,
                 line: candidate.line, before: candidate.before, after: candidate.after, edit: sourceEdit(options.source, candidate.source),
+                equivalentCandidates: otherEquivalentCandidates(candidates, candidate.id),
                 votes: [], observedVotes: 0, alternativeVotes: 0, decision: 'inconclusive', priorStatus: prior.row.oracleStatus };
             try {
                 await collectPairwiseVotes(options, item.row, diff.originalActual, diff.candidateActual, finding.votes);

@@ -110,6 +110,11 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         mdParts.push('## 建議修正 / Suggested changes', '',
             ...supported.flatMap(finding => [`### ${finding.rowId} · ${finding.patternId} · line ${finding.line}`, '',
                 `Before: ${cell(finding.before ?? '')}`, `After: ${cell(finding.after ?? '')}`, '',
+                ...(finding.equivalentCandidates?.length ? ['#### 其他等效修正（在已測輸入上結果相同）', '',
+                    '以下候選僅在這一列已測輸入得到相同結果，不代表所有輸入皆等價；請依需求選擇。', '',
+                    ...finding.equivalentCandidates.flatMap(candidate => [
+                        `- ${cell(candidate.id)} · ${cell(candidate.patternId)} · line ${candidate.line}`,
+                        `  Before: ${cell(candidate.before)}`, `  After: ${cell(candidate.after)}`]), ''] : []),
                 ...finding.votes.map((vote, index) => `- Vote ${index + 1} (${vote.choice}): ${cell(vote.basis)}${vote.basisVerified ? '' : ' (unverified)'}`), '']),
             ...(supported.length ? [] : ['(none)']), '', 'See pattern_findings.json for all comparisons and the remaining budget.', '');
         if (extras.patternFindings.routing === 'suspicious-first') {

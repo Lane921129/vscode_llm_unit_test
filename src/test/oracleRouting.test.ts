@@ -33,7 +33,7 @@ const candidate = (id: number, rank = id): PatternCandidate => ({ id: `P${id}`, 
 
 function harness(t: TestContext,
     choices: (request: { step?: string; user: string; index: number }) => string,
-    groups: Array<{ candidateId: string; rowId: string; value: string }> = [], candidates: PatternCandidate[] = [],
+    groups: Array<{ candidateId: string; rowId: string; value: string; mergedCandidateIds?: string[] }> = [], candidates: PatternCandidate[] = [],
     guards: Array<{ id: string; source: string; patternId: string; template: string; line: number }> = [], comparisonAvailable = true,
     specification: SpecSources = spec) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-route-'));
@@ -60,7 +60,7 @@ function harness(t: TestContext,
                 : script.endsWith('guard_candidates.py') ? { candidates: guards }
                 : { differences: groups.filter(g => r.rows.some((row: { id: string }) => row.id === g.rowId)).map(g => ({
                     candidateId: g.candidateId, rowId: g.rowId, candidateActual: outcome(g.value),
-                    originalActual: r.rows.find((row: { id: string }) => row.id === g.rowId).actual, mergedCandidateIds: [g.candidateId]
+                    originalActual: r.rows.find((row: { id: string }) => row.id === g.rowId).actual, mergedCandidateIds: g.mergedCandidateIds ?? [g.candidateId]
                 })) };
             return { code: 0, stdout: JSON.stringify({ version: script.endsWith('sstub_differential.py') ? 'sstub-differential-v1' : 'sstub-candidates-v1',
                 sourceSha256: createHash('sha256').update(source).digest('hex'), ...result }), stderr: '' };
@@ -92,6 +92,34 @@ test('a supported pattern-fix uses the current finding schema in the PR26 confir
     const queue = buildTargetConfirmationItems({ filePath: path.join(directory, 'sample.py'), projectRoot: directory,
         funcName: 'sample', targetDirectory: directory, rows: [result.row], drafts: [] });
     assert.deepEqual(queue[0].suggestedFix, { line: 2, before: proposed.before, after: proposed.after, patternId: proposed.patternId });
+});
+
+test('a previously consumed merged member cannot suppress a new candidate on a different row', () => {
+    const a = candidate(1, 7), b = candidate(2, 7), c = candidate(3, 14);
+    const c2 = item('C2'), c3 = item('C3');
+    const group = (members: typeof a[], captured: CapturedCase): PatternGroup => ({ candidate: members[0], candidates: members, item: captured,
+        difference: { candidateId: members[0].id, rowId: captured.row.id, originalActual: captured.capture.actual!, candidateActual: outcome('2'),
+            mergedCandidateIds: members.map(member => member.id) } });
+    const plan = planPatternComparisons([group([a, b], c2), group([b, c], c3)], [c2, c3], new Set());
+    assert.deepEqual(plan.map(entry => [entry.candidate.id, entry.item.row.id, entry.differingRows]), [['P1', 'C2', 1], ['P3', 'C3', 1]]);
+});
+
+test('merged source alternatives retain their edits in findings, mismatch markdown and the confirmation queue', async t => {
+    const primary = candidate(1, 7), other = candidate(2, 14);
+    const h = harness(t, ({ index }) => JSON.stringify({ choice: index % 2 === 0 ? 'B' : 'A', basis }),
+        [{ candidateId: primary.id, rowId: 'C1', value: '2', mergedCandidateIds: [primary.id, other.id] }], [primary, other]);
+    const result = (await h.decider([item('C1')])).get('C1')!;
+    const expected = [{ id: other.id, patternId: other.patternId, line: other.line, before: other.before, after: other.after }];
+    assert.equal(h.decider.report.findings[0].candidateId, primary.id, 'existing representative rank is preserved');
+    assert.deepEqual(h.decider.report.findings[0].equivalentCandidates, expected);
+    const queue = buildTargetConfirmationItems({ filePath: path.join(h.directory, 'sample.py'), projectRoot: h.directory,
+        funcName: 'sample', targetDirectory: h.directory, rows: [result.row], drafts: [] });
+    assert.deepEqual(queue[0].equivalentCandidates, expected);
+    writeSpecMismatchArtifacts(h.directory, 'sample', [result.row], { moduleName: 'sample', target: 'sample', methodKind: 'module', isAsync: false,
+        dependencies: [] }, new Map(), { patternFindings: h.decider.report });
+    const markdown = fs.readFileSync(path.join(h.directory, 'spec_mismatch.md'), 'utf8');
+    assert.match(markdown, /其他等效修正（在已測輸入上結果相同）/);
+    assert.ok(markdown.includes(other.after));
 });
 
 for (const verdict of ['mutant', 'original', 'no-spec'] as const) {
