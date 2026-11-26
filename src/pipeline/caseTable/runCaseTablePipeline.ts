@@ -1,5 +1,6 @@
+import { currentTargetBudget } from '../targetBudget';
 import { REQUIREMENTS_COVERAGE_JSON, REQUIREMENTS_COVERAGE_MD, DESIGN_FINDINGS_MD } from './artifactNames';
-import { readPairwiseBudget } from './caseTableSettings';
+import { NonSuspiciousScan, readNonSuspiciousScan, readPairwiseBudget } from './caseTableSettings';
 /**
  * v2 case-table pipeline entry (llmUnitTest.pipelineVersion = "v2-case-table").
  *
@@ -31,7 +32,7 @@ import { CallChecksSetting, EdgeVariantsSetting, ExtendedVariantsSetting, Static
 import { extractDocstringExamples } from './docstringExamples';
 import { formatStaticFindingsMarkdown, runStaticBugChecks, StaticBugFinding, writeStaticFindingsArtifact } from './staticBugChecks';
 import { CASE_SCENARIO_ROW_LIMIT, getCaseRowCorrectionPrompt, getCaseScenarioPrompt, parseCaseRows } from '../../roles/semanticAnalyzer';
-import { RowStageResult, RowStageOptions, rowTestContext, runRowStage } from './runRowStage';
+import { CapturedCase, finalizeRowStageScan, RowStageResult, RowStageOptions, rowTestContext, runRowStage } from './runRowStage';
 import { collectSpecSources, hasSpecSource } from './specSources';
 import { createSpecDecider } from './oracleDecision';
 import { BugPatternsSetting, createPatternDecider } from './bugPatterns';
@@ -78,7 +79,7 @@ export type CaseTableRole = 'analyst-scenario' | 'analyst-scenario-correction' |
 export interface RoleAskOptions {
     role: CaseTableRole;
     temperature?: number;
-    step?: 'spec-prediction' | 'relation';
+    step?: 'spec-prediction' | 'relation' | 'scan';
 }
 
 export interface PythonToolResult {
@@ -127,6 +128,7 @@ export interface CaseTablePipelineOptions {
     bugPatterns?: BugPatternsSetting;
     oracleRouting?: OracleRouting;
     pairwiseBudget?: number;
+    nonSuspiciousScan?: NonSuspiciousScan;
     commentSpec?: 'auto' | 'off';
     /** PR #26: draft a human-reviewable specification when target has no docstring/requirements/comments (default 'auto'). */
     specDrafts?: SpecDraftsSetting;
@@ -223,6 +225,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     state: CaseTableExecutionState): Promise<CaseTablePipelineResult> {
     const runTool = options.runPythonTool ?? ((script, args, input) => defaultRunPythonTool(options.pythonExecutable, script, args, input));
     const pairwiseBudget = readPairwiseBudget(options.pairwiseBudget);
+    const nonSuspiciousScan = readNonSuspiciousScan(options.nonSuspiciousScan);
     const source = fs.readFileSync(options.filePath, 'utf8');
     const { entries: requirements, resolvedFiles: resolvedReqFiles } = readAllRequirementsFiles(options.requirementsFile, options.requirementsFiles, options.projectRoot);
     const userDecisions = readUserDecisions(options.projectRoot).decisions;
@@ -374,13 +377,19 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                 importPaths: runtime.importPaths, dependencies: facts.dependencies, runTool, ask, decideExpected };
             patternDecider = readOracleRouting(options.oracleRouting) === 'suspicious-first' && options.specOracle !== 'off'
                 ? createSuspiciousDecider({ ...patternOptions, patterns: specOracleUsed && options.bugPatterns !== 'off',
-                    preparedSource, pairwiseBudget,
+                    preparedSource, pairwiseBudget, nonSuspiciousScan,
+                    remainingLogicalRequests: () => {
+                        const snapshot = currentTargetBudget()?.snapshot();
+                        return snapshot ? snapshot.limits.logicalRequests - snapshot.used.logicalRequests : 128 - state.modelRequests;
+                    },
                     compare: (specDecider ?? createSpecDecider({ spec, functionName: options.funcName, ask, python: options.pythonExecutable })).compare })
                 : specOracleUsed && options.bugPatterns !== 'off' ? createPatternDecider(patternOptions) : undefined;
         }
         const qualityAnalystEnabled = typeof options.qualityAnalyst === 'boolean'
             ? options.qualityAnalyst
             : readQualityAnalystSetting(options.qualityAnalyst) !== 'off';
+        const scanCaptures = new Map<string, CapturedCase>();
+        const onCapturedRows = (cases: CapturedCase[]) => { for (const captured of cases) { scanCaptures.set(captured.row.id, captured); } };
         const requirementsText = requirements.map(entry => `${entry.id}: ${entry.text}`).join('\n');
         stage = await runRowStage({
             runtime, facts, rows: preparedRows, ask, log: options.log,
@@ -394,7 +403,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             projectRootForDecisions: options.projectRoot,
             onOptionalModelFailure: record => { optionalFailures.push(record); },
             ...(decideExpected ? { decideExpected } : {}),
-            ...(patternDecider ? { decideCapturedRows: patternDecider } : {})
+            ...(patternDecider ? { decideCapturedRows: patternDecider } : {}),
+            onCapturedRows
         });
         finalRows = stage.rows;
         state.rows = finalRows;
@@ -455,7 +465,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                                 initialSurvivorRows: stage.survivorRows,
                                 initialCallChecks: stage.callChecks,
                                 ...(decideExpected ? { decideExpected } : {}),
-                                ...(patternDecider ? { decideCapturedRows: patternDecider } : {})
+                                ...(patternDecider ? { decideCapturedRows: patternDecider } : {}),
+                                onCapturedRows
                             });
                             finalRows = stage.rows;
                             state.rows = finalRows;
@@ -466,6 +477,15 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                     }
                 }
             }
+        }
+        if (patternDecider && 'scan' in patternDecider) {
+            stage = await finalizeRowStageScan({ runtime, facts, mutation: options.mutation ?? { engine: 'builtin', workers: 2, stageSeconds: 120 } },
+                { ...stage, rows: finalRows }, finalRows.flatMap(row => {
+                    const captured = scanCaptures.get(row.id);
+                    return captured ? [{ ...captured, row }] : [];
+                }), patternDecider.scan);
+            finalRows = stage.rows;
+            state.rows = finalRows;
         }
         specMismatch = writeSpecMismatchArtifacts(directory, options.funcName, finalRows, rowTestContext(runtime, facts), stage.setups, {
             ...(callChecksSetting !== 'off' ? { callChecks: stage.callChecks ?? [] } : {}),

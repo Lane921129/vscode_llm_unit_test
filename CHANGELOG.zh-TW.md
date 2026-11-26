@@ -2,6 +2,13 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## PR #27 第 5 部分：非可疑列盲測掃描
+
+- 新增 nonSuspiciousScan=auto|off；僅 suspicious-first 在候選、關係、值預測、QA／突變體與覆蓋補列完成後，依 Analyst、Reviewer、QA、邊界列順序掃描最多 40 列。重用既有盲測提示詞，不傳入實作或 capture 答案。
+- 不同預測只有逐字引文核實後才能進入原有 A／B 對調投票；掃描的一票不算確認票，二選一使用共用組數。剩餘 logicalRequests 少於 8 時停止，掃描遇到計數預算不足保留既有成果；取消、期限與工具錯誤仍傳遞。
+- 加入 pattern_findings.scan、modelRequestsByStep.scan、逐列 scan_events.jsonl 及 mismatch 的 scan 來源。新判定排除正式方法時，重新執行 baseline、覆蓋與突變，綁定新測試檔雜湊。
+- 相關 Node 41／41 通過；前三部分全部 golden 21／21、零差異。最終全套與三份受限 golden 的結算見 PR27 結報。未改提示詞、突變引擎或候選排序。
+
 ## PR #27 第 4 部分：v2 請求與比較預算
 
 - pairwiseBudget 為 1～64 的整數、預設 32，套用於 suspicious-first 原固定 16 組，報告保存有效組數；設定與說明中英文同步。all-rows 舊比較流程保留。

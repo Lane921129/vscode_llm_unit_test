@@ -398,7 +398,7 @@ test('routing defaults and per-step classification include failed/corrective req
         'quality-analyst', 'quality-analyst-correction', 'bug-fixer-row', 'unknown']) { counts[modelRequestStep(role)]++; }
     counts[modelRequestStep('analyst-spec', 'relation')]++;
     assert.deepEqual(counts, { analyst: 2, review: 2, setup: 1, 'spec-prediction': 2, relation: 1,
-        pairwise: 1, 'quality-analyst': 2, 'bug-fixer': 1, other: 1 });
+        pairwise: 1, scan: 0, 'quality-analyst': 2, 'bug-fixer': 1, other: 1 });
 });
 
 test('preferred outcomes persist distinctly from confirmed outcomes and reject invalid vote counts', () => {

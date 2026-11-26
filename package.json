@@ -215,6 +215,12 @@
           "default": "auto",
           "description": "%contributes.configuration.properties.llmUnitTest.bugPatterns.description%"
         },
+        "llmUnitTest.nonSuspiciousScan": {
+          "type": "string",
+          "enum": ["auto", "off"],
+          "default": "auto",
+          "description": "%contributes.configuration.properties.llmUnitTest.nonSuspiciousScan.description%"
+        },
         "llmUnitTest.pairwiseBudget": {
           "type": "integer",
           "default": 32,
