@@ -2,6 +2,37 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## PR #27 第 5 部分：非可疑列盲測掃描
+
+- 收尾補修：掃描沒有改變既有判定時，保留原本可執行的 needs-review 方法與量測；只撤回本次新判定排除的方法。新增回歸及 mismatch 重測整合 12／12 通過。
+- 新增 nonSuspiciousScan=auto|off；僅 suspicious-first 在候選、關係、值預測、QA／突變體與覆蓋補列完成後，依 Analyst、Reviewer、QA、邊界列順序掃描最多 40 列。重用既有盲測提示詞，不傳入實作或 capture 答案。
+- 不同預測只有逐字引文核實後才能進入原有 A／B 對調投票；掃描的一票不算確認票，二選一使用共用組數。剩餘 logicalRequests 少於 8 時停止，掃描遇到計數預算不足保留既有成果；取消、期限與工具錯誤仍傳遞。
+- 加入 pattern_findings.scan、modelRequestsByStep.scan、逐列 scan_events.jsonl 及 mismatch 的 scan 來源。新判定排除正式方法時，重新執行 baseline、覆蓋與突變，綁定新測試檔雜湊。
+- 相關 Node 41／41 通過；前三部分全部 golden 21／21、零差異。最終全套與三份受限 golden 的結算見 PR27 結報。未改提示詞、突變引擎或候選排序。
+
+## PR #27 第 4 部分：v2 請求與比較預算
+
+- pairwiseBudget 為 1～64 的整數、預設 32，套用於 suspicious-first 原固定 16 組，報告保存有效組數；設定與說明中英文同步。all-rows 舊比較流程保留。
+- 僅 v2 target 預設 logicalRequests=128、transportAttempts=256，estimatedInputTokens 沿原公式為1,280,000；v1、期限、candidateAttempts 計算不變，明確 overrides（含0）優先。
+- 設定／預算／路由相關 Node 38／38、型別通過。既有16組專項回歸改明確指定16，另測預設32真的可判32組。golden 第4～5部分待整合後依限定欄位更新，必驗算總請求增量；未改提示詞或候選排序。
+
+## PR #27 第 3 部分：同步 generator 觀察與重播
+
+- capture 與差分共用最多 1000 元素的同步 generator 展開；超額為 generator-too-long，迭代例外按一般例外觀察。清理仍在 guard 內，async generator 不擴充。
+- capture 的 materialized=list 經主機保留至案例表與 QA 列，回傳值測試使用 list(result)，迭代例外也在 assertRaises 內展開。一般 list 回傳與既有斷言不變；不改模型提示。
+- Python capture／差分 23／23、包含 generator 與前兩部分的相關 Node 24／24 通過。可攜式 fixture 涵蓋正常、空 generator 與延後拋例外；第 1～3 部分全部 golden 零差異驗證與新離線對象重播進行中。
+
+## PR #27 第 2 部分：不可替換 mock 逐列失敗
+
+- capture 與候選差分共用 row_patches，只有 patch 安裝或 mock 值設定的 TypeError／AttributeError 分流為 patch-target-immutable，detail 綁依賴名稱。目標函式真正拋出的例外仍是實際觀察結果，不把不可替換 patch 當成候選差異。
+- Python capture／差分 19／19、正式管線與串接整合 2／2 通過；單列失敗後其他列仍產生通過測試。第 1 部分全部 golden 套件 21／21、15 份快照零差異；依新版範圍繼續 generator／預算／scan，最終另跑完整整合。
+
+## PR #27：mock 串接正規化（規格日期 2026-11-27）
+
+- 共用 Python 列驗證器只對 return、單一 ASCII 識別字（排除 None／True／False）、存在對應 `value.` AST 相依前綴的膠合段移除；回報 normalizedMocks 與 chain-glue-mock-dropped，其餘 literal／dependency 檢查保留。
+- Host 嚴格驗證並套用 normalizedMocks，能與 args 正規化、setup 與原有代碼並存；不依角色分支，不修改 capture、測試生成器、提示詞或突變引擎。新增 Python 7 案與 Node 4 案，驗證器 26／26、相關 Node 24／24 通過。
+- screening 離線重播三個 vehicle_db 函式，各恢復 8 個有效 analyst 列、行覆蓋均 100%；真實 mutatest 分別 12／13（92.31%）、14／15（93.33%）、6／7（85.71%），沒有退回 builtin 或剔除尚存變異。完整 Node／Python 與唯讀 golden 驗證仍在執行，結果與未處理範圍見 `docs/PR27_結報_2026_11_27.md`。
+
 ## 2026-11-26 PR #25c 第 2 項（核准候選 golden）
 
 - 依使用者追加裁決，僅重錄 `bmi-bug-patterns`、`bmi-suspicious-first`、`bmi-comment-spec`。使用 `UPDATE_CASE_TABLE_GOLDEN=1`，先嚴格比對禁止變動欄位才寫入；QA auto 與 32cc7fb 保留。

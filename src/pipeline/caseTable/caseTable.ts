@@ -19,7 +19,7 @@ export type CaseCategory = typeof CASE_CATEGORIES[number];
 
 export const CASE_ORIGINS = ['analyst', 'reviewer', 'quality-analyst', 'variant', 'docstring-example'] as const;
 export type CaseOrigin = typeof CASE_ORIGINS[number];
-export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception', 'repeat-call', 'argument-mutation', 'pattern-fix', 'relation-pairwise', 'prediction-pairwise', 'user', 'mutant-pairwise'] as const;
+export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception', 'repeat-call', 'argument-mutation', 'pattern-fix', 'relation-pairwise', 'prediction-pairwise', 'user', 'mutant-pairwise', 'scan'] as const;
 export type SpecMismatchSource = typeof SPEC_MISMATCH_SOURCES[number];
 export const EXPECTED_SOURCES = ['spec', 'observed'] as const;
 export type ExpectedSource = typeof EXPECTED_SOURCES[number];
@@ -74,6 +74,8 @@ export interface CaseRow {
     category: CaseCategory;
     call: CaseCall;
     mocks: CaseMock[];
+    /** Executed capture expanded a synchronous generator before recording its outcome. */
+    materialized?: 'list';
     requirementId?: string;
     /** For origin='variant': parent row id and mutation operator name. */
     parentRowId?: string;

@@ -119,6 +119,8 @@ export interface RowStageOptions {
     decideExpected?: (row: CaseRow, capture: CaptureReport) => Promise<{ row: CaseRow; expectation: RowExpectation | null }>;
     /** Optional source-alternative stage: capture the whole batch before choosing expectations. */
     decideCapturedRows?: (cases: CapturedCase[], mutants?: readonly MutantAlternative[]) => Promise<Map<string, RowDecision>>;
+    /** Retain captures for the final scan after every row stage, including coverage followups. */
+    onCapturedRows?: (cases: CapturedCase[]) => void;
     /** PR #26: persistent user decisions loaded from .llm-unit-test/decisions.json. */
     userDecisions?: readonly UserDecisionEntry[];
     projectRootForDecisions?: string;
@@ -191,7 +193,8 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             rows[index] = transitionCaseRow(row, 'capture-failed', capture.reason || 'capture-failed');
             return;
         }
-        return { row: transitionCaseRow(row, 'captured'), capture, ...(setup ? { setup } : {}) };
+        return { row: { ...transitionCaseRow(row, 'captured'), ...(capture.materialized ? { materialized: capture.materialized } : {}) },
+            capture, ...(setup ? { setup } : {}) };
     }
     const userDecisions = options.userDecisions ?? [];
     const decisionsRoot = options.projectRootForDecisions ?? path.dirname(runtime.sourceFile);
@@ -232,6 +235,7 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         if (rows[index].status !== 'proposed') { continue; }
         const captured = capturedRows.get(rows[index].id) ?? await captureOne(index);
         if (!captured) { continue; }
+        capturedRows.set(captured.row.id, captured);
         const { capture, setup } = captured;
         let row = captured.row;
         const userDecided = preDecidedByUser.get(row.id) ?? applyUserDecision(row, capture);
@@ -429,7 +433,8 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
                 continue;
             }
 
-            row = transitionCaseRow(row, 'captured');
+            row = { ...transitionCaseRow(row, 'captured'), ...(dualCapture.clean.materialized ? { materialized: dualCapture.clean.materialized } : {}) };
+            capturedRows.set(row.id, { row, capture: dualCapture.clean, ...(setup ? { setup } : {}) });
             const mutantAlternatives: MutantAlternative[] = dualCapture.mutant?.status === 'captured' && dualCapture.mutant.actual
                 ? [survivorPairwiseAlternative(row.id, dualCapture.mutant.actual, survivor, facts)] : [];
             const decided = options.decideCapturedRows
@@ -499,6 +504,11 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         }
     }
 
+    options.onCapturedRows?.(rows.flatMap(row => {
+        const captured = capturedRows.get(row.id);
+        return captured ? [{ ...captured, row }] : [];
+    }));
+
     // Ensure the final test file contains the accepted tests
     const finalTestFileName = `${mergedTestModule(suffix)}.py`;
     fs.writeFileSync(path.join(runtime.artifacts, finalTestFileName), currentMerged, 'utf8');
@@ -516,4 +526,39 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         passing,
         ...(callChecksEnabled ? { callChecks: callCheckRecords } : {})
     };
+}
+
+/** Scan once after all generation/coverage/QA work, preserving the measured
+ * artifact unless the scan excludes a formal method. Changed subsets are
+ * independently re-run and measured; old hashes/scores are never carried over.
+ */
+export async function finalizeRowStageScan(options: Pick<RowStageOptions, 'runtime' | 'facts' | 'mutation'>,
+    stage: RowStageResult, cases: CapturedCase[], scan: (cases: CapturedCase[]) => Promise<Map<string, RowDecision>>): Promise<RowStageResult> {
+    if (stage.terminal === 'failed' || !stage.passing) { return stage; }
+    const decisions = await scan(cases);
+    const passing = new Map(stage.passing);
+    let removed = false;
+    const rows = stage.rows.map(row => {
+        const decision = decisions.get(row.id);
+        if (!decision) { return row; }
+        if (!decision.expectation && decision.row.oracleStatus !== row.oracleStatus && passing.delete(row.id)) {
+            removed = true;
+            const { testMethod: _method, ...next } = decision.row;
+            return { ...next, status: 'captured' as const };
+        }
+        return decision.row;
+    });
+    const result = { ...stage, rows, passing, passingMethods: passing.size };
+    if (!removed) { return result; }
+    // These measurements belong to a superseded file, even when no rows remain.
+    delete result.testFile; delete result.coverage; delete result.mutation;
+    if (!passing.size) { return { ...result, terminal: 'failed', reasonCode: 'no-passing-row-tests' }; }
+    const { runtime, facts } = options;
+    const code = buildCaseTableTestFile(rowTestContext(runtime, facts), rows.filter(row => passing.has(row.id)).map(row => passing.get(row.id)!));
+    const run = await runTestFile(runtime, mergedTestModule('_scan'), code);
+    result.testFile = run.testFile;
+    if (!(run.passed && run.targetObserved)) { return { ...result, terminal: 'failed', reasonCode: 'merged-test-failed' }; }
+    result.coverage = await measureCoverage(runtime, code);
+    result.mutation = await measureMutation(runtime, run.testFile, { ...options.mutation, className: facts.className ?? '' });
+    return result.mutation.score === null ? { ...result, terminal: 'failed', reasonCode: 'mutation-unmeasured' } : result;
 }

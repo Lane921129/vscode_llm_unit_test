@@ -31,7 +31,7 @@ export interface PairwiseVote {
 export interface PatternFinding {
     rowId: string; candidateId?: string; patternId?: string; rank?: number; line?: number; before?: string; after?: string;
     edit?: SourceEdit; originalActual: CaseOutcome; candidateActual: CaseOutcome; mergedCandidateIds?: string[];
-    source?: 'pattern-fix' | 'relation-pairwise' | 'prediction-pairwise' | 'mutant-pairwise';
+    source?: 'pattern-fix' | 'relation-pairwise' | 'prediction-pairwise' | 'mutant-pairwise' | 'scan';
     votes: PairwiseVote[]; observedVotes: number; alternativeVotes: number;
     decision: 'alternative-supported' | 'observed-supported' | 'observed-preferred' | 'inconclusive' | 'request-failed';
     priorStatus?: CaseRow['oracleStatus']; resultStatus?: CaseRow['oracleStatus']; reasonCode?: string;
@@ -46,6 +46,7 @@ export interface PatternFindingsReport {
     skippedSourceRows?: { relation: number; prediction: number };
     relationCheckedRows?: number;
     mutantGroups?: number;
+    scan?: { checkedRows: number; disagreements: number; unverifiedDisagreements: number; escalated: number; skippedForBudget: number };
 }
 export interface PatternOptions {
     file: string; target: string; source: string; directory: string; spec: SpecSources;

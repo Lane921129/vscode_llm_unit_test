@@ -35,14 +35,14 @@ const counters: TargetBudgetCounter[] = ['logicalRequests', 'transportAttempts',
  * Explicit limits remain authoritative, including a zero counter allowance.
  */
 export function planAnalysisTargetBudget(maxLoops: number,
-    overrides: Partial<TargetBudgetLimits> = {}): TargetBudgetLimits {
+    overrides: Partial<TargetBudgetLimits> = {}, pipelineVersion: 'v1' | 'v2-case-table' = 'v1'): TargetBudgetLimits {
     if (!Number.isSafeInteger(maxLoops) || maxLoops <= 0) {
         throw new TypeError('Analysis target budget requires a normalized positive maxLoops');
     }
     // Ten loops already reach every count cap. Clamp before multiplication so
     // even the largest safe loop setting cannot overflow any computed allowance.
     const boundedLoops = Math.min(maxLoops, 10);
-    const logicalRequests = Math.max(20, Math.min(64, 4 + boundedLoops * 8));
+    const logicalRequests = pipelineVersion === 'v2-case-table' ? 128 : Math.max(20, Math.min(64, 4 + boundedLoops * 8));
     const limits: TargetBudgetLimits = {
         timeoutMs: DEFAULT_TARGET_BUDGET.timeoutMs,
         logicalRequests,

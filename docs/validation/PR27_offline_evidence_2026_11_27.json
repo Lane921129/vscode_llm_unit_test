@@ -1,0 +1,223 @@
+{
+  "mode": "offline-observation-replay",
+  "modelRequests": 0,
+  "expectedValues": "fresh captured behavior, not independently verified requirements",
+  "results": [
+    {
+      "target": "authenticate_user",
+      "originalRows": 22,
+      "originalAnalystNonInvalid": 1,
+      "validRows": 20,
+      "validAnalystRows": 8,
+      "normalizedRows": 7,
+      "passedRows": 20,
+      "passedAnalystRows": 8,
+      "failures": [],
+      "sourceHash": "d2a3c8b96c796bd13eed140a701f6f0f09a8c38b8ce53665318850ff93903b5e",
+      "caseTableHash": "f1f1af9f76747fd2e0223dd0a91451e06361ad78f9521b6a0a8af0fbf042b1e9",
+      "lineCoverage": 100,
+      "mutation": {
+        "engine": "mutatest",
+        "status": "complete",
+        "score": 92.3076923076923,
+        "counts": {
+          "available": 13,
+          "selected": 13,
+          "executed": 13,
+          "notRun": 0,
+          "killed": 12,
+          "survived": 1,
+          "timeout": 0,
+          "error": 0
+        },
+        "operatorSetVersion": "mutatest-ast-3.1.0-v2",
+        "candidateSetId": "10298141490e09377eb1182082e66877330919a84f85d9a3463896ec4d15e002"
+      },
+      "testHash": "9deac7d1619d4d1ec92e1e13b096dff002808d27665907cd10d69db3ee1bfe89",
+      "coverage": {
+        "available": true,
+        "linePercent": 100,
+        "executableLines": 8,
+        "missingLines": [],
+        "branchesCovered": true,
+        "missingBranches": []
+      },
+      "invalidReasons": {
+        "mock-value-not-literal": 2
+      },
+      "survivors": [
+        {
+          "id": "df2f6d00d2e3fbdc386854a336c025de1dc6a1877aee015d2074ae82a4b6e93c",
+          "kind": "Index",
+          "line": 37,
+          "from": "Index_NumPos",
+          "to": "Index_NumNeg",
+          "codeChange": {
+            "schemaVersion": "mutation-code-v1",
+            "before": "    return {'login_account': row[0], 'display_name': row[1], 'role': row[2]}",
+            "after": "    return {'login_account': row[0], 'display_name': row[1], 'role': row[-1]}"
+          }
+        }
+      ],
+      "evidenceBinding": {
+        "schemaVersion": 1,
+        "baselinePassed": true,
+        "baselineStatus": "passed",
+        "sourceHash": "d2a3c8b96c796bd13eed140a701f6f0f09a8c38b8ce53665318850ff93903b5e",
+        "testHash": "9deac7d1619d4d1ec92e1e13b096dff002808d27665907cd10d69db3ee1bfe89",
+        "targetScope": {
+          "kind": "function",
+          "qualifiedName": "authenticate_user",
+          "startLine": 17,
+          "endLine": 38
+        },
+        "scopeVersion": "selected-function-body-v1"
+      }
+    },
+    {
+      "target": "get_destination_minutes",
+      "originalRows": 17,
+      "originalAnalystNonInvalid": 1,
+      "validRows": 14,
+      "validAnalystRows": 8,
+      "normalizedRows": 7,
+      "passedRows": 14,
+      "passedAnalystRows": 8,
+      "failures": [],
+      "sourceHash": "d2a3c8b96c796bd13eed140a701f6f0f09a8c38b8ce53665318850ff93903b5e",
+      "caseTableHash": "44f41677f9f6814f3eeaa119057c87f2a6ebfc6bde6e80a6e65bbee50038b661",
+      "lineCoverage": 100,
+      "mutation": {
+        "engine": "mutatest",
+        "status": "complete",
+        "score": 93.33333333333333,
+        "counts": {
+          "available": 15,
+          "selected": 15,
+          "executed": 15,
+          "notRun": 0,
+          "killed": 14,
+          "survived": 1,
+          "timeout": 0,
+          "error": 0
+        },
+        "operatorSetVersion": "mutatest-ast-3.1.0-v2",
+        "candidateSetId": "0a6f4c044220014ed5c0c6acc7fe81b325039facfe96db410565dd24aafc8798"
+      },
+      "testHash": "511b319a53a956c9dbc38dd4a4ba4b61fc568ab55ae1b86afeb3c069c3a1942c",
+      "coverage": {
+        "available": true,
+        "linePercent": 100,
+        "executableLines": 8,
+        "missingLines": [],
+        "branchesCovered": true,
+        "missingBranches": []
+      },
+      "invalidReasons": {
+        "mock-value-not-literal": 3
+      },
+      "survivors": [
+        {
+          "id": "14d16ac3c208c162efde3c70bfaaea414cb813be22af5eb5e2f39f6afbe6fb27",
+          "kind": "Index",
+          "line": 58,
+          "from": "Index_NumZero",
+          "to": "Index_NumNeg",
+          "codeChange": {
+            "schemaVersion": "mutation-code-v1",
+            "before": "    return float(row[0]) * 60",
+            "after": "    return float(row[-1]) * 60"
+          }
+        }
+      ],
+      "evidenceBinding": {
+        "schemaVersion": 1,
+        "baselinePassed": true,
+        "baselineStatus": "passed",
+        "sourceHash": "d2a3c8b96c796bd13eed140a701f6f0f09a8c38b8ce53665318850ff93903b5e",
+        "testHash": "511b319a53a956c9dbc38dd4a4ba4b61fc568ab55ae1b86afeb3c069c3a1942c",
+        "targetScope": {
+          "kind": "function",
+          "qualifiedName": "get_destination_minutes",
+          "startLine": 42,
+          "endLine": 58
+        },
+        "scopeVersion": "selected-function-body-v1"
+      }
+    },
+    {
+      "target": "is_car_allowed_for_destination",
+      "originalRows": 22,
+      "originalAnalystNonInvalid": 1,
+      "validRows": 21,
+      "validAnalystRows": 8,
+      "normalizedRows": 9,
+      "passedRows": 21,
+      "passedAnalystRows": 8,
+      "failures": [],
+      "sourceHash": "d2a3c8b96c796bd13eed140a701f6f0f09a8c38b8ce53665318850ff93903b5e",
+      "caseTableHash": "8e2be2b97579b44564ddf812bcc3fb7ed362d5f346bcb20ccf95ded7ccc41448",
+      "lineCoverage": 100,
+      "mutation": {
+        "engine": "mutatest",
+        "status": "complete",
+        "score": 85.71428571428571,
+        "counts": {
+          "available": 7,
+          "selected": 7,
+          "executed": 7,
+          "notRun": 0,
+          "killed": 6,
+          "survived": 1,
+          "timeout": 0,
+          "error": 0
+        },
+        "operatorSetVersion": "mutatest-ast-3.1.0-v2",
+        "candidateSetId": "a8f586b8398d85a3d113d73efe6f6313eb0305d30c64aaf388d1adef3cfd3513"
+      },
+      "testHash": "6f55d3e43b69b0cdd13ce0501d0f0126181332779e181b6f4b1ae649439d870b",
+      "coverage": {
+        "available": true,
+        "linePercent": 100,
+        "executableLines": 6,
+        "missingLines": [],
+        "branchesCovered": true,
+        "missingBranches": []
+      },
+      "invalidReasons": {
+        "mock-value-not-literal": 1
+      },
+      "survivors": [
+        {
+          "id": "148969b9dec5c5cb2310422959da2d27cb88ec7f78c44c8dee505f298f4f0a83",
+          "kind": "Compare",
+          "line": 78,
+          "from": "Gt",
+          "to": "NotEq",
+          "codeChange": {
+            "schemaVersion": "mutation-code-v1",
+            "before": "    return count > 0",
+            "after": "    return count != 0"
+          }
+        }
+      ],
+      "evidenceBinding": {
+        "schemaVersion": 1,
+        "baselinePassed": true,
+        "baselineStatus": "passed",
+        "sourceHash": "d2a3c8b96c796bd13eed140a701f6f0f09a8c38b8ce53665318850ff93903b5e",
+        "testHash": "6f55d3e43b69b0cdd13ce0501d0f0126181332779e181b6f4b1ae649439d870b",
+        "targetScope": {
+          "kind": "function",
+          "qualifiedName": "is_car_allowed_for_destination",
+          "startLine": 62,
+          "endLine": 78
+        },
+        "scopeVersion": "selected-function-body-v1"
+      }
+    }
+  ],
+  "baselineCommit": "39e51fb",
+  "inputBatch": "lab1118_2026_11_26_20_39",
+  "sourceFile": "vehicle_db.py"
+}

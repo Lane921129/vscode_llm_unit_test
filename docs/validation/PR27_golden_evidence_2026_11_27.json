@@ -1,0 +1,1090 @@
+{
+  "baselineCommit": "39e51fb",
+  "parts123Golden": {
+    "tests": 21,
+    "passed": 21,
+    "failed": 0,
+    "changedSnapshots": 0
+  },
+  "snapshots": [
+    {
+      "name": "bmi-bug-patterns",
+      "beforeTotal": 43,
+      "afterTotal": 43,
+      "beforeByStep": {
+        "analyst": 1,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 6,
+        "relation": 0,
+        "pairwise": 36,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "afterByStep": {
+        "analyst": 1,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 6,
+        "relation": 0,
+        "pairwise": 36,
+        "scan": 0,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "deltas": {
+        "analyst": 0,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "pairwise": 0,
+        "scan": 0,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "equation": "43 - 43 = 0 + 0 + 0",
+      "unchangedRows": true,
+      "unchangedTests": true,
+      "unchangedFindingPrefix": true,
+      "testSha256": "0f85c3c6f8349d8cd7886c8af34693468f4f4facc187dec188a66a3578dae316",
+      "fieldDifferences": [
+        {
+          "field": "modelRequests",
+          "before": 43,
+          "after": 43,
+          "part": "4+5"
+        },
+        {
+          "field": "modelRequestsByStep",
+          "before": null,
+          "after": {
+            "analyst": 1,
+            "review": 0,
+            "setup": 0,
+            "spec-prediction": 6,
+            "relation": 0,
+            "pairwise": 36,
+            "scan": 0,
+            "quality-analyst": 0,
+            "bug-fixer": 0,
+            "other": 0
+          },
+          "part": "4+5"
+        },
+        {
+          "field": "patternFindings.decisions.length",
+          "before": 12,
+          "after": 12,
+          "part": 4
+        }
+      ],
+      "newJudgments": []
+    },
+    {
+      "name": "bmi-suspicious-first",
+      "beforeTotal": 52,
+      "afterTotal": 119,
+      "beforeByStep": {
+        "analyst": 1,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "pairwise": 48,
+        "quality-analyst": 3,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "afterByStep": {
+        "analyst": 1,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "pairwise": 96,
+        "scan": 19,
+        "quality-analyst": 3,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "deltas": {
+        "analyst": 0,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "pairwise": 48,
+        "scan": 19,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "equation": "119 - 52 = 19 + 0 + 48",
+      "unchangedRows": true,
+      "unchangedTests": true,
+      "unchangedFindingPrefix": true,
+      "testSha256": "e2b27c7a987e2cbc6c65774339764578b3425aacb715375f002b31c6517b2dc3",
+      "fieldDifferences": [
+        {
+          "field": "patternFindings.budget",
+          "before": 16,
+          "after": 32,
+          "part": 4
+        },
+        {
+          "field": "patternFindings.usedGroups",
+          "before": 16,
+          "after": 32,
+          "part": 4
+        },
+        {
+          "field": "patternFindings.unjudgedGroups",
+          "before": 33,
+          "after": 17,
+          "part": 4
+        },
+        {
+          "field": "patternFindings.scan",
+          "before": null,
+          "after": {
+            "checkedRows": 19,
+            "disagreements": 0,
+            "unverifiedDisagreements": 0,
+            "escalated": 0,
+            "skippedForBudget": 0
+          },
+          "part": 5
+        },
+        {
+          "field": "modelRequests",
+          "before": 52,
+          "after": 119,
+          "part": "4+5"
+        },
+        {
+          "field": "modelRequestsByStep",
+          "before": null,
+          "after": {
+            "analyst": 1,
+            "review": 0,
+            "setup": 0,
+            "spec-prediction": 0,
+            "relation": 0,
+            "pairwise": 96,
+            "scan": 19,
+            "quality-analyst": 3,
+            "bug-fixer": 0,
+            "other": 0
+          },
+          "part": "4+5"
+        },
+        {
+          "field": "patternFindings.decisions.length",
+          "before": 16,
+          "after": 32,
+          "part": 4
+        }
+      ],
+      "newJudgments": [
+        {
+          "index": 17,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(0.77, '體重過輕')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 18,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(0.22, '體重過輕')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 19,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(22.04, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 20,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(2249.13, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 21,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(224913.49, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 22,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(38.24, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 23,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(13.23, '體重過輕')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 24,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(58.46, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 25,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(64.31, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 26,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(22.491, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 27,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(22.49134948096886, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 28,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(65.0, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 29,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(22.0, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 30,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(187.85, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 31,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(19.12, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "index": 32,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(20.01, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "inconclusive",
+          "basisQuotes": [
+            "",
+            "",
+            ""
+          ],
+          "basisVerified": [
+            false,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bmi-comment-spec",
+      "beforeTotal": 17,
+      "afterTotal": 33,
+      "beforeByStep": {
+        "analyst": 1,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "pairwise": 16,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "afterByStep": {
+        "analyst": 1,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "pairwise": 32,
+        "scan": 0,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "deltas": {
+        "analyst": 0,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "pairwise": 16,
+        "scan": 0,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "equation": "33 - 17 = 0 + 0 + 16",
+      "unchangedRows": true,
+      "unchangedTests": true,
+      "unchangedFindingPrefix": true,
+      "testSha256": "234bb19dbaf487988a9908af9d163e80b488b961bfbdf9bc126595fdf0b8a5ab",
+      "fieldDifferences": [
+        {
+          "field": "patternFindings.budget",
+          "before": 16,
+          "after": 32,
+          "part": 4
+        },
+        {
+          "field": "patternFindings.usedGroups",
+          "before": 16,
+          "after": 32,
+          "part": 4
+        },
+        {
+          "field": "patternFindings.unjudgedGroups",
+          "before": 26,
+          "after": 10,
+          "part": 4
+        },
+        {
+          "field": "patternFindings.scan",
+          "before": null,
+          "after": {
+            "checkedRows": 0,
+            "disagreements": 0,
+            "unverifiedDisagreements": 0,
+            "escalated": 0,
+            "skippedForBudget": 0
+          },
+          "part": 5
+        },
+        {
+          "field": "modelRequests",
+          "before": 17,
+          "after": 33,
+          "part": "4+5"
+        },
+        {
+          "field": "modelRequestsByStep",
+          "before": null,
+          "after": {
+            "analyst": 1,
+            "review": 0,
+            "setup": 0,
+            "spec-prediction": 0,
+            "relation": 0,
+            "pairwise": 32,
+            "scan": 0,
+            "quality-analyst": 0,
+            "bug-fixer": 0,
+            "other": 0
+          },
+          "part": "4+5"
+        },
+        {
+          "field": "patternFindings.decisions.length",
+          "before": 16,
+          "after": 32,
+          "part": 4
+        }
+      ],
+      "newJudgments": [
+        {
+          "index": 17,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "\"(22.49, '健康體位')\""
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 18,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "True"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 19,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "[22.49, '健康體位']"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 20,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "{'健康體位', 22.49}"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 21,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "2"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 22,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(22.04, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 23,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(22.94, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 24,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(2249.13, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 25,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(0.22, '體重過輕')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 26,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(224913.49, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 27,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(38.24, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 28,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(13.23, '體重過輕')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 29,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(58.46, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 30,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(64.31, '肥胖')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 31,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(22.5, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        },
+        {
+          "index": 32,
+          "rowId": "C1",
+          "source": "pairwise",
+          "hypothesisSource": "pattern-fix",
+          "prediction": {
+            "kind": "return",
+            "value": "(22.491, '健康體位')"
+          },
+          "actual": {
+            "kind": "return",
+            "value": "(22.49, '健康體位')"
+          },
+          "decision": "observed-preferred",
+          "basisQuotes": [
+            "Return the rounded BMI and the corresponding category together."
+          ],
+          "basisVerified": [
+            true
+          ]
+        }
+      ]
+    }
+  ],
+  "untouchedSnapshots": [
+    {
+      "path": "test/fixtures/golden/batch.json",
+      "sha256": "9ae287512dbaccc0969c3d36176beb259e33d9ea98285187521ca234ecdc9980"
+    },
+    {
+      "path": "test/fixtures/golden/execution.json",
+      "sha256": "43c9de232c632b1a9c420884e1e16386e70b5b4f112749339c2c09a5e3fb1ff9"
+    },
+    {
+      "path": "test/fixtures/golden/full.json",
+      "sha256": "7f62de8456a1f2dd522ae3d16aa49f2462e27e7e6073ba3e08234f85225f1809"
+    },
+    {
+      "path": "test/fixtures/golden/stub.json",
+      "sha256": "9be5772e182f563651e1bec29efb7bf5ad20775720aec2fd82d5d6513e810871"
+    },
+    {
+      "path": "test/fixtures/golden/writer-failure.json",
+      "sha256": "ce906dce8e0969b9cc52407d53ff8337f2bd966abfd5f3c78ac6fed21eafd522"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-boundary-first.json",
+      "sha256": "a5a295a3c642f727843bd20285495838ce816d470dabad4af27e850fde99e05f"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-case-table-review.json",
+      "sha256": "ad802fe6e5ec5e446559c8fd88162adae6b747ed829854b8d7dfa7e416308784"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-edge-variants.json",
+      "sha256": "d0df2ab38bf19ca478774dea8c2a43c5e5a1272970cfd5f8cd71252218b33c1f"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-extended-checks.json",
+      "sha256": "bc079ad7f99c940617a2c579e44a03e6563502cdc69623ce3cef08773ebf316f"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-quality-analyst.json",
+      "sha256": "71e8b38bf11bc783bf619e58cc101737423795718e43c3dc85ad71fd8403d50a"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi.json",
+      "sha256": "903c240b5cf12d115851743f6096815bf0c1a4dc9dea6c92df0127d79f42670a"
+    },
+    {
+      "path": "test/fixtures/golden/v2/database.json",
+      "sha256": "a7100ac2b9644c98d331a37376a686b4e6ea746ff6cefd2b7ca96a63c7d9b87f"
+    }
+  ]
+}

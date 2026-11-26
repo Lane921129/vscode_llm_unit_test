@@ -4,6 +4,7 @@ Each case runs the runner in a subprocess: the runtime guard installs audit hook
 that must not leak into the rest of the Python test process.
 """
 import json
+import ast
 import os
 import subprocess
 import sys
@@ -18,6 +19,53 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 RUNNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'case_capture_runner.py')
 MODULE = '''
 import sqlite3
+from datetime import datetime
+import re
+
+_SLUG_REGEXP = re.compile(r'[a-z]+')
+
+
+def parse_datetime(value):
+    return datetime.strptime(value, '%Y-%m-%d').year
+
+
+def slug(value):
+    return bool(_SLUG_REGEXP.fullmatch(value))
+
+
+def target_type_error():
+    raise TypeError('real target error')
+
+
+def values(count):
+    yield from range(count)
+
+
+def failing_values():
+    yield 1
+    raise ValueError('iteration failed')
+
+
+def overflowing_cleanup():
+    try:
+        yield from range(1001)
+    finally:
+        raise TypeError('cleanup failed')
+
+
+def guarded_cleanup():
+    try:
+        yield from range(1001)
+    finally:
+        open('generator-cleanup-must-not-write', 'w').write('blocked')
+
+
+def mocked_values():
+    yield _connect().cursor().fetchone()
+
+
+async def async_values():
+    yield 1
 
 
 class NotFound(LookupError):
@@ -55,12 +103,60 @@ class Box:
         return self.size + extra
 '''
 DEPENDENCIES = [
+    {'name': 'datetime.strptime', 'patch': 'datetime.strptime', 'chain': []},
+    {'name': '_SLUG_REGEXP.fullmatch', 'patch': '_SLUG_REGEXP.fullmatch', 'chain': []},
     {'name': '_connect', 'patch': '_connect', 'chain': []},
     {'name': 'cur.fetchone', 'patch': '_connect', 'chain': ['()', 'cursor', '()', 'fetchone']},
 ]
 
 
 class CaptureRunnerTests(unittest.TestCase):
+    def test_generators_are_materialized_with_a_strict_thousand_item_boundary(self):
+        small = self.capture('values', {'args': '(3,)'})
+        self.assertEqual(small['actual'], {'kind': 'return', 'value': '[0, 1, 2]'})
+        self.assertEqual(small['materialized'], 'list')
+        exact = self.capture('values', {'args': '(1000,)'})
+        self.assertEqual(len(ast.literal_eval(exact['actual']['value'])), 1000)
+        oversized = self.capture('values', {'args': '(1001,)'})
+        self.assertEqual((oversized['status'], oversized['reason']), ('capture-failed', 'generator-too-long'))
+        cleanup = self.capture('overflowing_cleanup', {'args': '()'})
+        self.assertEqual(cleanup['reason'], 'generator-too-long')
+
+    def test_iteration_exception_retains_materialization_and_mock_scope(self):
+        failed = self.capture('failing_values', {'args': '()'})
+        self.assertEqual(failed['actual'], {'kind': 'raise', 'value': 'ValueError'})
+        self.assertEqual(failed['materialized'], 'list')
+        mocked = self.capture('mocked_values', {'args': '()', 'mocks': [
+            {'dependency': 'cur.fetchone', 'behavior': 'return', 'value': '(3,)'}]})
+        self.assertEqual(mocked['actual'], {'kind': 'return', 'value': '[(3,)]'})
+
+    def test_generator_cleanup_stays_guarded_and_async_generators_remain_unsupported(self):
+        blocked = self.capture('guarded_cleanup', {'args': '()'})
+        self.assertEqual(blocked['reason'], 'isolation-blocked')
+        self.assertFalse(os.path.exists(os.path.join(self.directory, 'generator-cleanup-must-not-write')))
+        asynchronous = self.capture('async_values', {'args': '()'})
+        self.assertEqual(asynchronous['reason'], 'return-not-literal')
+        self.assertNotIn('materialized', asynchronous)
+
+    def test_immutable_patch_only_fails_its_row_and_keeps_the_dependency_name(self):
+        for target, dependency, args, expected in [
+                ('parse_datetime', 'datetime.strptime', "('2024-01-02',)", '2024'),
+                ('slug', '_SLUG_REGEXP.fullmatch', "('name',)", 'True')]:
+            with self.subTest(target=target):
+                broken = self.capture(target, {'args': args, 'mocks': [
+                    {'dependency': dependency, 'behavior': 'return', 'value': 'None'}]})
+                self.assertEqual(broken['status'], 'capture-failed')
+                self.assertEqual(broken['reason'], 'patch-target-immutable')
+                self.assertEqual(broken['detail'], dependency)
+                self.assertNotIn('error', broken)
+                following = self.capture(target, {'id': 'C2', 'args': args})
+                self.assertEqual(following['actual'], {'kind': 'return', 'value': expected})
+
+    def test_a_real_target_type_error_is_an_observed_exception_not_an_immutable_patch(self):
+        result = self.capture('target_type_error', {'args': '()'})
+        self.assertEqual(result['status'], 'captured')
+        self.assertEqual(result['actual'], {'kind': 'raise', 'value': 'TypeError'})
+
     @classmethod
     def setUpClass(cls):
         cls.directory = tempfile.mkdtemp()

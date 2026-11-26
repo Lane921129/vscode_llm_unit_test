@@ -2,7 +2,19 @@
   "scenario": "bmi-suspicious-first",
   "terminal": "usable",
   "reasonCode": "usable",
-  "modelRequests": 52,
+  "modelRequests": 119,
+  "modelRequestsByStep": {
+    "analyst": 1,
+    "review": 0,
+    "setup": 0,
+    "spec-prediction": 0,
+    "relation": 0,
+    "pairwise": 96,
+    "scan": 19,
+    "quality-analyst": 3,
+    "bug-fixer": 0,
+    "other": 0
+  },
   "rows": [
     {
       "id": "C1",
@@ -487,9 +499,21 @@
   "patternFindings": {
     "candidateCount": 153,
     "distinguishableCandidates": 102,
-    "usedGroups": 16,
+    "budget": 32,
+    "scan": {
+      "checkedRows": 19,
+      "disagreements": 0,
+      "unverifiedDisagreements": 0,
+      "escalated": 0,
+      "skippedForBudget": 0
+    },
+    "skippedSourceRows": {
+      "relation": 19,
+      "prediction": 0
+    },
+    "usedGroups": 32,
     "budgetExhausted": true,
-    "unjudgedGroups": 33,
+    "unjudgedGroups": 17,
     "decisions": [
       {
         "rowId": "C1",
@@ -1019,6 +1043,102 @@
             "after": "    bmi = round(weight_kg / (height_m**(200)), 2)"
           }
         ]
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": [
+          {
+            "id": "P110",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**2), (200))"
+          }
+        ]
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": [
+          {
+            "id": "P11",
+            "patternId": "same-function-swap-args",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (100 / height_cm)"
+          }
+        ]
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive",
+        "equivalentCandidates": []
       },
       {
         "rowId": "C1",

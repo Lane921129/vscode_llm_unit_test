@@ -1907,11 +1907,12 @@ async function executeSingleFileAnalysis(params: AnalysisParams, log: (text: str
     if (!fixtures && config.get<ImportFixtureRule[]>('importFixtures', []).length) {
         log(localize("[初始化設定] 本次未套用其他專案的設定；仍使用隔離預檢。"));
     }
-    const budget = planAnalysisTargetBudget(normalizeExecutionSettings(params).maxLoops, limits);
+    const pipelineVersion = readPipelineVersion(config.get('pipelineVersion', 'v1'));
+    const budget = planAnalysisTargetBudget(normalizeExecutionSettings(params).maxLoops, limits, pipelineVersion);
     const stopPolicy = currentStopPolicy() || new TargetStopPolicy(params.stopPolicy ?? config.get<unknown>('stopPolicy', {}));
     const targetBudget = currentTargetBudget() || new TargetBudget(budget);
     // pipelineVersion routing only; every v2 step lives in src/pipeline/caseTable.
-    if (readPipelineVersion(config.get('pipelineVersion', 'v1')) === 'v2-case-table') {
+    if (pipelineVersion === 'v2-case-table') {
         // v2 must send the same resolved local num_ctx as v1; without it Ollama falls back to its own default (4096).
         const v2Snapshot = currentExecution<ModelSnapshot>()?.snapshot
             ?? { current: currentModelProfile, stored: storedModelProfiles, runtimeContextTokens: 0, runtimeContextPreferences: [] };
@@ -1941,6 +1942,8 @@ async function executeSingleFileAnalysis(params: AnalysisParams, log: (text: str
             staticChecks: config.get<string>('staticChecks', 'auto') === 'off' ? 'off' : 'auto',
             bugPatterns: config.get<string>('bugPatterns', 'auto') === 'off' ? 'off' : 'auto',
             oracleRouting: config.get<string>('oracleRouting', 'suspicious-first') === 'all-rows' ? 'all-rows' : 'suspicious-first',
+            pairwiseBudget: config.get<number>('pairwiseBudget', 32),
+            nonSuspiciousScan: config.get<'auto' | 'off'>('nonSuspiciousScan', 'auto'),
             commentSpec: config.get<string>('commentSpec', 'auto') === 'off' ? 'off' : 'auto',
             mutation: { engine: params.mutationEngine, workers: params.mutationWorkers, stageSeconds: normalizeExecutionSettings(params).mutpyTimeout },
             postMessage: message => { void sidebarProvider.webview?.postMessage(message); },

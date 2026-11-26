@@ -65,7 +65,8 @@ test('BMI boundary bug reaches a C3 mismatch and offers the exact comparison rep
     assert.ok(mismatch);
     assert.ok(mismatch.suggestedFix?.after === after || mismatch.equivalentCandidates?.some(candidate => candidate.after === after));
     assert.match(fs.readFileSync(path.join(result.directory, 'spec_mismatch.md'), 'utf8'), /其他等效修正（在已測輸入上結果相同）/);
-    assert.ok(report.usedGroups <= 16);
+    assert.equal(report.budget, 32);
+    assert.ok(report.usedGroups <= report.budget);
     assert.equal(result.stage?.terminal, 'usable');
     assert.equal(typeof result.stage.mutation?.score, 'number');
     assert.equal(fs.readFileSync(path.join(project, 'bmi.py'), 'utf8'), source, 'suggestions never rewrite the target');

@@ -17,10 +17,11 @@ import asyncio
 import builtins
 import importlib
 import inspect
+from itertools import islice
 import json
 import os
 import sys
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from unittest import mock
 
 # Writing __pycache__ would be an external write under the guard (the runner is also launched with -B).
@@ -109,7 +110,7 @@ def _literal(text, reason):
 
 
 def build_patches(module, row, dependencies, return_nodes=False):
-    """Return [(parent, attribute, replacement, create)] for the row's mocks."""
+    """Return patch bindings including the dependency name for row diagnostics."""
     by_name = {item['name']: item for item in dependencies}
     roots, direct = {}, set()
     recorded_nodes = []
@@ -118,27 +119,30 @@ def build_patches(module, row, dependencies, return_nodes=False):
         if dependency is None:
             raise CaptureFailure('unknown-dependency', entry['dependency'])
         root = dependency['patch']
-        target_mock = roots.setdefault(root, (mock.MagicMock(), bool(dependency.get('create'))))[0]
+        target_mock = roots.setdefault(root, (mock.MagicMock(), bool(dependency.get('create')), entry['dependency']))[0]
         chain = dependency.get('chain') or []
-        if chain:
-            if root in direct:
-                raise CaptureFailure('mock-conflict', root)
-            node = target_mock
-            for step in chain[:-1]:
-                node = node.return_value if step == '()' else getattr(node, step)
-            node = node.return_value if chain[-1] == '()' else getattr(node, chain[-1])
-        else:
-            if root in direct:
-                raise CaptureFailure('mock-conflict', root)
-            direct.add(root)
-            node = target_mock
-        if entry['behavior'] == 'raise':
-            node.side_effect = resolve_exception(entry['value'], module)
-        else:
-            node.return_value = _literal(entry['value'], 'mock-value-not-literal')
+        try:
+            if chain:
+                if root in direct:
+                    raise CaptureFailure('mock-conflict', root)
+                node = target_mock
+                for step in chain[:-1]:
+                    node = node.return_value if step == '()' else getattr(node, step)
+                node = node.return_value if chain[-1] == '()' else getattr(node, chain[-1])
+            else:
+                if root in direct:
+                    raise CaptureFailure('mock-conflict', root)
+                direct.add(root)
+                node = target_mock
+            if entry['behavior'] == 'raise':
+                node.side_effect = resolve_exception(entry['value'], module)
+            else:
+                node.return_value = _literal(entry['value'], 'mock-value-not-literal')
+        except (TypeError, AttributeError):
+            raise CaptureFailure('patch-target-immutable', entry['dependency'])
         recorded_nodes.append((entry['dependency'], node))
     patches = []
-    for root, (replacement, create) in roots.items():
+    for root, (replacement, create, dependency_name) in roots.items():
         parts = root.split('.')
         try:
             parent = _resolve(module, '.'.join(parts[:-1])) if len(parts) > 1 else module
@@ -146,10 +150,23 @@ def build_patches(module, row, dependencies, return_nodes=False):
                 getattr(parent, parts[-1])
         except AttributeError:
             raise CaptureFailure('patch-target-missing', root)
-        patches.append((parent, parts[-1], replacement, create))
+        patches.append((parent, parts[-1], replacement, create, dependency_name))
     if return_nodes:
         return patches, recorded_nodes
     return patches
+
+
+@contextmanager
+def row_patches(module, row, dependencies):
+    """Apply mocks once; patch setup errors are row failures, not target outcomes."""
+    patches, nodes = build_patches(module, row, dependencies, return_nodes=True)
+    with ExitStack() as stack:
+        for parent, attribute, replacement, create, dependency_name in patches:
+            try:
+                stack.enter_context(mock.patch.object(parent, attribute, replacement, create=create))
+            except (TypeError, AttributeError):
+                raise CaptureFailure('patch-target-immutable', dependency_name)
+        yield nodes
 
 
 def is_literal(value):
@@ -164,6 +181,28 @@ def is_literal(value):
         return type(ast.literal_eval(text)) is type(value) and ast.literal_eval(text) == value, text
     except Exception:  # repr or comparison of arbitrary objects may raise anything
         return False, None
+
+
+def materialize_generator(value):
+    """Bound synchronous generator observation; never execute deferred cleanup outside the guard."""
+    if not inspect.isgenerator(value):
+        return value
+    from runtime_policy import RuntimePolicyError
+    too_long = False
+    try:
+        items = list(islice(value, 1001))
+        too_long = len(items) > 1000
+        if too_long:
+            raise CaptureFailure('generator-too-long')
+        return items
+    finally:
+        try:
+            value.close()
+        except RuntimePolicyError:
+            raise
+        except Exception:
+            if not too_long:
+                raise
 
 
 def capture(request):
@@ -235,15 +274,16 @@ def capture(request):
                 return snaps
 
             def _invoke_once(c_target, c_args, c_kwargs):
-                patches, mock_nodes = build_patches(module, row, request.get('dependencies', []), return_nodes=True)
-                with ExitStack() as stack:
-                    for parent, attribute, replacement, create in patches:
-                        stack.enter_context(mock.patch.object(parent, attribute, replacement, create=create))
+                with row_patches(module, row, request.get('dependencies', [])) as mock_nodes:
+                    materialized = None
                     try:
                         res = c_target(*c_args, **c_kwargs)
                         if inspect.iscoroutine(res):
                             res = asyncio.run(res)
-                    except RuntimePolicyError:
+                        if inspect.isgenerator(res):
+                            materialized = 'list'
+                            res = materialize_generator(res)
+                    except (RuntimePolicyError, CaptureFailure):
                         raise
                     except Exception as failure:  # the observed outcome of the real target
                         exc_type = type(failure)
@@ -255,19 +295,23 @@ def capture(request):
                                 'reference': exception_reference(exc_type, module)
                             },
                             'mock_nodes': mock_nodes,
+                            **({'materialized': materialized} if materialized else {}),
                         }
                 lit, text = is_literal(res)
                 if not lit:
                     if type(res).__name__ == 'ValidationError':
                         return {'actual': {'kind': 'return', 'value': repr(res)}, 'mock_nodes': mock_nodes}
                     raise CaptureFailure('return-not-literal', type(res).__name__)
-                return {'actual': {'kind': 'return', 'value': text}, 'mock_nodes': mock_nodes}
+                return {'actual': {'kind': 'return', 'value': text}, 'mock_nodes': mock_nodes,
+                        **({'materialized': materialized} if materialized else {})}
 
             call_checks_enabled = bool(request.get('callChecks', False))
             callable_target, args, kwargs = _prepare_call()
             before_snaps = _snapshot_args(args, kwargs) if call_checks_enabled else []
             first = _invoke_once(callable_target, args, kwargs)
             report.update(status='captured', actual=first['actual'])
+            if first.get('materialized'):
+                report['materialized'] = first['materialized']
             if 'exception' in first:
                 report['exception'] = first['exception']
 

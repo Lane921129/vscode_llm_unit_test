@@ -1,4 +1,5 @@
 {
+  "contributes.configuration.properties.llmUnitTest.nonSuspiciousScan.description": "可疑列優先的既有判定完成後，以規格盲測掃描最多 40 列尚未判定的實測列；剩餘邏輯請求少於 8 次時停止。",
   "contributes.configuration.properties.llmUnitTest.stopPolicy.description": "停止政策：同一目標累計第 N 次可恢復失敗後停止，第一次失敗算 1 次。Writer、局部修訂、候選驗證及 Reviewer／分析師格式修復共用計數。環境／工具受阻與 HTTP 重試分開統計。qualityNoImprovementLimit 設 0 關閉品質停滯限制；batchFailureLimit 設 0 不中止整批。目標時間與請求預算獨立生效。",
   "contributes.commands.configureWriterSeedPromptMode.title": "LLM Unit Test: 選擇 Writer 生成方式",
   "contributes.configuration.properties.llmUnitTest.writerSeedPromptMode.description": "本機 Writer 初始種子：instruction 保留模型模板；code-completion 以無測試內容的 Python 外框和完整註解證據開始續寫。其他角色保持原請求方式。下次執行生效，仍須實跑及品質驗證。",
@@ -73,6 +74,7 @@
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1": "關閉靜態檢查。",
   "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "僅 v2：有規格時以只讀規格的二選一裁判比較來源候選（auto）；off 關閉比對。",
   "contributes.configuration.properties.llmUnitTest.oracleRouting.description": "僅 v2：預設優先裁判可疑列；all-rows 保留所有列的實驗對照流程。",
+  "contributes.configuration.properties.llmUnitTest.pairwiseBudget.description": "僅 v2 可疑列優先：每個函式的來源二選一組數上限（1～64，預設 32）。",
   "contributes.configuration.properties.llmUnitTest.commentSpec.description": "僅 v2：使用篩選後的程式註解作為第二順位規格依據；off 保留不含註解的原提示。",
   "contributes.configuration.properties.llmUnitTest.requirementsFiles.description": "僅 v2：多份需求 Markdown 檔路徑清單，會與 requirementsFile 合併讀取。",
   "contributes.configuration.properties.llmUnitTest.specDrafts.description": "僅 v2：目標函式完全沒有 docstring、需求與註解時，產生供人工確認的規格草稿（spec_draft.md）。",

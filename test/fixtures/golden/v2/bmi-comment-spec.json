@@ -2,7 +2,19 @@
   "scenario": "bmi-comment-spec",
   "terminal": "usable",
   "reasonCode": "usable",
-  "modelRequests": 17,
+  "modelRequests": 33,
+  "modelRequestsByStep": {
+    "analyst": 1,
+    "review": 0,
+    "setup": 0,
+    "spec-prediction": 0,
+    "relation": 0,
+    "pairwise": 32,
+    "scan": 0,
+    "quality-analyst": 0,
+    "bug-fixer": 0,
+    "other": 0
+  },
   "rows": [
     {
       "id": "C1",
@@ -58,9 +70,21 @@
   "patternFindings": {
     "candidateCount": 153,
     "distinguishableCandidates": 85,
-    "usedGroups": 16,
+    "budget": 32,
+    "scan": {
+      "checkedRows": 0,
+      "disagreements": 0,
+      "unverifiedDisagreements": 0,
+      "escalated": 0,
+      "skippedForBudget": 0
+    },
+    "skippedSourceRows": {
+      "relation": 0,
+      "prediction": 0
+    },
+    "usedGroups": 32,
     "budgetExhausted": true,
-    "unjudgedGroups": 26,
+    "unjudgedGroups": 10,
     "decisions": [
       {
         "rowId": "C1",
@@ -448,6 +472,86 @@
             "after": "    if bmi < (1850.0):"
           }
         ]
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
       }
     ]
   },

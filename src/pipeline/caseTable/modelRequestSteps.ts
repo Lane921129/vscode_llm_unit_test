@@ -1,10 +1,10 @@
-export const MODEL_REQUEST_STEPS = ['analyst', 'review', 'setup', 'spec-prediction', 'relation', 'pairwise',
+export const MODEL_REQUEST_STEPS = ['analyst', 'review', 'setup', 'spec-prediction', 'relation', 'pairwise', 'scan',
     'quality-analyst', 'bug-fixer', 'other'] as const;
 export type ModelRequestStep = typeof MODEL_REQUEST_STEPS[number];
 export type ModelRequestsByStep = Record<ModelRequestStep, number>;
 export const emptyModelRequestSteps = (): ModelRequestsByStep => Object.fromEntries(MODEL_REQUEST_STEPS.map(step => [step, 0])) as ModelRequestsByStep;
 
-export function modelRequestStep(role: string, explicit?: 'spec-prediction' | 'relation'): ModelRequestStep {
+export function modelRequestStep(role: string, explicit?: 'spec-prediction' | 'relation' | 'scan'): ModelRequestStep {
     if (explicit) { return explicit; }
     if (role.startsWith('analyst-scenario')) { return 'analyst'; }
     if (role.startsWith('case-table-review')) { return 'review'; }
