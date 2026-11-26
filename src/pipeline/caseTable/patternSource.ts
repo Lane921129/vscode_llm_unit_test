@@ -1,0 +1,90 @@
+import { createHash } from 'crypto';
+import { AnalysisStageError } from '../../utils/executionFailureCategory';
+import { pythonToolPath } from '../pythonTools';
+import type { PatternCandidate, PatternDifference, PatternOptions } from './bugPatterns';
+import type { CapturedCase } from './runRowStage';
+
+type Options = Pick<PatternOptions, 'source' | 'file' | 'target' | 'importPaths' | 'dependencies' | 'runTool'>;
+export interface PatternGroup { candidate: PatternCandidate; difference: PatternDifference; item: CapturedCase }
+
+/** One target owns one candidate cache and a cumulative distinguishability set. */
+export function createPatternSource(options: Options, includeGuards = false) {
+    let candidates: PatternCandidate[] | undefined;
+    const distinguished = new Set<string>();
+    const sourceSha256 = createHash('sha256').update(options.source).digest('hex');
+    async function tool(script: 'sstubCandidates' | 'sstubDifferential' | 'guardCandidates', request: object,
+        version: string): Promise<Record<string, unknown>> {
+        const run = await options.runTool(pythonToolPath(script), [], JSON.stringify(request));
+        let result: unknown;
+        try { result = JSON.parse(run.stdout); } catch { throw new AnalysisStageError('tool', 'bug-patterns', 'Malformed source-alternative tool report.'); }
+        if (!result || typeof result !== 'object' || Array.isArray(result)) {
+            throw new AnalysisStageError('tool', 'bug-patterns', 'Malformed source-alternative tool report.');
+        }
+        const report = result as Record<string, unknown>;
+        if (run.code !== 0 || report.version !== version || report.error
+            || (script !== 'guardCandidates' && report.sourceSha256 !== sourceSha256)) {
+            throw new AnalysisStageError('tool', 'bug-patterns', 'Source-alternative tool failed.');
+        }
+        return report;
+    }
+    async function prepare(): Promise<void> {
+        if (!candidates) {
+            const generated = await tool('sstubCandidates', { version: 'sstub-candidates-request-v1', file: options.file,
+                target: options.target, sourceSha256, limit: 60 }, 'sstub-candidates-v1');
+            if (!Array.isArray(generated.candidates) || generated.candidates.length > 60) {
+                throw new AnalysisStageError('tool', 'bug-patterns', 'Missing or excessive source alternatives.');
+            }
+            candidates = generated.candidates as PatternCandidate[];
+            if (candidates.some(candidate => !candidate || typeof candidate !== 'object'
+                || typeof candidate.id !== 'string' || typeof candidate.source !== 'string'
+                || !Number.isSafeInteger(candidate.rank) || candidate.rank < 1 || candidate.rank > 20
+                || !Number.isSafeInteger(candidate.line) || candidate.line < 1
+                || !['patternId', 'transform', 'before', 'after'].every(key => typeof candidate[key as keyof PatternCandidate] === 'string'))
+                || new Set(candidates.map(c => c.id)).size !== candidates.length) {
+                throw new AnalysisStageError('tool', 'bug-patterns', 'Invalid source alternatives.');
+            }
+            if (includeGuards) {
+                const guarded = await tool('guardCandidates', { version: 'sstub-candidates-request-v1', source: options.source,
+                    target: options.target, limit: 12 }, 'sstub-candidates-v1');
+                if (!Array.isArray(guarded.candidates) || guarded.candidates.length > 12) {
+                    throw new AnalysisStageError('tool', 'bug-patterns', 'Invalid guard alternatives.');
+                }
+                for (const entry of guarded.candidates) {
+                    if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || typeof entry.source !== 'string'
+                        || entry.patternId !== 'missing-if-guard' || typeof entry.template !== 'string'
+                        || !Number.isSafeInteger(entry.line) || entry.line < 1 || candidates.some(c => c.id === entry.id)) {
+                        throw new AnalysisStageError('tool', 'bug-patterns', 'Invalid guard alternative.');
+                    }
+                    candidates.push({ id: entry.id, source: entry.source, patternId: entry.patternId, transform: entry.template,
+                        rank: 21, line: entry.line, before: '', after: entry.source.split(/\r?\n/)[entry.line - 1] ?? '' });
+                }
+            }
+        }
+    }
+    async function differences(cases: CapturedCase[]): Promise<PatternGroup[]> {
+        await prepare();
+        const selected = candidates!;
+        const report = await tool('sstubDifferential', { version: 'sstub-differential-request-v1', file: options.file,
+            target: options.target, sourceSha256, importPaths: options.importPaths, dependencies: options.dependencies, candidates: selected,
+            rows: cases.map(({ row, capture, setup }) => ({ id: row.id, ...('args' in row.call ? row.call : {}),
+                ...(setup ? { setup } : {}), mocks: row.mocks, actual: capture.actual })), timeoutSeconds: 2 }, 'sstub-differential-v1');
+        if (!Array.isArray(report.differences)) { throw new AnalysisStageError('tool', 'bug-patterns', 'Missing differential results.'); }
+        const byId = new Map(selected.map(c => [c.id, c]));
+        const caseById = new Map(cases.map(c => [c.row.id, c]));
+        const groups: PatternGroup[] = [];
+        for (const diff of report.differences as PatternDifference[]) {
+            if (!diff || typeof diff !== 'object') { throw new AnalysisStageError('tool', 'bug-patterns', 'Invalid differential result.'); }
+            const candidate = byId.get(diff.candidateId), item = caseById.get(diff.rowId);
+            if (!candidate || !item || JSON.stringify(diff.originalActual) !== JSON.stringify(item.capture.actual)
+                || !diff.candidateActual || !['return', 'raise'].includes(diff.candidateActual.kind) || typeof diff.candidateActual.value !== 'string'
+                || !Array.isArray(diff.mergedCandidateIds) || diff.mergedCandidateIds.some(id => !byId.has(id))) {
+                throw new AnalysisStageError('tool', 'bug-patterns', 'Differential identity mismatch.');
+            }
+            diff.mergedCandidateIds.forEach(id => distinguished.add(id));
+            groups.push({ candidate, difference: diff, item });
+        }
+        return groups;
+    }
+    return { prepare, differences, get candidateCount() { return candidates?.length ?? 0; },
+        get distinguishableCandidates() { return distinguished.size; } };
+}

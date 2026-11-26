@@ -25,7 +25,7 @@ function fixture() {
 function options(env: ReturnType<typeof fixture>, replies: string[], prompts: { system: string; user: string }[],
     overrides: Partial<CaseTablePipelineOptions> = {}): CaseTablePipelineOptions {
     return {
-        filePath: env.file, funcName: 'calculate_bmi', projectRoot: env.project, outputPath: path.join(env.directory, 'out'),
+        oracleRouting: 'all-rows', filePath: env.file, funcName: 'calculate_bmi', projectRoot: env.project, outputPath: path.join(env.directory, 'out'),
         sessionDate: '2026_11_09_01_00', pythonExecutable: python, requirementsFile: 'requirements.md', specOracle: 'auto',
         requestModel: async (system, user) => {
             prompts.push({ system, user });

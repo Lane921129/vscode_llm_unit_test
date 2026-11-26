@@ -383,3 +383,21 @@ test('PR #17: Reviewer is in advanced v2 settings and demo preserves both v2 fea
             && ['qualityAnalyst', 'caseTableReview'].includes(m.key)).length, 0);
     }
 });
+
+test('PR #25: routing choices are bilingual, default to suspicious-first and ignore changes while stopping', () => {
+    for (const language of ['zh-tw', 'en'] as const) {
+        const env = createMockEnvironment({ language });
+        assert.match(env.html, language === 'en' ? /Specification judge routing/ : /規格裁判分流/);
+        assert.match(env.html, /value="suspicious-first" selected/);
+        assert.ok(env.html.includes('value="all-rows"'));
+        const select = env.elements.get('oracle-routing')!;
+        select.value = 'all-rows';
+        select.dispatch('change', { target: select });
+        assert.ok(env.messages.some(message => message.command === 'setPipelineSetting' && message.key === 'oracleRouting' && message.value === 'all-rows'));
+        env.receive({ command: 'analysisStopping' });
+        env.messages.length = 0;
+        select.value = 'suspicious-first';
+        select.dispatch('change', { target: select });
+        assert.equal(env.messages.length, 0);
+    }
+});

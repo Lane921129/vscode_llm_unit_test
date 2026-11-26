@@ -23,7 +23,7 @@ test('source comparison is inactive without a real specification or when either 
             fs.mkdirSync(project);
             const file = path.join(project, 'sequence.py');
             fs.writeFileSync(file, `def by_one(value: int) -> int:\n${setting.doc ? `    """${setting.doc}"""\n` : ''}    return value + 1\n`);
-            const result = await runCaseTablePipeline({ filePath: file, funcName: 'by_one', projectRoot: project,
+            const result = await runCaseTablePipeline({ oracleRouting: 'all-rows', filePath: file, funcName: 'by_one', projectRoot: project,
                 outputPath: path.join(directory, 'out'), sessionDate: setting.name, pythonExecutable: python,
                 specOracle: setting.specOracle, bugPatterns: setting.bugPatterns,
                 edgeVariants: 'off', callChecks: 'off', staticChecks: 'off', caseTableReview: 'off', qualityAnalyst: 'off',
@@ -50,7 +50,7 @@ test('source alternatives expose an inclusive endpoint error, retain normal test
             const source = `def within(amount, ceiling):\n    """${basis}"""\n    return amount ${inclusive ? '<=' : '<'} ceiling\n`;
             fs.writeFileSync(file, source, 'utf8');
             const attempts = new Map<string, number>();
-            const result = await runCaseTablePipeline({ filePath: file, funcName: 'within', projectRoot: project,
+            const result = await runCaseTablePipeline({ oracleRouting: 'all-rows', filePath: file, funcName: 'within', projectRoot: project,
                 outputPath: path.join(directory, 'out'), sessionDate: inclusive ? 'inclusive' : 'exclusive',
                 pythonExecutable: python, specOracle: 'auto', bugPatterns: 'auto', edgeVariants: 'off', callChecks: 'off',
                 staticChecks: 'off', caseTableReview: 'off', qualityAnalyst: 'off', log: () => {},

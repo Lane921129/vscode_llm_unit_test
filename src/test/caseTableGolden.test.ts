@@ -37,6 +37,7 @@ const scenarios: Array<{
     staticChecks?: 'auto' | 'off';
     specOracle?: 'auto' | 'off';
     bugPatterns?: 'auto' | 'off';
+    oracleRouting?: 'suspicious-first' | 'all-rows';
     replies: string[];
 }> = [
     {
@@ -122,7 +123,15 @@ const scenarios: Array<{
     }
     ,{
         name: 'bmi-bug-patterns', source: path.join(root, 'test', 'test_mut', 'bmi.py'), target: 'calculate_bmi',
-        specOracle: 'auto', bugPatterns: 'auto',
+        specOracle: 'auto', bugPatterns: 'auto', oracleRouting: 'all-rows',
+        replies: [[line({ scenario: '一般體重', category: 'normal', args: '(65, 170)' }),
+            line({ scenario: '肥胖', category: 'normal', args: '(90, 170)' }),
+            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })].join('\n')]
+    }
+    ,{
+        name: 'bmi-suspicious-first', source: path.join(root, 'test', 'test_mut', 'bmi.py'), target: 'calculate_bmi',
+        specOracle: 'auto', bugPatterns: 'auto', extendedVariants: 'auto', edgeVariants: 'auto', callChecks: 'auto',
+        oracleRouting: 'suspicious-first',
         replies: [[line({ scenario: '一般體重', category: 'normal', args: '(65, 170)' }),
             line({ scenario: '肥胖', category: 'normal', args: '(90, 170)' }),
             line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })].join('\n')]
@@ -138,7 +147,7 @@ for (const scenario of scenarios) {
             const file = path.join(project, path.basename(scenario.source));
             fs.copyFileSync(scenario.source, file);
             const replies = [...scenario.replies];
-            const result = await runCaseTablePipeline({ caseTableReview: scenario.caseTableReview ?? 'off',
+            const result = await runCaseTablePipeline({ oracleRouting: scenario.oracleRouting ?? 'all-rows', caseTableReview: scenario.caseTableReview ?? 'off',
                 edgeVariants: scenario.edgeVariants ?? 'off',
                 extendedVariants: scenario.extendedVariants ?? 'off',
                 callChecks: scenario.callChecks ?? 'off',
@@ -148,7 +157,8 @@ for (const scenario of scenarios) {
                 sessionDate: 'golden', pythonExecutable: python, specOracle: scenario.specOracle ?? 'off', qualityAnalyst: scenario.qualityAnalyst ?? 'off',
                 testFocus: scenario.testFocus,
                 requestModel: async (system, user) => {
-                    if (scenario.name === 'bmi-bug-patterns' && system.startsWith('You judge which')) { return '{"choice":"unspecified","basis":""}'; }
+                    if (scenario.bugPatterns === 'auto' && system.startsWith('You judge which')) { return '{"choice":"unspecified","basis":""}'; }
+                    if (scenario.oracleRouting === 'suspicious-first' && system.startsWith('You compare two calls')) { return '{"relation":"unspecified","basis":""}'; }
                     if (scenario.name === 'bmi-bug-patterns' && system.startsWith('You predict')) {
                         return JSON.stringify({ expect: user.includes('(65, 170)') ? "return (22.49, '健康體位')" : "return (31.14, '肥胖')", basis: '計算並回傳 BMI 指數與對應的體重狀態' });
                     }

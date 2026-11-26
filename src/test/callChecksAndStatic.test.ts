@@ -41,7 +41,7 @@ test('PR #24 callChecks detects repeatCall, argumentMutation, in-place suppressi
         ].join('\n'), 'utf8');
 
         // 1. repeatCall on stateful function -> needs-review (repeat-call), excluded from formal test
-        const r1 = await runCaseTablePipeline({
+        const r1 = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: src, funcName: 'stateful_inc', projectRoot: dir, outputPath: path.join(dir, 'out1'),
             sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'off', caseTableReview: 'off', qualityAnalyst: 'off',
@@ -57,7 +57,7 @@ test('PR #24 callChecks detects repeatCall, argumentMutation, in-place suppressi
         assert.notEqual(cc1.rows[0].repeatCall.first.value, cc1.rows[0].repeatCall.second.value);
 
         // 2. argumentMutation without in-place doc -> needs-review (argument-mutation)
-        const r2 = await runCaseTablePipeline({
+        const r2 = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: src, funcName: 'sneaky_sort', projectRoot: dir, outputPath: path.join(dir, 'out2'),
             sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'off', caseTableReview: 'off', qualityAnalyst: 'off',
@@ -70,7 +70,7 @@ test('PR #24 callChecks detects repeatCall, argumentMutation, in-place suppressi
         assert.equal(t2.rows[0].oracleSource, 'argument-mutation');
 
         // 3. argumentMutation WITH "in place" in docstring -> NOT marked needs-review
-        const r3 = await runCaseTablePipeline({
+        const r3 = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: src, funcName: 'documented_sort', projectRoot: dir, outputPath: path.join(dir, 'out3'),
             sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'off', caseTableReview: 'off', qualityAnalyst: 'off',
@@ -83,7 +83,7 @@ test('PR #24 callChecks detects repeatCall, argumentMutation, in-place suppressi
         assert.equal(t3.rows[0].status, 'test-passed');
 
         // 4. mockCalls records count and emits assert_called + call_count in formal test
-        const r4 = await runCaseTablePipeline({
+        const r4 = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: src, funcName: 'uses_helper', projectRoot: dir, outputPath: path.join(dir, 'out4'),
             sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'off', caseTableReview: 'off', qualityAnalyst: 'off',
@@ -113,7 +113,7 @@ test('PR #24 staticChecks writes static_findings.json and appends hints to final
             '    return len(bucket) + x',
             ''
         ].join('\n'), 'utf8');
-        const res = await runCaseTablePipeline({
+        const res = await runCaseTablePipeline({ oracleRouting: 'all-rows',
             filePath: src, funcName: 'bad_fn', projectRoot: dir, outputPath: path.join(dir, 'out'),
             sessionDate: '2026-11-24', pythonExecutable: python,
             specOracle: 'off', caseTableReview: 'off', qualityAnalyst: 'off',

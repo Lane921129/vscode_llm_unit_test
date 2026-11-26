@@ -16,7 +16,7 @@ export function optionalModelRequestFailure(error: unknown): string | undefined 
 
 export interface OptionalModelFailureRecord {
     rowId: string;
-    step: 'spec-prediction' | 'pairwise' | 'row-setup' | 'row-fix' | 'quality-analyst' | 'coverage-followup';
+    step: 'spec-prediction' | 'relation' | 'pairwise' | 'row-setup' | 'row-fix' | 'quality-analyst' | 'coverage-followup';
     reasonCode: string;
 }
 

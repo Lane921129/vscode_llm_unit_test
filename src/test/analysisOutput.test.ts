@@ -93,7 +93,7 @@ test('historical prepare drives ten fixed-reply targets into numbered folders re
             assert.ok(calls[target], target);
             batch.begin(id);
             let requests = 0;
-            const result = await runCaseTablePipeline({ filePath: path.join(prepared, file), funcName: target,
+            const result = await runCaseTablePipeline({ oracleRouting: 'all-rows', filePath: path.join(prepared, file), funcName: target,
                 projectRoot: prepared, outputPath: root, sessionDate: 'fixed', batchDirectory: directory, pythonExecutable: python,
                 specOracle: 'off', qualityAnalyst: 'off', caseTableReview: 'off', edgeVariants: 'off',
                 mutation: { engine: 'builtin', workers: 1, stageSeconds: 30 }, log: () => {},

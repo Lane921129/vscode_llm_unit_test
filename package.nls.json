@@ -71,5 +71,6 @@
   "contributes.configuration.properties.llmUnitTest.staticChecks.description": "v2 only: run AST-based static bug checks on the target function.",
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.0": "Enable static bug checks (default).",
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1": "Disable static bug checks.",
-  "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "v2 only: compare source alternatives using a specification-only A/B judge when specifications are available (auto); off disables comparisons."
+  "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "v2 only: compare source alternatives using a specification-only A/B judge when specifications are available (auto); off disables comparisons.",
+  "contributes.configuration.properties.llmUnitTest.oracleRouting.description": "v2 only: judge suspicious rows first (default), or use all rows for experimental comparison."
 }

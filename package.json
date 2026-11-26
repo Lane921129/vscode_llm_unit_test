@@ -197,6 +197,12 @@
             "%contributes.configuration.properties.llmUnitTest.edgeVariants.enumDescriptions.1%"
           ]
         },
+        "llmUnitTest.oracleRouting": {
+          "type": "string",
+          "enum": ["suspicious-first", "all-rows"],
+          "default": "suspicious-first",
+          "description": "%contributes.configuration.properties.llmUnitTest.oracleRouting.description%"
+        },
         "llmUnitTest.bugPatterns": {
           "type": "string",
           "enum": ["auto", "off"],

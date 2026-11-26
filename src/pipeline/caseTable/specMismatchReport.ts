@@ -86,12 +86,21 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         mdParts.push(formatStaticFindingsMarkdown(extras.staticFindings));
     }
     if (extras?.patternFindings) {
-        const supported = extras.patternFindings.findings.filter(finding => finding.decision === 'alternative-supported');
+        const supported = extras.patternFindings.findings.filter(finding => finding.decision === 'alternative-supported' && finding.edit);
         mdParts.push('## 建議修正 / Suggested changes', '',
             ...supported.flatMap(finding => [`### ${finding.rowId} · ${finding.patternId} · line ${finding.line}`, '',
-                `Before: ${cell(finding.before)}`, `After: ${cell(finding.after)}`, '',
+                `Before: ${cell(finding.before ?? '')}`, `After: ${cell(finding.after ?? '')}`, '',
                 ...finding.votes.map((vote, index) => `- Vote ${index + 1} (${vote.choice}): ${cell(vote.basis)}${vote.basisVerified ? '' : ' (unverified)'}`), '']),
             ...(supported.length ? [] : ['(none)']), '', 'See pattern_findings.json for all comparisons and the remaining budget.', '');
+        if (extras.patternFindings.routing === 'suspicious-first') {
+            mdParts.push('## 規格二選一 / Specification comparisons', '',
+                `Groups: ${extras.patternFindings.usedGroups}/${extras.patternFindings.budget}; unjudged: ${extras.patternFindings.unjudgedGroups}.`, '',
+                ...extras.patternFindings.findings.flatMap(finding => [`### ${finding.rowId} · ${finding.source} · ${finding.decision}`, '',
+                    `Observed: ${cell(finding.originalActual.kind + ' ' + finding.originalActual.value)}`,
+                    `Alternative: ${cell(finding.candidateActual.kind + ' ' + finding.candidateActual.value)}`,
+                    `Votes: observed ${finding.observedVotes}, alternative ${finding.alternativeVotes}.`,
+                    ...finding.votes.map((vote, index) => `- Vote ${index + 1}: ${vote.choice}; ${cell(vote.basis)}${vote.basisVerified ? '' : ' (unverified)'}`), '']));
+        }
     }
     fs.writeFileSync(path.join(directory, 'spec_mismatch.md'), mdParts.join('\n'), 'utf8');
     let testFile: string | null = null;

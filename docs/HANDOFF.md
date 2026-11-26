@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**2026-11-25 最新授權**：使用者核准「本機合併，接續 PR25」。PR23 實作提交 `b5edbc5` 已以 `dab047d` 合併到本機 `lane_edition`，目前在 `pr/25-suspicious-first`；PR24 已包含於基底，沒有重做。仍遵守「先保留本機提交，驗收後再 push」，本次不 push，也不自行合併 PR25。以下較舊「PR23 尚未核准合併」說明只保留作歷史。
+
 - **執行計畫**：`docs/三週改版架構_2026_11_04.md`（第 0 節：規則；第 9 節：PR 清單）
 - **已被取代**：`docs/重構與改善計畫_2026_11_04.md`，只保留其中的 golden 安全網
 - **分支**：主線是 `lane_edition`。每個 PR 開一個分支 `pr/NN-簡短名稱`；PR #1 沿用 `codex/pr1-regression-baseline`
@@ -147,16 +149,49 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 | 19 | 目標清單匯入路徑、開始測試不再隱性跑整個資料夾、單檔勾選、全部清空 | 實作完成；VM 非正式驗證通過，**待使用者 Windows 執行 `log\pr19-windows-verify.cmd`**；未合併、未 push | `pr/19-target-selection`（基底 a16a925） | 2026-11-18 Claude Code |
 | 21 | 429／503 退避加長（Retry-After、5／10／20 秒、最多 4 次）、v2 規格預測與其他選用模型請求失敗只影響該列或該輪 | **已驗收並合併至主線（1001e7f）** | `lane_edition` | 2026-11-21 Claude Code |
 | 22 | 常見遺忘邊界清單、docstring 範例、關係比對與逐列偵測評估 | 已合併主線（`28224f9`，為目前基底祖先），歷史階段記錄保留於下方 | `lane_edition` | 2026-11-25 Codex 核對 Git |
-| 23 | 固定 20 種 SStuB 模式、受控差異與規格二選一 | 實作及驗證完成，可送驗收；原完整入口中斷後補齊測試檔案覆蓋，既有失敗保留，新增未解決回歸 0；不 push | `pr/23-bug-patterns`（基底 `f5ad845`） | 2026-11-25 Codex |
+| 23 | 固定 20 種 SStuB 模式、受控差異與規格二選一 | 使用者核准本機合併，`b5edbc5` 已以 `dab047d` 合併主線；未 push | `lane_edition` | 2026-11-25 Codex |
 | 24 | 擴充輸入、呼叫／靜態檢查、防護候選 | 已合併主線（`f5ad845`）；本輪補齊原先缺少的中英文側欄設定 | `lane_edition`／介面補充在 PR23 | 2026-11-25 Codex 核對 Git |
-| 25 | 可疑列優先判定與共享二選一預算 | 尚未開始：新規格要求 PR23 先合併 `lane_edition`，待 PR23 使用者驗收 | 未建立 | 2026-11-25 Codex |
+| 25 | 可疑列優先判定與共享二選一預算 | 實作及驗證完成，可送驗收；既有失敗保留，新增回歸 0。僅本機提交，未合併／push | `pr/25-suspicious-first`（基底 `dab047d`） | 2026-11-26 Codex |
 | 20 | 結果資料夾流水號、舊結果相容讀取 | 完成，Windows 指定回歸通過，待使用者驗收；未合併／push | `pr/20-readable-folders`（基底 6961ceb） | 2026-11-19 Codex |
 
 評估集以架構文件 6.1 節為準：BMI、add、markupsafe、validators、learn-python、bottle、車輛管理主程式（排除副本與 `old backup/`）。
 
 ---
 
-## 2. PR #23 SStuB 候選與規格二選一（最新）
+## 2. PR #25 可疑列優先與請求統計（最新）
+
+- **基底／分支**：`dab047d`／`pr/25-suspicious-first`；本機提交後等待使用者驗收，不 push。
+- **實作**：`oracleRouting.ts` 依 SStuB／guard 差異、單票關係、單票值預測分流；`patternSource.ts` 共用候選快取與來源綁定差異工具；`pairwiseVoting.ts` 共用既有提示與 A/B/A，任何原版票即停。16 組預算、同列同結果去重與關係 12 列上限都跨補測共用；新路由不產生 `prediction-unstable`。`all-rows` 保留 PR23 行為。
+- **可追溯性**：`pattern_findings.json` 保存三種來源與各票規格依據、具體未判組數；未詢問的關係／值預測列另列，避免捏造未知替代組數。`modelRequestSteps.ts` 的九類請求計數寫入結果與報告；評估平均值相容舊總數，缺少紀錄標未知。介面雙語、設定保存及執行中拒絕變更已接妥。
+- **規則與數據**：見 `docs/可疑列優先流程.md`。固定回覆 BMI 40→17 次請求、玩具模組 37→21 次，結果及實測分數相同。BMI 60% 行、50/96 突變；玩具模組 100% 行、2/3 突變，皆 usable，非 quality-passed。新 golden 啟用 spec／bugPatterns／edge／extended／callChecks，27 列、96 個 builtin 突變實跑、63 個 killed；既有 golden 不改。
+- **解讀與範圍**：第三來源依規格原文排除 Analyst 與 docstring 列，變化列只走關係路徑。提示詞與 `mutation_operators_v3.py` 零變更；不修改規劃文件、`.codex/`、`.aoci/` 或正式 AOCI 索引。沒有呼叫真實模型，不能將固定回覆結果當成小模型／DGX／實驗室泛化驗收。
+- **正式相關驗證（2026-11-26）**：`npm run test:related` 實跑 6 個 Node 檔、4 個 Python 檔，Node **39/39**、Python **33/33** 通過，沒有跳過。包含三種路由來源、64 種三票組合等價性、16 組共享預算、guard 排序、單票／未知比較、無獨立規格分流、持久化、介面、統計、防洩題與真實 Python／coverage／突變。BMI／玩具對照及無規格函式都實際執行；不是只列出測試計畫。
+- **完整驗證**：`npm run test:full` 完成 316 個 Node 檔，**2,032 案：2,012 通過、18 失敗、2 跳過**，入口退出 1。18 個失敗是下表原有的 15 個葉測試及 3 個父案例；與 `dab047d` 獨立基線逐案比對，失敗清單與葉測試的 code／actual／expected／operator 全相同，**新增失敗 0**。入口因既有 Node 失敗停止後續步驟，因此另行實跑全部 73 個 Python 檔：**1,032 案，2 個既有錯誤、6 跳過**；基線 **1,030 案，同樣 2 錯誤、6 跳過**，本次新增的 2 個平均值測試通過。
+- **驗證順序與限制**：完整測試啟動後的最小補修（無規格分流、未知比較及持久化／介面回歸）以正式 related 入口重新編譯重驗；上列完整與相關數字分列，不宣稱全量入口全通過。v2 golden **9/9**（舊 8＋新 1）及 v1 golden 的五條公開命令路徑與正規化測試通過；既有 golden 零差異。TypeScript、lint、生產建置、Webview 語法、差異格式、追蹤檔及歷史密鑰掃描通過。未執行另外的 VS Code／Mocha 宿主套件或真實模型驗收。
+- **原始證據**：忽略追蹤的本機日誌 `log/pr25-full-verification.txt`、`pr25-python-full.txt`、`pr25-final-related.txt`、`pr25-failure-comparison.json`、`pr25-failure-diagnostics.json` 與 `pr25-routing-{bmi,toy}.json`。基線完整 Python 與指定 Node 日誌在基線 checkout 的 `log/`。工作樹、提示與保護資產零差異檢查另於提交前執行；本次提交可用 `git show --stat HEAD` 檢閱。
+- **基線**：獨立 `dab047d` checkout 在 `D:\read\專題\test\b25-base-1125`（僅本機驗證資產，不可作測試依賴）。本輪重跑既有失敗的 10 個 Node 測試檔；前輪 `f5ad845` 的既有失敗證據仍保留，不覆寫。
+- **AOCI 待辦**：本次壓縮恢復後已載入 14 塊、373 條完整內容，但交付確認未成立；第二次確認遭自動審核拒絕，理由為先前狀態 deferred／invalid、host delivery incomplete，不能直接重送。已停止該確認操作，依原始碼與測試繼續工作，未宣稱當前系統認知已通過校驗。依 PR 範圍不執行維護寫入；正式索引與目前來源差異仍待獨立授權工作處理。
+
+### PR25 基線失敗清單
+
+`dab047d` 的 Node 指定基線：10 檔、40 案，22 通過、18 失敗；其中 15 個葉測試與 3 個父案例。這些既有失敗不在 PR25 擴充範圍內，未放寬 assertion 或品質政策。
+
+| 測試檔 | 葉測試失敗項目 |
+| --- | --- |
+| `bmiFocusedExpansionIntegration.test.ts` | 真實 Mutatest 種子＋補測；修改已通過種子時應提早拒絕（2 案） |
+| `bmiPreservationIntegration.test.ts` | Reviewer 修復／Tier 回退保留精確斷言 |
+| `mutationImprovementIntegration.test.ts` | AI 邊界改善、回退歷程與各輪突變批准 |
+| `numericSkillIntegration.test.ts` | AI 種子修訂及審查後真實突變 |
+| `parameterFixturePipelineIntegration.test.ts` | 物件缺口觀測、補測、實跑與突變 |
+| `reviewerDemoIntegration.test.ts` | 無效審查阻擋及品質 finding 後新批准 |
+| `roleOrchestratorIntegration.test.ts` | 量測品質交給 Writer 並以 Python 突變驗改善 |
+| `stopPolicy.test.ts` | `HTTP retries and exhausted HTTP transport do not charge the model failure allowance`；既有案例仍預期 3 次，現行暫時性 HTTP 政策執行 4 次 |
+| `writerOutputRecoveryIntegration.test.ts` | `repeat-length`、`measured-too-slow`、`qualification-consumed-retry`（3 案） |
+| `writerRevisionOutputIntegration.test.ts` | `stop`、`length`、`multi-finding`（3 案） |
+
+Python 原有 Git 整合錯誤：`SecretScanTests.test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy`、`HistoricalBugMiningTests.test_real_git_history_filters_messages_files_format_and_optimization`。完整套件中呼叫 Git 失敗；獨立工作樹／歷史密鑰掃描通過，未改 Git 全域政策。
+
+## 2. PR #23 SStuB 候選與規格二選一（歷史）
 
 - Agent：Codex，Windows 原生。基底／HEAD 起點 `f5ad845`，保留原有六份未追蹤 PR23 草稿後續修，沒有 reset／clean／覆蓋既有修改。原 PR24 內容已合併，只補設定介面。
 - 接點：`runRowStage.ts` 新增整批 capture 後的 `decideCapturedRows`；`bugPatterns.ts` 先沿用原值預測，再一次生成前 60 個來源候選、同程序差異執行、以三票規格二選一更新判定。關閉或無規格時走原逐列路徑。coverage／存活突變補列重用同一 session 的 12 組額度，不重置。
