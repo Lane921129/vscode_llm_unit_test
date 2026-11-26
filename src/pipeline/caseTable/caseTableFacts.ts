@@ -34,6 +34,8 @@ export interface CaseTableFacts {
     parameters: CaseTableParameter[];
     returns: string | null;
     docstring: string | null;
+    comments: string[];
+    commentsTruncated: boolean;
     branches: CaseTableBranch[];
     raises: string[];
     dependencies: CaseTableDependency[];
@@ -71,5 +73,12 @@ export function readCaseTableFacts(stdout: string): CaseTableFacts {
             throw new Error('case-table-facts-malformed: dependency');
         }
     }
-    return value as CaseTableFacts;
+    if (facts.comments !== undefined && (!Array.isArray(facts.comments) || !facts.comments.every(item => typeof item === 'string')
+        || (facts.comments as string[]).reduce((sum, item) => sum + Array.from(item).length, 0) > 600)) {
+        throw new Error('case-table-facts-malformed: comments');
+    }
+    if (facts.commentsTruncated !== undefined && typeof facts.commentsTruncated !== 'boolean') {
+        throw new Error('case-table-facts-malformed: commentsTruncated');
+    }
+    return { ...value as CaseTableFacts, comments: facts.comments as string[] ?? [], commentsTruncated: facts.commentsTruncated === true };
 }

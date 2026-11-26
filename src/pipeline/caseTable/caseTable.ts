@@ -7,6 +7,7 @@
  */
 
 import { TestFocus } from '../testFocus';
+import type { BasisSource } from './specSources';
 
 export const CASE_TABLE_VERSION = 'case-table-v1';
 
@@ -18,7 +19,7 @@ export type CaseCategory = typeof CASE_CATEGORIES[number];
 
 export const CASE_ORIGINS = ['analyst', 'reviewer', 'quality-analyst', 'variant', 'docstring-example'] as const;
 export type CaseOrigin = typeof CASE_ORIGINS[number];
-export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception', 'repeat-call', 'argument-mutation', 'pattern-fix', 'relation-pairwise', 'prediction-pairwise', 'user'] as const;
+export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception', 'repeat-call', 'argument-mutation', 'pattern-fix', 'relation-pairwise', 'prediction-pairwise', 'user', 'mutant-pairwise'] as const;
 export type SpecMismatchSource = typeof SPEC_MISMATCH_SOURCES[number];
 export const EXPECTED_SOURCES = ['spec', 'observed'] as const;
 export type ExpectedSource = typeof EXPECTED_SOURCES[number];
@@ -55,6 +56,7 @@ export interface CaseOutcome {
 export interface CasePrediction extends CaseOutcome {
     basis: string;
     basisVerified: boolean;
+    basisSource?: BasisSource;
 }
 
 export interface CaseExpected extends CaseOutcome {
@@ -84,6 +86,7 @@ export interface CaseRow {
     expected?: CaseExpected;
     oracleStatus?: OracleStatus;
     oracleSource?: SpecMismatchSource;
+    commentBased?: boolean;
     status: CaseRowStatus;
     /** Reason code when the row is invalid or failed. */
     reason?: string;

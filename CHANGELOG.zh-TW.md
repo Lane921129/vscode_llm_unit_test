@@ -2,6 +2,65 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-26 PR #25c 第 2 項（核准候選 golden）
+
+- 依使用者追加裁決，僅重錄 `bmi-bug-patterns`、`bmi-suspicious-first`、`bmi-comment-spec`。使用 `UPDATE_CASE_TABLE_GOLDEN=1`，先嚴格比對禁止變動欄位才寫入；QA auto 與 32cc7fb 保留。
+- 三份共 61 處統計／finding 選列／純新增等效清單欄位差異；判決、請求數、測資、測試檔、突變計數與分數完全相同，其餘 12 份 golden 零差異。重錄 3／3 通過；逐欄原值→新值、造成項目，以及 32cc7fb 原已核准的 22 處差異，均列於 `docs/PR25c_收尾結報_2026_11_26.md` 與本提交訊息。
+- 完整 Node 2065 案：2025 pass、38 fail、2 skipped；主線 2042 案／40 fail，新增失敗 0、兩案轉為通過。兩個同名診斷差異已核對為暫存路徑／時間／run ID／fixture 路徑雜湊，沒有新增非暫態原因。全份 golden 套件 21／21，涵蓋 15 份快照。
+- Python 全套 1038 案，2 個與主線相同的 Git 環境錯誤、6 skipped；允許 Git 的相同環境下，兩案在本分支與主線重跑各 2／2 通過，未改全域 Git 政策。型別、lint、建置、完整歷史密鑰掃描與 diff 檢查通過；full 仍因既有 Node 失敗回傳非零，後段檢查另行執行，沒有宣稱整套全綠。
+
+## 2026-11-26 PR #25c 第 4 項（BMI 示範與等效候選）
+
+- 修正跨列結果合併的誤消耗：候選在 C2 與另一候選同結果，不代表該另一候選在 C3 合併的新候選已被判過。保留稀疏優先、同數量依 rank、單候選只選一列與既有 16 組預算。
+- 依使用者裁決，不新增比較運算子優先或示範特例。finding 的 `equivalentCandidates` 保存同列同結果的其餘候選 id／patternId／line／before／after；規格不符報告及 mismatch 確認清單同步呈現，明示僅為已測列的結果相同。
+- 指定 BMI 副本／R1／四列的固定回覆整合通過：C3 為 spec-mismatch，代表仍是 rank 7 的 P124，等效清單包含 P82 的 `bmi <= 24 → bmi < 24`。保留 3 個正式通過測試，行覆蓋 60%、突變分數 58.33%，不宣稱高品質達標。完整輸出節錄在 `docs/validation/PR25c_BMI_demo_2026_11_26/`。
+- 相關 Node 39／39 通過（包含完整人工確認迴圈）、型別與相關 lint 通過；完整驗證另列於本次收尾結報。提示詞與突變引擎不變。
+
+## 2026-11-26 PR #25c 第 3 項（確認迴圈與建議修正）
+
+- 確認 PR26 需求寫回及重新讀取正常；失敗根因是展示測試預期逐列值裁判，卻沿用 suspicious-first 預設且關閉 bugPatterns。依使用者明確允許，第二、三次執行明確選 all-rows，保留所有斷言；第三次同一路由的零裁判請求因此真正驗證人工判決沿用。
+- 修正確認清單讀取目前 `decision=alternative-supported` 的 finding 契約，保留舊 `verdict=candidate` 相容；一般 pattern-fix 與 mutant-pairwise 的實際碼差都能附入 mismatch 建議。
+- 完整確認迴圈與路由相關 Node 31／31 通過，包含需求裁判、人工判決、規格差異測試產物與目前 finding schema。未改提示詞或預設裁判路由，也未刪除／放寬既有斷言。
+
+## 2026-11-26 PR #25c 第 1 項（200 候選、按模式輪流取）
+
+- 依使用者新授權，SStuB 正式預設與 TS 呼叫／回報檢查上限由 60 改為 200；guard 保留 12。AST 去重仍先保留既有 rank 優先的轉換歸屬，再按 patternId 輪流取，每輪每模式一個；模式按 rank，模式內維持 line／column／transform 順序。
+- 不改其他生成規則、提示詞或突變引擎。新增超過 200 個 rank 1 的壓力情境，確認 rank 14 仍入選、排序穩定，並驗證 TS 的 200／201 接受及拒絕與 guard 12。
+- Python 候選 12／12、隔離差異 6／6、Node 路由相關 31／31 通過；型別通過。golden 先擷取候選提案並檢查差異範圍，尚未更新。
+
+## 2026-11-26 PR #25b golden（依核准開啟 QA，獨立更新）
+
+- 使用者核准 `bmi-suspicious-first` 明確開啟 Quality Analyst，新增三個固定補列及必須產生 QA 列的斷言。註解模式維持 off；只更新此份舊 golden。
+- 相對 `6919ae2` 共 22 處欄位／新增列差異：第 1、2 項調整 15 個 finding 的選列、差異候選數 62→61、未判組數 697→23；核准的第 4 項情境增加模型請求 49→52、列數 27→30 與 C28～C30。三列均是 `capture-failed/survivor-row-indistinguishable`，其 actual、expected、oracleStatus、testMethod 均 null。
+- 原有 27 列、所有判決值、測試檔與突變計數／分數不變。逐欄原值→新值與來源節次完整列於此獨立提交訊息；第 1／2 項已各以獨立 checkout 實跑比對。`bmi-bug-patterns` 的兩處統計差異仍待另一裁決，未更新該檔。
+- 更新後的 QA golden 重跑 1／1 通過，確實執行 Python、coverage 與 builtin 突變；型別與相關 lint 通過。此為固定回覆流程回歸，三個未能區分突變體的補列沒有算成品質改善。
+
+## 2026-11-26 PR #25b 第 4 項（活突變體補列二選一）
+
+- suspicious-first 的 Quality Analyst 補列在真實雙觀測完成後，直接以原版與活突變體結果沿用既有二選一提示、A/B/A 交替、原版票提早停止與替代至少兩票／原版零票門檻；新來源 `mutant-pairwise` 另計組數，不耗 16 組來源候選預算，也不重跑 SStuB。
+- 突變體勝出時排除於正式測試，另產生規格差異測試；保留該突變的原始碼改動（或正確來源行及 from/to fallback），輸出 finding、報告及 PR26 mismatch 的建議修正。原版勝出／無規格仍用原版結果，且只在原有突變分數改善時保留；all-rows 行為不變。
+- 相關路由與註解回歸 29／29；固定模型回覆、真實 Python／coverage／builtin 突變四路徑 4／4 通過。確認 16 組耗盡仍可比較、fallback 行號與 Unicode、規格差異測試與確認清單內容。未改算子、其他角色提示、setup／Bug Fixer 限制或 3／6 次迴圈上限。
+
+## 2026-11-26 PR #25b 第 3 項（註解作為第二順位規格）
+
+- 靜態 facts 用 tokenize 擷取目標行範圍註解，排除可解析的程式敘述、工具指令與空內容，依序保留至 600 個 Unicode 字元並記錄截斷。新增 `commentSpec=auto|off`（預設 auto），設定、側欄與中英文同步。
+- 僅在註解非空時套用使用者逐字核准的三處提示增補，值預測／二選一／關係提示與補正共用；`off` 的三份完整提示與主線 `6919ae2` 基準逐字相同。來源程式碼、草稿不進入規格裁判。
+- 各票保存可核對的 `basisSource`（docstring、requirement、comment）；未核實的來源不猜填。任一註解票即保留列的 `commentBased`，包含後續請求失敗。報告標示註解依據，評估工具並列含註解與排除註解的列層偵測率。
+- PR26 僅調整草稿的「沒有註解」判斷為篩選後 facts；`off` 保留舊判斷。新增 `bmi-comment-spec` 假模型 golden，實跑 coverage 與 builtin 突變；其他舊 golden 未更新。
+- 相關 Node 36／36、既有回歸 9／9、facts Python 9／9、評估 Python 17／17；型別、相關 lint、Webview 語法通過。側欄／PR26 檢查 21 通過、1 個確認需求後的 Oracle 請求斷言失敗，另以主線比對，不把局部結果當成全量通過或實模型驗收。
+
+## 2026-11-26 PR #25b 第 2 項（連續比較候選）
+
+- SStuB 對連續比較的每個運算子及其左右運算元分別建立單點候選，左右交換仍僅適用單一比較。既有目錄 rank、排序、limit 與其他轉換規則不變。
+- 連續比較使用原始 UTF-8 位置與 token 定位改寫，`before`／`after` 保存實際改動的完整來源行，保留多行比較中的註解、縮排、Unicode、CRLF 與同列其他敘述。
+- 候選生成 11 案、真實隔離差異 6 案通過；完整驗證與 golden 比對在四項整合後統一記錄，不代表實際模型驗收。
+
+## 2026-11-26 PR #25b 第 1 項（依差異列數排序、每候選只判一列）
+
+- 可疑列路由先逐個原始候選統計不同結果的列數，由少到多、再依既有目錄 rank 選取；同列數的 guard（rank 21）排在 SStuB 之後。每候選只挑第一個不同列，Analyst 優先、docstring 次之，變化列最後，同類維持原列順序。
+- 差異工具在單列合併的 `mergedCandidateIds` 共用一次判定；保留各候選跨列的實際差異數，避免把單列結果巧合誤當全域等價而淹沒稀疏候選。選過的候選跨補列不重問，finding 新增 `differingRows`。16 組上限、三票門檻與 all-rows 行為不變。
+- 補充稀疏／廣泛差異、合併、排序、選列與跨補列回歸。Oracle 的無規格專項測試明確關閉 PR26 的獨立草稿功能；未改 PR26 產品程式。唯一可更新的 suspicious-first golden 待四項整合後另作獨立快照提交，其餘 golden 不變。
+
 ## 2026-11-26 PR #25（可疑列優先與請求統計）
 
 - 新增 `oracleRouting=suspicious-first|all-rows`，預設可疑列優先；設定、側欄與中英文同步，執行中拒絕變更。`all-rows` 保留 PR23 原行為，既有測試明確指定對照路由，舊 golden 不更新。

@@ -4,7 +4,7 @@ import { createHash } from 'crypto';
 import { PairwiseChoice } from '../../roles/specOracle';
 import { CaseOutcome, CaseRow } from './caseTable';
 import { CapturedCase, RowDecision, observedExpectation } from './runRowStage';
-import { SpecSources } from './specSources';
+import { BasisSource, SpecSources } from './specSources';
 import { optionalModelRequestFailure, OptionalModelFailureRecord } from './optionalModelFailure';
 import { createPatternSource } from './patternSource';
 import { collectPairwiseVotes } from './pairwiseVoting';
@@ -15,20 +15,29 @@ export interface PatternCandidate {
     id: string; patternId: string; rank: number; transform: string; line: number;
     before: string; after: string; source: string;
 }
+export type EquivalentCandidate = Pick<PatternCandidate, 'id' | 'patternId' | 'line' | 'before' | 'after'>;
+export function otherEquivalentCandidates(candidates: readonly PatternCandidate[], representativeId: string): EquivalentCandidate[] {
+    return candidates.filter(candidate => candidate.id !== representativeId)
+        .map(({ id, patternId, line, before, after }) => ({ id, patternId, line, before, after }));
+}
 export interface PatternDifference {
     candidateId: string; rowId: string; originalActual: CaseOutcome; candidateActual: CaseOutcome; mergedCandidateIds: string[];
 }
 export interface PairwiseVote {
     choice: PairwiseChoice; basis: string; basisVerified: boolean; observedPosition: 'A' | 'B';
     supports: 'observed' | 'alternative' | 'neither';
+    basisSource?: BasisSource;
 }
 export interface PatternFinding {
     rowId: string; candidateId?: string; patternId?: string; rank?: number; line?: number; before?: string; after?: string;
     edit?: SourceEdit; originalActual: CaseOutcome; candidateActual: CaseOutcome; mergedCandidateIds?: string[];
-    source?: 'pattern-fix' | 'relation-pairwise' | 'prediction-pairwise';
+    source?: 'pattern-fix' | 'relation-pairwise' | 'prediction-pairwise' | 'mutant-pairwise';
     votes: PairwiseVote[]; observedVotes: number; alternativeVotes: number;
     decision: 'alternative-supported' | 'observed-supported' | 'observed-preferred' | 'inconclusive' | 'request-failed';
     priorStatus?: CaseRow['oracleStatus']; resultStatus?: CaseRow['oracleStatus']; reasonCode?: string;
+    differingRows?: number;
+    /** Same outcome on this tested row only; not a proof of program equivalence. */
+    equivalentCandidates?: EquivalentCandidate[];
 }
 export interface PatternFindingsReport {
     version: 'pattern-findings-v1'; candidateCount: number; distinguishableCandidates: number;
@@ -36,6 +45,7 @@ export interface PatternFindingsReport {
     routing?: 'suspicious-first';
     skippedSourceRows?: { relation: number; prediction: number };
     relationCheckedRows?: number;
+    mutantGroups?: number;
 }
 export interface PatternOptions {
     file: string; target: string; source: string; directory: string; spec: SpecSources;
@@ -93,7 +103,7 @@ export function createPatternDecider(options: PatternOptions) {
         if (!cases.length) { return decisions; }
         const groups = await source.differences(cases);
         report.candidateCount = source.candidateCount;
-        for (const { candidate, difference: diff, item } of groups) {
+        for (const { candidate, candidates, difference: diff, item } of groups) {
             const key = JSON.stringify([diff.rowId, diff.candidateActual]);
             if (seen.has(key)) { continue; }
             seen.add(key);
@@ -102,6 +112,7 @@ export function createPatternDecider(options: PatternOptions) {
             const prior = decisions.get(diff.rowId) ?? observedExpectation(item.row, item.capture);
             const finding: PatternFinding = { ...diff, patternId: candidate.patternId, rank: candidate.rank,
                 line: candidate.line, before: candidate.before, after: candidate.after, edit: sourceEdit(options.source, candidate.source),
+                equivalentCandidates: otherEquivalentCandidates(candidates, candidate.id),
                 votes: [], observedVotes: 0, alternativeVotes: 0, decision: 'inconclusive', priorStatus: prior.row.oracleStatus };
             try {
                 await collectPairwiseVotes(options, item.row, diff.originalActual, diff.candidateActual, finding.votes);
@@ -122,6 +133,10 @@ export function createPatternDecider(options: PatternOptions) {
                 finding.decision = 'request-failed';
                 finding.reasonCode = reasonCode;
                 requestFailures.push({ rowId: item.row.id, step: 'pairwise', reasonCode });
+            }
+            if (finding.votes.some(vote => vote.basisSource === 'comment')) {
+                const next = decisions.get(item.row.id)!;
+                decisions.set(item.row.id, { ...next, row: { ...next.row, commentBased: true } });
             }
             report.findings.push(finding);
             report.distinguishableCandidates = source.distinguishableCandidates;

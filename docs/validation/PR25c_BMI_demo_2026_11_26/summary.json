@@ -1,0 +1,118 @@
+{
+  "candidateCount": 141,
+  "repairId": "P82",
+  "differingRows": 1,
+  "representativeId": "P124",
+  "findingIndex": 1,
+  "modelRequests": 35,
+  "mutation": 58.333333333333336,
+  "mismatch": {
+    "id": "4a41c4c702c4ac8c",
+    "type": "mismatch",
+    "status": "open",
+    "targetFile": "bmi.py",
+    "funcName": "calculate_bmi",
+    "targetDirectory": "<demo>/bmi/calculate_bmi",
+    "rowId": "C3",
+    "call": {
+      "args": "(69.36, 170)",
+      "kwargs": "{}"
+    },
+    "callDisplay": "(69.36, 170) {}",
+    "originalActual": {
+      "kind": "return",
+      "value": "(24.0, '健康體位')"
+    },
+    "specExpected": {
+      "kind": "return",
+      "value": "(24.0, '體重過重')"
+    },
+    "oracleSource": "pattern-fix",
+    "bases": [],
+    "suggestedFix": {
+      "line": 16,
+      "before": "    elif 18.5 <= bmi <= 24:",
+      "after": "    elif 18.5 <= bmi <= (23):",
+      "patternId": "change-numeric-literal"
+    },
+    "equivalentCandidates": [
+      {
+        "id": "P63",
+        "patternId": "change-identifier-used",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif 18.5 <= (weight_kg) <= 24:"
+      },
+      {
+        "id": "P20",
+        "patternId": "change-unary-operator",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif (not 18.5 <= bmi <= 24):"
+      },
+      {
+        "id": "P64",
+        "patternId": "change-binary-operand",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif 100 <= bmi <= 24:"
+      },
+      {
+        "id": "P70",
+        "patternId": "change-identifier-used",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif 18.5 <= (height_cm) <= 24:"
+      },
+      {
+        "id": "P75",
+        "patternId": "change-binary-operator",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif 18.5 >= bmi <= 24:"
+      },
+      {
+        "id": "P82",
+        "patternId": "change-binary-operator",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif 18.5 <= bmi < 24:"
+      },
+      {
+        "id": "P85",
+        "patternId": "change-binary-operand",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif 18.5 <= bmi <= 2:"
+      },
+      {
+        "id": "P120",
+        "patternId": "change-numeric-literal",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif (185.0) <= bmi <= 24:"
+      },
+      {
+        "id": "P122",
+        "patternId": "change-numeric-literal",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif (1850.0) <= bmi <= 24:"
+      },
+      {
+        "id": "P127",
+        "patternId": "change-numeric-literal",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif 18.5 <= bmi <= (2.4):"
+      },
+      {
+        "id": "P129",
+        "patternId": "change-numeric-literal",
+        "line": 16,
+        "before": "    elif 18.5 <= bmi <= 24:",
+        "after": "    elif 18.5 <= bmi <= (0.24):"
+      }
+    ]
+  }
+}

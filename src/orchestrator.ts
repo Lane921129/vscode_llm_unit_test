@@ -1941,6 +1941,7 @@ async function executeSingleFileAnalysis(params: AnalysisParams, log: (text: str
             staticChecks: config.get<string>('staticChecks', 'auto') === 'off' ? 'off' : 'auto',
             bugPatterns: config.get<string>('bugPatterns', 'auto') === 'off' ? 'off' : 'auto',
             oracleRouting: config.get<string>('oracleRouting', 'suspicious-first') === 'all-rows' ? 'all-rows' : 'suspicious-first',
+            commentSpec: config.get<string>('commentSpec', 'auto') === 'off' ? 'off' : 'auto',
             mutation: { engine: params.mutationEngine, workers: params.mutationWorkers, stageSeconds: normalizeExecutionSettings(params).mutpyTimeout },
             postMessage: message => { void sidebarProvider.webview?.postMessage(message); },
             requestModel: (system, user, options) => requestLlmApi(options?.temperature === undefined ? params

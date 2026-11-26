@@ -1,0 +1,54 @@
+{
+  "spec": {
+    "signature": "limit(value, high=10)",
+    "docstring": "Return at most high.",
+    "annotations": [],
+    "returns": null,
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Keep high inclusive."
+      }
+    ],
+    "comments": []
+  },
+  "row": {
+    "id": "C1",
+    "origin": "analyst",
+    "scenario": "equal",
+    "category": "boundary",
+    "call": {
+      "args": "(10,)",
+      "kwargs": "{}"
+    },
+    "mocks": [],
+    "status": "captured"
+  },
+  "variant": {
+    "id": "C2",
+    "origin": "variant",
+    "scenario": "equal",
+    "category": "boundary",
+    "call": {
+      "args": "(11,)",
+      "kwargs": "{}"
+    },
+    "mocks": [],
+    "status": "captured",
+    "parentRowId": "C1"
+  },
+  "prompts": {
+    "value": {
+      "system": "You predict what a Python function should do according to its specification.\nYou cannot see the implementation. Use only the docstring, type annotations and requirements given.",
+      "user": "Function: limit(value, high=10)\n\nDocstring:\nReturn at most high.\n\nType annotations:\n(none)\n\nRequirements:\nR1: Keep high inclusive.\n\nCall: limit(10)\nMocked dependencies:\n(none)\n\nAnswer with one JSON object on one line:\n- \"expect\": \"return <Python literal>\" or \"raise <ExceptionName>\"\n- \"basis\": copy word for word one passage from the docstring or from a single requirement that decides the answer; do not reword or combine sentences\nExample:\n{\"expect\":\"return 10\",\"basis\":\"Values above high are clamped to high.\"}\nOutput only that one JSON line."
+    },
+    "pair": {
+      "system": "You judge which of two possible outcomes of a Python function call its specification requires.\nYou cannot see the implementation. Use only the docstring, type annotations and requirements given.",
+      "user": "Function: limit(value, high=10)\n\nDocstring:\nReturn at most high.\n\nType annotations:\n(none)\n\nRequirements:\nR1: Keep high inclusive.\n\nMocked dependencies:\n(none)\n\nCall: limit(10)\nOutcome A: return 10\nOutcome B: return 9\n\nWhich outcome does the specification require?\nAnswer with one JSON object on one line:\n- \"choice\": \"A\", \"B\", \"either\", or \"unspecified\"\n- \"basis\": copy word for word one passage from the docstring or from a single requirement that decides the answer (use \"\" only when choice is \"either\" or \"unspecified\"); do not reword or combine sentences\nExample:\n{\"choice\":\"B\",\"basis\":\"Values above high are clamped to high.\"}\nOutput only that one JSON line."
+    },
+    "relation": {
+      "system": "You compare two calls to a Python function according to its specification.\nYou cannot see the implementation. Use only the docstring, type annotations and requirements given.",
+      "user": "Function: limit(value, high=10)\n\nDocstring:\nReturn at most high.\n\nType annotations:\n(none)\n\nRequirements:\nR1: Keep high inclusive.\n\nOriginal call: limit(10)\nVariant call: limit(11)\nMocked dependencies:\n(none)\n\nAccording to the specification, should the two calls produce the same outcome or different outcomes?\nAnswer with one JSON object on one line:\n- \"relation\": \"same\", \"different\", or \"unspecified\"\n- \"basis\": copy word for word one passage from the docstring or from a single requirement that decides the answer (use \"\" only when relation is \"unspecified\"); do not reword or combine sentences\nExample:\n{\"relation\":\"same\",\"basis\":\"Values above high are clamped to high.\"}\nOutput only that one JSON line."
+    }
+  }
+}

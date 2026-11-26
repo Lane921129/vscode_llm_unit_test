@@ -125,6 +125,7 @@ export interface CaseTablePipelineOptions {
     /** PR #23: specification-only comparison of source alternatives (requires a specification). */
     bugPatterns?: BugPatternsSetting;
     oracleRouting?: OracleRouting;
+    commentSpec?: 'auto' | 'off';
     /** PR #26: draft a human-reviewable specification when target has no docstring/requirements/comments (default 'auto'). */
     specDrafts?: SpecDraftsSetting;
     /** PR #26: append mismatch, needs-review, and draft items to batch confirmation_queue.json (default 'auto'). */
@@ -223,7 +224,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const { entries: requirements, resolvedFiles: resolvedReqFiles } = readAllRequirementsFiles(options.requirementsFile, options.requirementsFiles, options.projectRoot);
     const userDecisions = readUserDecisions(options.projectRoot).decisions;
     const facts = await extractFacts(runTool, options.filePath, options.funcName);
-    const spec = collectSpecSources(facts, requirements);
+    const spec = collectSpecSources(facts, requirements, options.commentSpec);
     const specOracleUsed = options.specOracle === 'auto' && hasSpecSource(spec);
     state.specOracleUsed = specOracleUsed;
     const routing = readOracleRouting(options.oracleRouting);
@@ -499,7 +500,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const requirementsCoverage = writeRequirementsCoverage(directory, options.funcName, requirements, finalRows,
         resolvedReqFiles.length > 0);
     let draftItems: SpecDraftItem[] = [];
-    if (options.specDrafts !== 'off' && shouldDraftSpec({ docstring: facts.docstring, requirementsCount: requirements.length, targetSource: facts.source })) {
+    if (options.specDrafts !== 'off' && shouldDraftSpec({ docstring: facts.docstring, requirementsCount: requirements.length,
+        targetSource: facts.source, ...(options.commentSpec === 'off' ? {} : { comments: facts.comments }) })) {
         try {
             const draftPrompt = getSpecDraftPrompt(facts.source);
             const draftReply = await ask(draftPrompt.system, draftPrompt.user, { role: 'spec-drafter' });
@@ -663,7 +665,7 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
         '',
         '| Row | Category | Status | Expected from | Scenario |', '| --- | --- | --- | --- | --- |',
         ...rows.map(row => `| ${row.id} | ${row.category} | ${row.status}${row.reason ? ` (${row.reason})` : ''} | ${row.oracleStatus ?? '-'} | `
-            + `${row.scenario.replace(/\|/g, '\\|')} |`)
+            + `${row.scenario.replace(/\|/g, '\\|')}${row.commentBased ? ' [comment-based / 註解依據]' : ''} |`)
     ];
     fs.writeFileSync(path.join(directory, 'final_report.md'), lines.join('\n') + '\n', 'utf8');
 }

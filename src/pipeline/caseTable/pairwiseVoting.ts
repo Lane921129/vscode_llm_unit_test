@@ -1,7 +1,7 @@
 import { getPairwiseSpecPrompt, parsePairwisePrediction, SPEC_PREDICTION_TEMPERATURE } from '../../roles/specOracle';
 import { CaseOutcome, CaseRow } from './caseTable';
 import type { PairwiseVote, PatternOptions } from './bugPatterns';
-import { basisVerified } from './specSources';
+import { basisSource } from './specSources';
 
 /** Keep partial votes with the caller if a later optional request fails. */
 export async function collectPairwiseVotes(options: Pick<PatternOptions, 'spec' | 'target' | 'ask'>,
@@ -13,12 +13,12 @@ export async function collectPairwiseVotes(options: Pick<PatternOptions, 'spec' 
         const prediction = parsePairwisePrediction(await options.ask(prompt.system, prompt.user,
             { role: 'analyst-spec-pairwise', temperature: SPEC_PREDICTION_TEMPERATURE }));
         const basis = prediction?.basis ?? '';
-        const verified = basisVerified(basis, options.spec)
-            && [options.spec.docstring ?? '', ...options.spec.requirements.map(r => r.text)].some(text => text.includes(basis));
+        const source = basisSource(basis, options.spec, true);
+        const verified = source !== undefined;
         const choice = prediction && (prediction.choice === 'either' || prediction.choice === 'unspecified' || verified)
             ? prediction.choice : 'unspecified';
         const supports = choice === 'either' || choice === 'unspecified' ? 'neither' : choice === observedPosition ? 'observed' : 'alternative';
-        votes.push({ choice, basis, basisVerified: verified, observedPosition, supports });
+        votes.push({ choice, basis, basisVerified: verified, observedPosition, supports, ...(source ? { basisSource: source } : {}) });
         if (earlyStop && supports === 'observed') { return; }
     }
 }

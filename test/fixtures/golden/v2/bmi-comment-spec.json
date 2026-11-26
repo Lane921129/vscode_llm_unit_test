@@ -1,0 +1,462 @@
+{
+  "scenario": "bmi-comment-spec",
+  "terminal": "usable",
+  "reasonCode": "usable",
+  "modelRequests": 17,
+  "rows": [
+    {
+      "id": "C1",
+      "status": "test-passed",
+      "reason": null,
+      "actual": {
+        "kind": "return",
+        "value": "(22.49, '健康體位')"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "(22.49, '健康體位')",
+        "source": "spec",
+        "confirmedBySpec": false,
+        "preferredBySpec": true,
+        "votes": 1
+      },
+      "oracleStatus": "spec-matched",
+      "commentBased": true,
+      "testMethod": "test_c1"
+    },
+    {
+      "id": "C2",
+      "status": "test-passed",
+      "reason": null,
+      "actual": {
+        "kind": "return",
+        "value": "(31.14, '肥胖')"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "(31.14, '肥胖')",
+        "source": "spec",
+        "confirmedBySpec": false,
+        "preferredBySpec": true,
+        "votes": 1
+      },
+      "oracleStatus": "spec-matched",
+      "commentBased": true,
+      "testMethod": "test_c2"
+    },
+    {
+      "id": "C3",
+      "status": "invalid",
+      "reason": "signature-mismatch",
+      "actual": null,
+      "expected": null,
+      "oracleStatus": null,
+      "testMethod": null
+    }
+  ],
+  "testFile": "import unittest\nfrom unittest import mock\nimport comment_spec_bmi as target_module\n\n\nclass TestCaseTable(unittest.TestCase):\n    def test_c1(self):\n        \"\"\"C1 normal: 一般體重\"\"\"\n        result = target_module.calculate_bmi(*(65, 170), **{})\n        self.assertEqual(result, (22.49, '健康體位'))\n\n    def test_c2(self):\n        \"\"\"C2 normal: 肥胖\"\"\"\n        result = target_module.calculate_bmi(*(90, 170), **{})\n        self.assertEqual(result, (31.14, '肥胖'))\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+  "patternFindings": {
+    "candidateCount": 153,
+    "distinguishableCandidates": 85,
+    "usedGroups": 16,
+    "budgetExhausted": true,
+    "unjudgedGroups": 26,
+    "decisions": [
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": [
+          {
+            "id": "P20",
+            "patternId": "change-unary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (not 18.5 <= bmi < 24):"
+          },
+          {
+            "id": "P64",
+            "patternId": "change-binary-operand",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 100 <= bmi < 24:"
+          },
+          {
+            "id": "P70",
+            "patternId": "change-identifier-used",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= (height_cm) < 24:"
+          },
+          {
+            "id": "P75",
+            "patternId": "change-binary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 >= bmi < 24:"
+          },
+          {
+            "id": "P85",
+            "patternId": "change-binary-operand",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < 2:"
+          },
+          {
+            "id": "P89",
+            "patternId": "change-binary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi > 24:"
+          },
+          {
+            "id": "P120",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (185.0) <= bmi < 24:"
+          },
+          {
+            "id": "P122",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (1850.0) <= bmi < 24:"
+          },
+          {
+            "id": "P127",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (2.4):"
+          },
+          {
+            "id": "P129",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (0.24):"
+          }
+        ]
+      },
+      {
+        "rowId": "C2",
+        "decision": "observed-preferred",
+        "equivalentCandidates": [
+          {
+            "id": "P20",
+            "patternId": "change-unary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (not 18.5 <= bmi < 24):"
+          },
+          {
+            "id": "P89",
+            "patternId": "change-binary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi > 24:"
+          },
+          {
+            "id": "P126",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (240):"
+          },
+          {
+            "id": "P128",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (2400):"
+          }
+        ]
+      },
+      {
+        "rowId": "C2",
+        "decision": "observed-preferred",
+        "equivalentCandidates": [
+          {
+            "id": "P29",
+            "patternId": "change-unary-operator",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif (not 24 <= bmi < 27):"
+          },
+          {
+            "id": "P108",
+            "patternId": "change-binary-operator",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi > 27:"
+          },
+          {
+            "id": "P138",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < (270):"
+          },
+          {
+            "id": "P140",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < (2700):"
+          }
+        ]
+      },
+      {
+        "rowId": "C2",
+        "decision": "observed-preferred",
+        "equivalentCandidates": [
+          {
+            "id": "P4",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (int((bmi, status)))"
+          },
+          {
+            "id": "P21",
+            "patternId": "same-function-swap-args",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = (round(2, weight_kg / height_m ** 2))"
+          },
+          {
+            "id": "P22",
+            "patternId": "change-constant-type",
+            "line": 5,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / ('100')"
+          },
+          {
+            "id": "P25",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (float((bmi, status)))"
+          },
+          {
+            "id": "P39",
+            "patternId": "change-constant-type",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** ('2')), 2)"
+          },
+          {
+            "id": "P47",
+            "patternId": "change-constant-type",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** 2), (2.0))"
+          },
+          {
+            "id": "P55",
+            "patternId": "change-constant-type",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** 2), ('2'))"
+          },
+          {
+            "id": "P65",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (sorted((bmi, status)))"
+          },
+          {
+            "id": "P69",
+            "patternId": "change-constant-type",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < ('24'):"
+          },
+          {
+            "id": "P72",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (abs((bmi, status)))"
+          },
+          {
+            "id": "P86",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (round((bmi, status)))"
+          },
+          {
+            "id": "P96",
+            "patternId": "change-constant-type",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < ('27'):"
+          },
+          {
+            "id": "P109",
+            "patternId": "change-numeric-literal",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** 2), (0.2))"
+          },
+          {
+            "id": "P111",
+            "patternId": "change-numeric-literal",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** 2), (0.02))"
+          }
+        ]
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": [
+          {
+            "id": "P19",
+            "patternId": "change-binary-operator",
+            "line": 5,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm * 100)"
+          },
+          {
+            "id": "P33",
+            "patternId": "change-binary-operand",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 100)), 2)"
+          },
+          {
+            "id": "P41",
+            "patternId": "change-binary-operand",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 18.5)), 2)"
+          },
+          {
+            "id": "P51",
+            "patternId": "change-numeric-literal",
+            "line": 5,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / (1.0)"
+          },
+          {
+            "id": "P73",
+            "patternId": "change-numeric-literal",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** (20)), 2)"
+          },
+          {
+            "id": "P87",
+            "patternId": "change-numeric-literal",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** (200)), 2)"
+          }
+        ]
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": []
+      },
+      {
+        "rowId": "C1",
+        "decision": "observed-preferred",
+        "equivalentCandidates": [
+          {
+            "id": "P10",
+            "patternId": "change-unary-operator",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (not bmi < 18.5):"
+          },
+          {
+            "id": "P46",
+            "patternId": "same-function-swap-args",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (18.5 < bmi):"
+          },
+          {
+            "id": "P61",
+            "patternId": "change-binary-operator",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (bmi > 18.5):"
+          },
+          {
+            "id": "P114",
+            "patternId": "change-numeric-literal",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if bmi < (185.0):"
+          },
+          {
+            "id": "P116",
+            "patternId": "change-numeric-literal",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if bmi < (1850.0):"
+          }
+        ]
+      }
+    ]
+  },
+  "mutation": {
+    "engine": "builtin",
+    "selected": 96,
+    "executed": 96,
+    "killed": 57,
+    "survived": 39,
+    "score": 59.375
+  }
+}

@@ -24,6 +24,26 @@ const coverageInstalled = spawnSync(python, ['-c', 'import coverage'], { stdio: 
 const COVERAGE_MISSING_NOTICE = '[v2 golden] coverage 套件不存在，覆蓋率成功路徑未驗證 (coverage package missing; coverage success path NOT verified)';
 const line = (fields: Record<string, string>) => JSON.stringify({ kwargs: '{}', mocks: '', requirement: '', ...fields });
 
+/** PR25c: recording existing snapshots is limited to the explicitly approved fields. */
+function stableGoldenFields(value: unknown): unknown {
+    const copy = JSON.parse(JSON.stringify(value));
+    const findings = copy.patternFindings;
+    if (findings) {
+        delete findings.candidateCount;
+        delete findings.distinguishableCandidates;
+        delete findings.unjudgedGroups;
+        if (Array.isArray(findings.decisions)) {
+            for (const decision of findings.decisions) {
+                delete decision.rowId;
+                delete decision.candidateId;
+                delete decision.differingRows;
+                delete decision.equivalentCandidates;
+            }
+        }
+    }
+    return copy;
+}
+
 const scenarios: Array<{
     name: string;
     source: string;
@@ -38,6 +58,7 @@ const scenarios: Array<{
     specOracle?: 'auto' | 'off';
     bugPatterns?: 'auto' | 'off';
     oracleRouting?: 'suspicious-first' | 'all-rows';
+    commentSpec?: 'auto' | 'off';
     replies: string[];
 }> = [
     {
@@ -131,10 +152,20 @@ const scenarios: Array<{
     ,{
         name: 'bmi-suspicious-first', source: path.join(root, 'test', 'test_mut', 'bmi.py'), target: 'calculate_bmi',
         specOracle: 'auto', bugPatterns: 'auto', extendedVariants: 'auto', edgeVariants: 'auto', callChecks: 'auto',
-        oracleRouting: 'suspicious-first',
+        oracleRouting: 'suspicious-first', qualityAnalyst: 'auto',
         replies: [[line({ scenario: '一般體重', category: 'normal', args: '(65, 170)' }),
             line({ scenario: '肥胖', category: 'normal', args: '(90, 170)' }),
-            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })].join('\n')]
+            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })].join('\n'),
+            line({ scenario: '補查平方等價突變', category: 'normal', args: '(60, 160)' }),
+            line({ scenario: '補查低體重存活突變', category: 'boundary', args: '(45, 170)' }),
+            line({ scenario: '補查高體重存活突變', category: 'boundary', args: '(75, 170)' })]
+    }
+    ,{
+        name: 'bmi-comment-spec', source: path.join(root, 'test', 'fixtures', 'python', 'comment_spec_bmi.py'), target: 'calculate_bmi',
+        specOracle: 'auto', bugPatterns: 'auto', oracleRouting: 'suspicious-first', commentSpec: 'auto',
+        replies: [[line({ scenario: '一般體重', category: 'normal', args: '(65, 170)' }),
+            line({ scenario: '肥胖', category: 'normal', args: '(90, 170)' }),
+            line({ scenario: '故意壞列', category: 'error', args: '(1, 2, 3)' })].join('\n')]
     }
 ];
 
@@ -152,6 +183,7 @@ for (const scenario of scenarios) {
                 extendedVariants: scenario.extendedVariants ?? 'off',
                 callChecks: scenario.callChecks ?? 'off',
                 staticChecks: scenario.staticChecks ?? 'off',
+                commentSpec: scenario.commentSpec ?? 'off',
                 bugPatterns: scenario.bugPatterns ?? 'off',
                 specDrafts: 'off',
                 confirmationQueue: 'off',
@@ -159,6 +191,9 @@ for (const scenario of scenarios) {
                 sessionDate: 'golden', pythonExecutable: python, specOracle: scenario.specOracle ?? 'off', qualityAnalyst: scenario.qualityAnalyst ?? 'off',
                 testFocus: scenario.testFocus,
                 requestModel: async (system, user) => {
+                    if (scenario.name === 'bmi-comment-spec' && system.startsWith('You judge which')) {
+                        return JSON.stringify({ choice: 'A', basis: 'Return the rounded BMI and the corresponding category together.' });
+                    }
                     if (scenario.bugPatterns === 'auto' && system.startsWith('You judge which')) { return '{"choice":"unspecified","basis":""}'; }
                     if (scenario.oracleRouting === 'suspicious-first' && system.startsWith('You compare two calls')) { return '{"relation":"unspecified","basis":""}'; }
                     if (scenario.name === 'bmi-bug-patterns' && system.startsWith('You predict')) {
@@ -176,6 +211,15 @@ for (const scenario of scenarios) {
             }
             assert.ok(typeof stage.mutation?.score === 'number');
             assert.ok(result.rows.some(row => row.status === 'test-passed'));
+            if (scenario.name === 'bmi-suspicious-first') {
+                assert.ok(result.rows.some(row => row.origin === 'quality-analyst'), 'this golden must exercise the survivor loop');
+            }
+            if (scenario.name === 'bmi-comment-spec') {
+                assert.ok(result.rows.some(row => row.commentBased));
+                assert.match(fs.readFileSync(path.join(result.directory, 'final_report.md'), 'utf8'), /comment-based/);
+                const report = JSON.parse(fs.readFileSync(path.join(result.directory, 'pattern_findings.json'), 'utf8'));
+                assert.ok(report.findings.some((finding: { votes: { basisSource?: string }[] }) => finding.votes.some(vote => vote.basisSource === 'comment')));
+            }
             const coverage = stage.coverage;
             if (coverageInstalled) {
                 assert.ok(coverage?.available === true, `coverage must be measured when the coverage package is installed; reasonCode=${coverage?.reasonCode ?? 'none'}`);
@@ -197,6 +241,7 @@ for (const scenario of scenarios) {
                 scenario: scenario.name, terminal: stage.terminal, reasonCode: stage.reasonCode, modelRequests: result.modelRequests,
                 rows: readCaseTable(result.directory).rows.map(row => ({ id: row.id, status: row.status, reason: row.reason ?? null,
                     actual: row.actual ?? null, expected: row.expected ?? null, oracleStatus: row.oracleStatus ?? null,
+                    ...(row.commentBased ? { commentBased: true } : {}),
                     testMethod: row.testMethod ?? null,
                     ...(scenario.caseTableReview === 'auto' ? { reviewFlags: row.reviewFlags ?? [] } : {}) })),
                 testFile: fs.readFileSync(stage.testFile!, 'utf8').replace(/\r\n/g, '\n'),
@@ -204,12 +249,18 @@ for (const scenario of scenarios) {
                     const report = JSON.parse(fs.readFileSync(path.join(result.directory, 'pattern_findings.json'), 'utf8'));
                     return { candidateCount: report.candidateCount, distinguishableCandidates: report.distinguishableCandidates,
                         usedGroups: report.usedGroups, budgetExhausted: report.budgetExhausted, unjudgedGroups: report.unjudgedGroups,
-                        decisions: report.findings.map((f: { rowId: string; decision: string }) => ({ rowId: f.rowId, decision: f.decision })) };
+                        decisions: report.findings.map((f: { rowId: string; decision: string; equivalentCandidates?: unknown[] }) => ({ rowId: f.rowId, decision: f.decision,
+                            ...(f.equivalentCandidates ? { equivalentCandidates: f.equivalentCandidates } : {}) })) };
                 })() } : {}),
                 mutation: { engine: run.engine, selected: run.counts.selected, executed: run.counts.executed,
                     killed: run.counts.killed, survived: run.counts.survived, score: stage.mutation!.score }
             };
             const goldenFile = path.join(goldenDirectory, `${scenario.name}.json`);
+            if (update && fs.existsSync(goldenFile) && ['bmi-bug-patterns', 'bmi-suspicious-first', 'bmi-comment-spec'].includes(scenario.name)) {
+                const previous = JSON.parse(fs.readFileSync(goldenFile, 'utf8'));
+                assert.deepEqual(stableGoldenFields(snapshot), stableGoldenFields(previous), 'unapproved golden difference; recording stopped');
+                fs.writeFileSync(goldenFile, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
+            }
             if (update && !fs.existsSync(goldenFile)) {
                 fs.mkdirSync(goldenDirectory, { recursive: true });
                 fs.writeFileSync(goldenFile, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');

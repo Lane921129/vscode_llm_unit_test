@@ -13,6 +13,7 @@ from sstub_candidates import (
     PATTERN_RANKS,
     REPORT_VERSION,
     REQUEST_VERSION,
+    DEFAULT_LIMIT,
     damerau_levenshtein,
     generate_sstub_candidates,
     _collect_scope_info,
@@ -80,9 +81,16 @@ class TestSstubCandidates(unittest.TestCase):
         ):
             self.assertIn(expected, patterns_seen, f'missing pattern {expected}')
 
-        # Verify sorting by (rank, line) and deduplication
-        ranks_lines = [(c['rank'], c['line']) for c in cands]
-        self.assertEqual(ranks_lines, sorted(ranks_lines))
+        # Each round visits all nonempty patterns in rank order; within a
+        # pattern, source order is retained even after other patterns exhaust.
+        patterns = sorted(patterns_seen, key=PATTERN_RANKS.__getitem__)
+        buckets = {pattern: [c for c in cands if c['patternId'] == pattern] for pattern in patterns}
+        expected = [bucket[i]['id'] for i in range(max(map(len, buckets.values())))
+                    for bucket in buckets.values() if i < len(bucket)]
+        self.assertEqual([c['id'] for c in cands], expected)
+        for bucket in buckets.values():
+            positions = [(c['line'], c['column'], c['transform']) for c in bucket]
+            self.assertEqual(positions, sorted(positions))
 
         # Every candidate must compile cleanly
         for c in cands:
@@ -116,6 +124,22 @@ class TestSstubCandidates(unittest.TestCase):
         limited = generate_sstub_candidates(src, 'f', limit=5)
         self.assertEqual(len(limited), 5)
         self.assertEqual([c['id'] for c in limited], ['P1', 'P2', 'P3', 'P4', 'P5'])
+
+    def test_round_robin_retains_later_patterns_under_large_identifier_pressure(self):
+        source = 'def target(value, ceiling, other, another):\n' + ''.join(f'    local_{i} = value\n' for i in range(75)) + '    return value < ceiling\n'
+        full = generate_sstub_candidates(source, 'target', 1000)
+        self.assertGreater(sum(c['rank'] == 1 for c in full), 200)
+        selected = generate_sstub_candidates(source, 'target')
+        self.assertEqual(DEFAULT_LIMIT, 200)
+        self.assertEqual(len(selected), 200)
+        self.assertTrue(any(c['rank'] == 14 for c in selected))
+        first = []
+        for candidate in selected:
+            if candidate['patternId'] in first:
+                break
+            first.append(candidate['patternId'])
+        self.assertEqual(first, sorted({c['patternId'] for c in full}, key=PATTERN_RANKS.__getitem__))
+        self.assertEqual(selected, generate_sstub_candidates(source, 'target'))
 
     def test_cli_roundtrip(self):
         payload = json.dumps({
@@ -180,6 +204,36 @@ class TestSstubCandidates(unittest.TestCase):
             self.assertNotIn('private', candidate['after'])
         self.assertEqual(generate_sstub_candidates('def f():\n    return 1\ndef f():\n    return 2\n', 'f'), [])
         self.assertEqual(damerau_levenshtein('CA', 'ABC'), 2)
+
+    def test_chained_comparisons_edit_each_link_and_keep_source_line(self):
+        source = 'def target(a, x, b):\n    return a <= x <= b  # retain intent\n'
+        candidates = generate_sstub_candidates(source, 'target', 1000)
+        operators = [c for c in candidates if c['transform'] == 'swap-compare-op']
+        for after in ('    return a < x <= b  # retain intent', '    return a <= x < b  # retain intent'):
+            candidate = next(c for c in operators if c['after'] == after)
+            self.assertEqual(candidate['before'], source.splitlines()[1])
+            self.assertEqual(candidate['line'], 2)
+            self.assertEqual(sum(type(a) != type(b) for a, b in zip(ast.parse(source).body[0].body[0].value.ops,
+                              ast.parse(candidate['source']).body[0].body[0].value.ops)), 1)
+        tree = ast.parse(source)
+        fn = tree.body[0]
+        edits = list(_mutations_for_node(fn.body[0].value, ('value',), fn.body[0], _collect_scope_info(tree, fn, False)))
+        self.assertNotIn('swap-binop-operands', {transform for _, transform, _ in edits})
+        operand_sources = [ast.unparse(c) for _, transform, c in edits if transform == 'replace-compare-operand']
+        for expected in ('x <= x <= b', 'a <= a <= b', 'a <= x <= a'):
+            self.assertIn(expected, operand_sources)
+
+    def test_chained_comparisons_preserve_multiline_comments_unicode_and_crlf(self):
+        source = 'def target(a, x, b):\r\n    café = 1; result = (a <=  # first\r\n        x <= b)  # second\r\n    return result\r\n'
+        candidates = generate_sstub_candidates(source, 'target', 1000)
+        for line, before, after in ((2, '    café = 1; result = (a <=  # first', '    café = 1; result = (a <  # first'),
+                                    (3, '        x <= b)  # second', '        x < b)  # second')):
+            candidate = next(c for c in candidates if c['transform'] == 'swap-compare-op' and c['after'] == after)
+            self.assertEqual((candidate['line'], candidate['before']), (line, before))
+            self.assertEqual(candidate['source'], source.replace(before, after))
+        keyword_source = 'def target(a, x, b):\n    return (a is  # keep\n        not x is not b)\n'
+        keyword_candidates = generate_sstub_candidates(keyword_source, 'target', 1000)
+        self.assertTrue(any('a is  # keep\n         x is not b' in c['source'] for c in keyword_candidates))
 
     def test_name_distance_and_constants_do_not_create_domain_specific_rewrites(self):
         source = 'def target(obj):\n    return obj.alpha + obj.omega\n'

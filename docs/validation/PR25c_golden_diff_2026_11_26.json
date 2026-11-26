@@ -1,0 +1,1318 @@
+{
+  "baseline": "32cc7fb",
+  "goldens": {
+    "bmi-bug-patterns": [
+      {
+        "field": "$.patternFindings.candidateCount",
+        "before": 60,
+        "after": 141,
+        "cause": "第 1 項：200／輪流取（含先前候選改動尚未重錄部分）"
+      },
+      {
+        "field": "$.patternFindings.decisions[0].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[1].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[2].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[3].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[4].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P19",
+            "patternId": "change-binary-operator",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm * 100)"
+          },
+          {
+            "id": "P33",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 100)), 2)"
+          },
+          {
+            "id": "P41",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 18.5)), 2)"
+          },
+          {
+            "id": "P51",
+            "patternId": "change-numeric-literal",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / (1.0)"
+          },
+          {
+            "id": "P73",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(20)), 2)"
+          },
+          {
+            "id": "P87",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(200)), 2)"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[5].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P19",
+            "patternId": "change-binary-operator",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm * 100)"
+          },
+          {
+            "id": "P33",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 100)), 2)"
+          },
+          {
+            "id": "P41",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 18.5)), 2)"
+          },
+          {
+            "id": "P51",
+            "patternId": "change-numeric-literal",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / (1.0)"
+          },
+          {
+            "id": "P73",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(20)), 2)"
+          },
+          {
+            "id": "P87",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(200)), 2)"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[6].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[7].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P2",
+            "patternId": "change-binary-operand",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm / 2)"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[8].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P20",
+            "patternId": "change-unary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (not 18.5 <= bmi < 24):"
+          },
+          {
+            "id": "P64",
+            "patternId": "change-binary-operand",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 100 <= bmi < 24:"
+          },
+          {
+            "id": "P70",
+            "patternId": "change-identifier-used",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= (height_cm) < 24:"
+          },
+          {
+            "id": "P75",
+            "patternId": "change-binary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 >= bmi < 24:"
+          },
+          {
+            "id": "P85",
+            "patternId": "change-binary-operand",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < 2:"
+          },
+          {
+            "id": "P89",
+            "patternId": "change-binary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi > 24:"
+          },
+          {
+            "id": "P120",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (185.0) <= bmi < 24:"
+          },
+          {
+            "id": "P122",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (1850.0) <= bmi < 24:"
+          },
+          {
+            "id": "P127",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (2.4):"
+          },
+          {
+            "id": "P129",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (0.24):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[9].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[10].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[11].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.distinguishableCandidates",
+        "before": 46,
+        "after": 85,
+        "cause": "第 1 項：200／輪流取（含先前候選改動尚未重錄部分）"
+      },
+      {
+        "field": "$.patternFindings.unjudgedGroups",
+        "before": 48,
+        "after": 68,
+        "cause": "第 1 項：200／輪流取（含先前候選改動尚未重錄部分）"
+      }
+    ],
+    "bmi-comment-spec": [
+      {
+        "field": "$.patternFindings.candidateCount",
+        "before": 72,
+        "after": 153,
+        "cause": "第 1 項：200／輪流取（含先前候選改動尚未重錄部分）"
+      },
+      {
+        "field": "$.patternFindings.decisions[0].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P20",
+            "patternId": "change-unary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (not 18.5 <= bmi < 24):"
+          },
+          {
+            "id": "P64",
+            "patternId": "change-binary-operand",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 100 <= bmi < 24:"
+          },
+          {
+            "id": "P70",
+            "patternId": "change-identifier-used",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= (height_cm) < 24:"
+          },
+          {
+            "id": "P75",
+            "patternId": "change-binary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 >= bmi < 24:"
+          },
+          {
+            "id": "P85",
+            "patternId": "change-binary-operand",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < 2:"
+          },
+          {
+            "id": "P89",
+            "patternId": "change-binary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi > 24:"
+          },
+          {
+            "id": "P120",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (185.0) <= bmi < 24:"
+          },
+          {
+            "id": "P122",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (1850.0) <= bmi < 24:"
+          },
+          {
+            "id": "P127",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (2.4):"
+          },
+          {
+            "id": "P129",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (0.24):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[1].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P20",
+            "patternId": "change-unary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (not 18.5 <= bmi < 24):"
+          },
+          {
+            "id": "P89",
+            "patternId": "change-binary-operator",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi > 24:"
+          },
+          {
+            "id": "P126",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (240):"
+          },
+          {
+            "id": "P128",
+            "patternId": "change-numeric-literal",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (2400):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[2].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P29",
+            "patternId": "change-unary-operator",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif (not 24 <= bmi < 27):"
+          },
+          {
+            "id": "P108",
+            "patternId": "change-binary-operator",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi > 27:"
+          },
+          {
+            "id": "P138",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < (270):"
+          },
+          {
+            "id": "P140",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < (2700):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[3].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P4",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (int((bmi, status)))"
+          },
+          {
+            "id": "P21",
+            "patternId": "same-function-swap-args",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = (round(2, weight_kg / height_m ** 2))"
+          },
+          {
+            "id": "P22",
+            "patternId": "change-constant-type",
+            "line": 5,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / ('100')"
+          },
+          {
+            "id": "P25",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (float((bmi, status)))"
+          },
+          {
+            "id": "P39",
+            "patternId": "change-constant-type",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** ('2')), 2)"
+          },
+          {
+            "id": "P47",
+            "patternId": "change-constant-type",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** 2), (2.0))"
+          },
+          {
+            "id": "P55",
+            "patternId": "change-constant-type",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** 2), ('2'))"
+          },
+          {
+            "id": "P65",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (sorted((bmi, status)))"
+          },
+          {
+            "id": "P69",
+            "patternId": "change-constant-type",
+            "line": 9,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < ('24'):"
+          },
+          {
+            "id": "P72",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (abs((bmi, status)))"
+          },
+          {
+            "id": "P86",
+            "patternId": "add-function-around-expression",
+            "line": 15,
+            "before": "    return bmi, status",
+            "after": "    return (round((bmi, status)))"
+          },
+          {
+            "id": "P96",
+            "patternId": "change-constant-type",
+            "line": 11,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < ('27'):"
+          },
+          {
+            "id": "P109",
+            "patternId": "change-numeric-literal",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** 2), (0.2))"
+          },
+          {
+            "id": "P111",
+            "patternId": "change-numeric-literal",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** 2), (0.02))"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[3].rowId",
+        "before": "C1",
+        "after": "C2",
+        "cause": "第 4 項：修正跨列合併誤跳過（不改排序）"
+      },
+      {
+        "field": "$.patternFindings.decisions[4].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[5].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[6].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P19",
+            "patternId": "change-binary-operator",
+            "line": 5,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm * 100)"
+          },
+          {
+            "id": "P33",
+            "patternId": "change-binary-operand",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 100)), 2)"
+          },
+          {
+            "id": "P41",
+            "patternId": "change-binary-operand",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 18.5)), 2)"
+          },
+          {
+            "id": "P51",
+            "patternId": "change-numeric-literal",
+            "line": 5,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / (1.0)"
+          },
+          {
+            "id": "P73",
+            "patternId": "change-numeric-literal",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** (20)), 2)"
+          },
+          {
+            "id": "P87",
+            "patternId": "change-numeric-literal",
+            "line": 6,
+            "before": "    bmi = round(weight_kg / (height_m ** 2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m ** (200)), 2)"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[7].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[8].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[9].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[10].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[11].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[12].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[13].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[14].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[15].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P10",
+            "patternId": "change-unary-operator",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (not bmi < 18.5):"
+          },
+          {
+            "id": "P46",
+            "patternId": "same-function-swap-args",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (18.5 < bmi):"
+          },
+          {
+            "id": "P61",
+            "patternId": "change-binary-operator",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (bmi > 18.5):"
+          },
+          {
+            "id": "P114",
+            "patternId": "change-numeric-literal",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if bmi < (185.0):"
+          },
+          {
+            "id": "P116",
+            "patternId": "change-numeric-literal",
+            "line": 7,
+            "before": "    if bmi < 18.5:",
+            "after": "    if bmi < (1850.0):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.distinguishableCandidates",
+        "before": 47,
+        "after": 85,
+        "cause": "第 1 項：200／輪流取（含先前候選改動尚未重錄部分）"
+      },
+      {
+        "field": "$.patternFindings.unjudgedGroups",
+        "before": 17,
+        "after": 26,
+        "cause": "第 1 項先到 25；第 4 項跨列去重修正到 26"
+      }
+    ],
+    "bmi-suspicious-first": [
+      {
+        "field": "$.patternFindings.candidateCount",
+        "before": 72,
+        "after": 153,
+        "cause": "第 1 項：200／輪流取（含先前候選改動尚未重錄部分）"
+      },
+      {
+        "field": "$.patternFindings.decisions[0].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P20",
+            "patternId": "change-unary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (not 18.5 <= bmi < 24):"
+          },
+          {
+            "id": "P64",
+            "patternId": "change-binary-operand",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 100 <= bmi < 24:"
+          },
+          {
+            "id": "P70",
+            "patternId": "change-identifier-used",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= (height_cm) < 24:"
+          },
+          {
+            "id": "P75",
+            "patternId": "change-binary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 >= bmi < 24:"
+          },
+          {
+            "id": "P85",
+            "patternId": "change-binary-operand",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < 2:"
+          },
+          {
+            "id": "P89",
+            "patternId": "change-binary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi > 24:"
+          },
+          {
+            "id": "P120",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (185.0) <= bmi < 24:"
+          },
+          {
+            "id": "P122",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (1850.0) <= bmi < 24:"
+          },
+          {
+            "id": "P127",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (2.4):"
+          },
+          {
+            "id": "P129",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (0.24):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[1].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P20",
+            "patternId": "change-unary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif (not 18.5 <= bmi < 24):"
+          },
+          {
+            "id": "P89",
+            "patternId": "change-binary-operator",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi > 24:"
+          },
+          {
+            "id": "P126",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (240):"
+          },
+          {
+            "id": "P128",
+            "patternId": "change-numeric-literal",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < (2400):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[2].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P29",
+            "patternId": "change-unary-operator",
+            "line": 18,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif (not 24 <= bmi < 27):"
+          },
+          {
+            "id": "P108",
+            "patternId": "change-binary-operator",
+            "line": 18,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi > 27:"
+          },
+          {
+            "id": "P138",
+            "patternId": "change-numeric-literal",
+            "line": 18,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < (270):"
+          },
+          {
+            "id": "P140",
+            "patternId": "change-numeric-literal",
+            "line": 18,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < (2700):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[3].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P56",
+            "patternId": "change-identifier-used",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (height_cm) < 18.5:"
+          },
+          {
+            "id": "P10",
+            "patternId": "change-unary-operator",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (not bmi < 18.5):"
+          },
+          {
+            "id": "P46",
+            "patternId": "same-function-swap-args",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (18.5 < bmi):"
+          },
+          {
+            "id": "P61",
+            "patternId": "change-binary-operator",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (bmi > 18.5):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[3].rowId",
+        "before": "C4",
+        "after": "C24",
+        "cause": "第 4 項：修正跨列合併誤跳過（不改排序）"
+      },
+      {
+        "field": "$.patternFindings.decisions[4].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "G4",
+            "patternId": "missing-if-guard",
+            "line": 7,
+            "before": "",
+            "after": "    if not weight_kg: return None"
+          },
+          {
+            "id": "G6",
+            "patternId": "missing-if-guard",
+            "line": 7,
+            "before": "",
+            "after": "    if not weight_kg: return weight_kg"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[5].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "G5",
+            "patternId": "missing-if-guard",
+            "line": 7,
+            "before": "",
+            "after": "    if not weight_kg: raise ValueError"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[5].rowId",
+        "before": "C1",
+        "after": "C4",
+        "cause": "第 1 項先到 C5；第 4 項跨列去重修正到 C4"
+      },
+      {
+        "field": "$.patternFindings.decisions[6].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P10",
+            "patternId": "change-unary-operator",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (not bmi < 18.5):"
+          },
+          {
+            "id": "P46",
+            "patternId": "same-function-swap-args",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (18.5 < bmi):"
+          },
+          {
+            "id": "P61",
+            "patternId": "change-binary-operator",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (bmi > 18.5):"
+          },
+          {
+            "id": "P114",
+            "patternId": "change-numeric-literal",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if bmi < (185.0):"
+          },
+          {
+            "id": "P116",
+            "patternId": "change-numeric-literal",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if bmi < (1850.0):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[6].rowId",
+        "before": "C5",
+        "after": "C1",
+        "cause": "第 4 項：修正跨列合併誤跳過（不改排序）"
+      },
+      {
+        "field": "$.patternFindings.decisions[7].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "G10",
+            "patternId": "missing-if-guard",
+            "line": 7,
+            "before": "",
+            "after": "    if not height_cm: return None"
+          },
+          {
+            "id": "G12",
+            "patternId": "missing-if-guard",
+            "line": 7,
+            "before": "",
+            "after": "    if not height_cm: return height_cm"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[8].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "G11",
+            "patternId": "missing-if-guard",
+            "line": 7,
+            "before": "",
+            "after": "    if not height_cm: raise ValueError"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[8].rowId",
+        "before": "C13",
+        "after": "C5",
+        "cause": "第 1 項先到 C1；第 4 項跨列去重修正到 C5"
+      },
+      {
+        "field": "$.patternFindings.decisions[9].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P29",
+            "patternId": "change-unary-operator",
+            "line": 18,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif (not 24 <= bmi < 27):"
+          },
+          {
+            "id": "P108",
+            "patternId": "change-binary-operator",
+            "line": 18,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi > 27:"
+          },
+          {
+            "id": "P140",
+            "patternId": "change-numeric-literal",
+            "line": 18,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < (2700):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[9].rowId",
+        "before": "C8",
+        "after": "C13",
+        "cause": "第 1 項先到 C1；第 4 項跨列去重修正到 C13"
+      },
+      {
+        "field": "$.patternFindings.decisions[10].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P10",
+            "patternId": "change-unary-operator",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (not bmi < 18.5):"
+          },
+          {
+            "id": "P46",
+            "patternId": "same-function-swap-args",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (18.5 < bmi):"
+          },
+          {
+            "id": "P56",
+            "patternId": "change-identifier-used",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (height_cm) < 18.5:"
+          },
+          {
+            "id": "P57",
+            "patternId": "change-binary-operand",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (bmi < 2):"
+          },
+          {
+            "id": "P61",
+            "patternId": "change-binary-operator",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if (bmi > 18.5):"
+          },
+          {
+            "id": "P115",
+            "patternId": "change-numeric-literal",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if bmi < (1.85):"
+          },
+          {
+            "id": "P117",
+            "patternId": "change-numeric-literal",
+            "line": 14,
+            "before": "    if bmi < 18.5:",
+            "after": "    if bmi < (0.185):"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[10].rowId",
+        "before": "C1",
+        "after": "C8",
+        "cause": "第 4 項：修正跨列合併誤跳過（不改排序）"
+      },
+      {
+        "field": "$.patternFindings.decisions[11].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P4",
+            "patternId": "add-function-around-expression",
+            "line": 23,
+            "before": "    return bmi, status",
+            "after": "    return (int((bmi, status)))"
+          },
+          {
+            "id": "P21",
+            "patternId": "same-function-swap-args",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = (round(2, weight_kg / height_m ** 2))"
+          },
+          {
+            "id": "P22",
+            "patternId": "change-constant-type",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / ('100')"
+          },
+          {
+            "id": "P25",
+            "patternId": "add-function-around-expression",
+            "line": 23,
+            "before": "    return bmi, status",
+            "after": "    return (float((bmi, status)))"
+          },
+          {
+            "id": "P39",
+            "patternId": "change-constant-type",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**('2')), 2)"
+          },
+          {
+            "id": "P47",
+            "patternId": "change-constant-type",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**2), (2.0))"
+          },
+          {
+            "id": "P55",
+            "patternId": "change-constant-type",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**2), ('2'))"
+          },
+          {
+            "id": "P65",
+            "patternId": "add-function-around-expression",
+            "line": 23,
+            "before": "    return bmi, status",
+            "after": "    return (sorted((bmi, status)))"
+          },
+          {
+            "id": "P69",
+            "patternId": "change-constant-type",
+            "line": 16,
+            "before": "    elif 18.5 <= bmi < 24:",
+            "after": "    elif 18.5 <= bmi < ('24'):"
+          },
+          {
+            "id": "P72",
+            "patternId": "add-function-around-expression",
+            "line": 23,
+            "before": "    return bmi, status",
+            "after": "    return (abs((bmi, status)))"
+          },
+          {
+            "id": "P86",
+            "patternId": "add-function-around-expression",
+            "line": 23,
+            "before": "    return bmi, status",
+            "after": "    return (round((bmi, status)))"
+          },
+          {
+            "id": "P96",
+            "patternId": "change-constant-type",
+            "line": 18,
+            "before": "    elif 24 <= bmi < 27:",
+            "after": "    elif 24 <= bmi < ('27'):"
+          },
+          {
+            "id": "P109",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**2), (0.2))"
+          },
+          {
+            "id": "P111",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**2), (0.02))"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[11].rowId",
+        "before": "C1",
+        "after": "C2",
+        "cause": "第 4 項：修正跨列合併誤跳過（不改排序）"
+      },
+      {
+        "field": "$.patternFindings.decisions[12].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[13].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[14].equivalentCandidates",
+        "before": "<absent>",
+        "after": [
+          {
+            "id": "P19",
+            "patternId": "change-binary-operator",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = (height_cm * 100)"
+          },
+          {
+            "id": "P33",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 100)), 2)"
+          },
+          {
+            "id": "P41",
+            "patternId": "change-binary-operand",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / ((height_m ** 18.5)), 2)"
+          },
+          {
+            "id": "P51",
+            "patternId": "change-numeric-literal",
+            "line": 8,
+            "before": "    height_m = height_cm / 100",
+            "after": "    height_m = height_cm / (1.0)"
+          },
+          {
+            "id": "P73",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(20)), 2)"
+          },
+          {
+            "id": "P87",
+            "patternId": "change-numeric-literal",
+            "line": 11,
+            "before": "    bmi = round(weight_kg / (height_m**2), 2)",
+            "after": "    bmi = round(weight_kg / (height_m**(200)), 2)"
+          }
+        ],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.decisions[15].equivalentCandidates",
+        "before": "<absent>",
+        "after": [],
+        "cause": "第 4 項：使用者追加等效清單（純新增）"
+      },
+      {
+        "field": "$.patternFindings.distinguishableCandidates",
+        "before": 61,
+        "after": 102,
+        "cause": "第 1 項：200／輪流取（含先前候選改動尚未重錄部分）"
+      },
+      {
+        "field": "$.patternFindings.unjudgedGroups",
+        "before": 23,
+        "after": 33,
+        "cause": "第 1 項先到 29；第 4 項跨列去重修正到 33"
+      }
+    ]
+  },
+  "unchangedGoldens": [
+    "test/fixtures/golden/batch.json",
+    "test/fixtures/golden/execution.json",
+    "test/fixtures/golden/full.json",
+    "test/fixtures/golden/stub.json",
+    "test/fixtures/golden/v2/bmi-boundary-first.json",
+    "test/fixtures/golden/v2/bmi-case-table-review.json",
+    "test/fixtures/golden/v2/bmi-edge-variants.json",
+    "test/fixtures/golden/v2/bmi-extended-checks.json",
+    "test/fixtures/golden/v2/bmi-quality-analyst.json",
+    "test/fixtures/golden/v2/bmi.json",
+    "test/fixtures/golden/v2/database.json",
+    "test/fixtures/golden/writer-failure.json"
+  ],
+  "snapshotCount": 15
+}

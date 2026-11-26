@@ -16,6 +16,8 @@ generic scope, module, and builtin API sources.
 import ast
 import copy
 import json
+import io
+import tokenize
 import hashlib
 import math
 import sys
@@ -23,7 +25,7 @@ from pathlib import Path
 
 REQUEST_VERSION = 'sstub-candidates-request-v1'
 REPORT_VERSION = 'sstub-candidates-v1'
-DEFAULT_LIMIT = 60
+DEFAULT_LIMIT = 200
 
 PATTERN_RANKS = {
     'change-identifier-used': 1,
@@ -353,28 +355,41 @@ def _mutations_for_node(node, path, stmt, scope):
             mut.left, mut.right = mut.right, mut.left
             yield ('same-function-swap-args', 'swap-binop-operands', mut)
 
-    if isinstance(node, ast.Compare) and len(node.ops) == 1 and len(node.comparators) == 1:
+    if isinstance(node, ast.Compare) and len(node.ops) == len(node.comparators):
         # 2. change-binary-operand (compare)
-        comp = node.comparators[0]
-        if isinstance(comp, ast.Name):
-            for alt in [n for n in scope['local_names'] if n != comp.id][:2]:
-                mut = copy.deepcopy(node)
-                mut.comparators[0] = ast.Name(id=alt, ctx=ast.Load())
-                yield ('change-binary-operand', 'replace-compare-operand', mut)
-        elif isinstance(comp, ast.Constant) and isinstance(comp.value, (int, float)) and not isinstance(comp.value, bool):
-            for c in [c for c in scope['constants'] if isinstance(c, (int, float)) and c != comp.value][:2]:
-                mut = copy.deepcopy(node)
-                mut.comparators[0] = ast.Constant(value=c)
-                yield ('change-binary-operand', 'replace-compare-operand', mut)
+        chained = len(node.ops) > 1
+        for index, comp in enumerate(node.comparators):
+            operands = [('comparators', index, comp)]
+            if chained:
+                operands.insert(0, ('left', None, node.left) if index == 0
+                                else ('comparators', index - 1, node.comparators[index - 1]))
+            for field, position, operand in operands:
+                replacements = []
+                if isinstance(operand, ast.Name):
+                    replacements = [ast.Name(id=alt, ctx=ast.Load()) for alt in scope['local_names'] if alt != operand.id][:2]
+                elif isinstance(operand, ast.Constant) and isinstance(operand.value, (int, float)) and not isinstance(operand.value, bool):
+                    replacements = [ast.Constant(value=c) for c in scope['constants']
+                                    if isinstance(c, (int, float)) and c != operand.value][:2]
+                for replacement in replacements:
+                    mut = copy.deepcopy(node)
+                    if position is None:
+                        mut.left = replacement
+                    else:
+                        mut.comparators[position] = replacement
+                    if chained:
+                        mut._sstub_operand_edit = (operand, replacement)
+                    yield ('change-binary-operand', 'replace-compare-operand', mut)
 
-        # 14. change-binary-operator (compare)
-        for alt_op in _COMPARE_SWAPS.get(type(node.ops[0]), ()):
-            mut = copy.deepcopy(node)
-            mut.ops = [alt_op()]
-            yield ('change-binary-operator', 'swap-compare-op', mut)
+            # 14. change-binary-operator (compare), one link at a time.
+            for alt_op in _COMPARE_SWAPS.get(type(node.ops[index]), ()):
+                mut = copy.deepcopy(node)
+                mut.ops[index] = alt_op()
+                if chained:
+                    mut._sstub_operator_edit = (index, alt_op)
+                yield ('change-binary-operator', 'swap-compare-op', mut)
 
         # 19. same-function-swap-args (compare operands)
-        if isinstance(node.ops[0], (ast.Lt, ast.LtE, ast.Gt, ast.GtE)):
+        if len(node.ops) == 1 and isinstance(node.ops[0], (ast.Lt, ast.LtE, ast.Gt, ast.GtE)):
             mut = copy.deepcopy(node)
             mut.left, mut.comparators[0] = mut.comparators[0], mut.left
             yield ('same-function-swap-args', 'swap-binop-operands', mut)
@@ -612,6 +627,51 @@ def _mutations_for_node(node, path, stmt, scope):
             yield ('change-unary-operator', 'toggle-unary-minus', ast.UnaryOp(op=ast.USub(), operand=copy.deepcopy(node)))
 
 
+_COMPARE_TEXT = {
+    ast.Lt: '<', ast.LtE: '<=', ast.Gt: '>', ast.GtE: '>=',
+    ast.Eq: '==', ast.NotEq: '!=', ast.Is: 'is', ast.IsNot: 'is not',
+    ast.In: 'in', ast.NotIn: 'not in',
+}
+
+
+def _chain_source_edit(node, replacement, source_lines, tokens):
+    """Locate the single changed token/span without reformatting a chained test."""
+    def offset(line, byte_column):
+        return sum(len(text.encode('utf-8')) for text in source_lines[:line - 1]) + byte_column
+
+    operand_edit = getattr(replacement, '_sstub_operand_edit', None)
+    if operand_edit:
+        old, new = operand_edit
+        return (offset(old.lineno, old.col_offset), offset(old.end_lineno, old.end_col_offset),
+                ast.unparse(new), old.lineno, old.col_offset)
+    index, operator = replacement._sstub_operator_edit
+    left = node.left if index == 0 else node.comparators[index - 1]
+    right = node.comparators[index]
+    start = offset(left.end_lineno, left.end_col_offset)
+    end = offset(right.lineno, right.col_offset)
+    operator_tokens = []
+    for token in tokens:
+        if token.type not in (tokenize.OP, tokenize.NAME) or token.string not in ('<', '<=', '>', '>=', '==', '!=', 'is', 'not', 'in'):
+            continue
+        line, column = token.start
+        byte_column = len(source_lines[line - 1][:column].encode('utf-8'))
+        token_start = offset(line, byte_column)
+        if start <= token_start < end:
+            operator_tokens.append((token, token_start, byte_column))
+    old_text = _COMPARE_TEXT[type(node.ops[index])]
+    if ' '.join(token.string for token, _, _ in operator_tokens) != old_text:
+        return None
+    if len(operator_tokens) == 2:
+        # is not -> is / not in -> in: remove only 'not', retaining comments
+        # and physical line endings between the two keyword tokens.
+        token, token_start, byte_column = next(item for item in operator_tokens if item[0].string == 'not')
+        changed = ''
+    else:
+        token, token_start, byte_column = operator_tokens[0]
+        changed = _COMPARE_TEXT[operator]
+    return token_start, token_start + len(token.string.encode('utf-8')), changed, token.start[0], byte_column
+
+
 def generate_sstub_candidates(source, target, limit=DEFAULT_LIMIT):
     try:
         tree = ast.parse(source)
@@ -627,6 +687,7 @@ def generate_sstub_candidates(source, target, limit=DEFAULT_LIMIT):
     orig_fn_dump = ast.dump(fn_node, include_attributes=False)
     scope = _collect_scope_info(tree, fn_node, is_method='.' in target)
     source_lines = source.splitlines(keepends=True)
+    tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
 
     raw_candidates = []
     seen_dumps = {orig_fn_dump}
@@ -641,6 +702,8 @@ def generate_sstub_candidates(source, target, limit=DEFAULT_LIMIT):
             col = getattr(subnode, 'col_offset', getattr(stmt, 'col_offset', 0))
             for pattern_id, transform_id, replacement in _mutations_for_node(subnode, path, stmt, scope):
                 rank = PATTERN_RANKS[pattern_id]
+                line = getattr(subnode, 'lineno', stmt.lineno)
+                col = getattr(subnode, 'col_offset', stmt.col_offset)
                 # AST columns are UTF-8 byte offsets, not Python character offsets.
                 # Splice only the changed expression, preserving semicolon siblings,
                 # comments, signatures and all bytes outside the selected body.
@@ -649,7 +712,13 @@ def generate_sstub_candidates(source, target, limit=DEFAULT_LIMIT):
                 end = sum(map(len, encoded[:subnode.end_lineno - 1])) + subnode.end_col_offset
                 raw = source.encode('utf-8')
                 changed = ast.unparse(replacement)
-                mutated_source = (raw[:start] + ('(' + changed + ')').encode('utf-8') + raw[end:]).decode('utf-8')
+                changed = '(' + changed + ')'
+                if hasattr(replacement, '_sstub_operand_edit') or hasattr(replacement, '_sstub_operator_edit'):
+                    edit = _chain_source_edit(subnode, replacement, source_lines, tokens)
+                    if edit is None:
+                        continue
+                    start, end, changed, line, col = edit
+                mutated_source = (raw[:start] + changed.encode('utf-8') + raw[end:]).decode('utf-8')
                 before = source_lines[line - 1].rstrip('\r\n')
                 after = mutated_source.splitlines()[line - 1]
                 try:
@@ -676,14 +745,29 @@ def generate_sstub_candidates(source, target, limit=DEFAULT_LIMIT):
                 ))
 
     raw_candidates.sort(key=lambda item: (item[0], item[1], item[2], item[3], item[4]))
-    selected = []
+    # Deduplicate before allocation, preserving the established rank preference
+    # when different transforms describe the same AST edit.
+    by_pattern = {}
     for item in raw_candidates:
         if item[6] in seen_dumps:
             continue
         seen_dumps.add(item[6])
-        selected.append({'id': f'P{len(selected) + 1}', **item[5]})
-        if len(selected) >= limit:
+        by_pattern.setdefault(item[3], []).append(item[5])
+    ordered_patterns = sorted(by_pattern, key=lambda pattern: PATTERN_RANKS[pattern])
+    selected = []
+    round_index = 0
+    while len(selected) < limit:
+        added = False
+        for pattern in ordered_patterns:
+            bucket = by_pattern[pattern]
+            if round_index < len(bucket):
+                selected.append({'id': f'P{len(selected) + 1}', **bucket[round_index]})
+                added = True
+                if len(selected) == limit:
+                    return selected
+        if not added:
             break
+        round_index += 1
     return selected
 
 

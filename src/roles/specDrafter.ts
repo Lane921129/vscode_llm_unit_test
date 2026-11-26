@@ -63,10 +63,11 @@ export function shouldDraftSpec(options: {
     docstring: string | null | undefined;
     requirementsCount: number;
     targetSource: string;
+    comments?: readonly string[];
 }): boolean {
     if (options.docstring?.trim()) { return false; }
     if (options.requirementsCount > 0) { return false; }
-    if (hasPythonComments(options.targetSource)) { return false; }
+    if (options.comments ? options.comments.length > 0 : hasPythonComments(options.targetSource)) { return false; }
     return true;
 }
 

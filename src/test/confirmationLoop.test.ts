@@ -218,6 +218,9 @@ test('PR #26 end-to-end: bmi without docs drafts -> confirm 2 items -> rerun use
             filePath: bmiNoDoc, funcName: 'calculate_bmi', projectRoot: dir, outputPath: batch2, batchDirectory: batch2,
             sessionDate: '2026-11-25', pythonExecutable: python,
             requirementsFiles: [reqFile],
+            // This demonstration asserts value judging for every confirmed spec;
+            // suspicious-first intentionally skips ordinary non-suspicious rows.
+            oracleRouting: 'all-rows',
             specOracle: 'auto', caseTableReview: 'off', qualityAnalyst: 'off',
             edgeVariants: 'off', extendedVariants: 'off', callChecks: 'off', staticChecks: 'off', bugPatterns: 'off',
             specDrafts: 'auto', confirmationQueue: 'auto',
@@ -253,6 +256,8 @@ test('PR #26 end-to-end: bmi without docs drafts -> confirm 2 items -> rerun use
             filePath: bmiNoDoc, funcName: 'calculate_bmi', projectRoot: dir, outputPath: path.join(dir, 'batch3'),
             sessionDate: '2026-11-25', pythonExecutable: python,
             requirementsFiles: [reqFile],
+            // Keep the same judge route so zero calls prove user-decision reuse.
+            oracleRouting: 'all-rows',
             specOracle: 'auto', caseTableReview: 'off', qualityAnalyst: 'off',
             edgeVariants: 'off', extendedVariants: 'off', callChecks: 'off', staticChecks: 'off', bugPatterns: 'off',
             specDrafts: 'off', confirmationQueue: 'off',

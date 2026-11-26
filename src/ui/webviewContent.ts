@@ -5,14 +5,14 @@ import { planAnalysisTargetBudget } from '../pipeline/targetBudget';
 
 export function getWebviewContent(t: (key: string, ...args: any[]) => string, currentLang: string = 'auto', currentStrategy: string = 'auto', ollamaBaseUrl: string = 'http://127.0.0.1:11434', validationMode: string = 'full', mutationEngine: string = 'builtin', mutationWorkers: number = 2, requireRoleQualification: boolean = false,
     pipeline: { version: string; specOracle: string; qualityAnalyst?: string; caseTableReview?: string; edgeVariants?: string;
-        extendedVariants?: string; callChecks?: string; staticChecks?: string; bugPatterns?: string; oracleRouting?: string; requirementsFile: string } = { version: 'v1', specOracle: 'auto', qualityAnalyst: 'auto', requirementsFile: '' },
+        extendedVariants?: string; callChecks?: string; staticChecks?: string; bugPatterns?: string; oracleRouting?: string; commentSpec?: string; requirementsFile: string } = { version: 'v1', specOracle: 'auto', qualityAnalyst: 'auto', requirementsFile: '' },
     thinkingMode: string = 'provider-default') {
     const attribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const isV2 = pipeline.version === 'v2-case-table';
     const selectedFocus = resolveTestFocus(currentStrategy);
     const selectedEngine = ['builtin', 'mutatest', 'mutmut', 'auto'].includes(mutationEngine) ? mutationEngine : 'builtin';
     const selectedWorkers = Number.isInteger(mutationWorkers) && mutationWorkers >= 1 && mutationWorkers <= 4 ? mutationWorkers : 2;
-    const checkSettings = (['extendedVariants', 'callChecks', 'staticChecks', 'bugPatterns'] as const).map(key =>
+    const checkSettings = (['extendedVariants', 'callChecks', 'staticChecks', 'bugPatterns', 'commentSpec'] as const).map(key =>
         `<label for="pipeline-${key}">${t('ui.' + key)}</label><select id="pipeline-${key}">`
         + `<option value="auto" ${pipeline[key] === 'off' ? '' : 'selected'}>${t('ui.edgeVariantsAuto')}</option>`
         + `<option value="off" ${pipeline[key] === 'off' ? 'selected' : ''}>${t('ui.edgeVariantsOff')}</option></select>`).join('');
@@ -1750,7 +1750,7 @@ export function getWebviewContent(t: (key: string, ...args: any[]) => string, cu
             if (analysisRunning) return;
             vscode.postMessage({ command: 'setPipelineSetting', key: 'oracleRouting', value: e.target.value });
         });
-        ['extendedVariants', 'callChecks', 'staticChecks', 'bugPatterns'].forEach(key => {
+        ['extendedVariants', 'callChecks', 'staticChecks', 'bugPatterns', 'commentSpec'].forEach(key => {
             document.getElementById('pipeline-' + key).onchange = (e) => {
                 if (analysisRunning) return;
                 vscode.postMessage({ command: 'setPipelineSetting', key, value: e.target.value });

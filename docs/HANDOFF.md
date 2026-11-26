@@ -7,6 +7,16 @@
 
 ## 0. 固定資訊
 
+**2026-11-26 下午 PR25c 最新授權**：接續 `pr/25b-followup`，16:30 前交付、每項獨立提交、不合併、不 push。SStuB 上限 200 並按模式輪流取，guard 12 不變。`32cc7fb` 與 QA auto 保留；三份 bugPatterns golden（bmi-bug-patterns、bmi-suspicious-first、bmi-comment-spec）只准候選統計、finding rowId／候選編號／differingRows 差異及純新增 equivalentCandidates；判決、請求數、測資、測試檔、突變分數不變。使用者拒絕新增代表排序規則，改為顯示同列同結果的所有其他候選，讓使用者選；BMI 驗收為 C3 mismatch，且代表或等效清單含 `< 24`。不改提示詞、突變引擎、計畫文件、`.codex/` 或 `.aoci/`。
+
+**2026-11-26 PR25c 第 4 項結果**：通用修正跨列合併候選被錯誤跳過的問題；排序與 16 組不變。finding、spec_mismatch.md、confirmation_queue.json 均保留等效候選。指定 BMI/R1 四列實跑 C3 mismatch，P82 `< 24` 在 P124 的等效清單；量到覆蓋 60%、突變 58.33%，不是高品質通過。Node 39／39、型別／相關 lint 通過，實測輸出見 `docs/validation/PR25c_BMI_demo_2026_11_26/`；完整驗證見下一段結報。AOCI 因使用者明確禁寫 `.aoci/` 未做維護，認知索引仍需監督後續對齊。
+
+**2026-11-26 PR25c 已完成驗證**：三份指定 golden 以 UPDATE_CASE_TABLE_GOLDEN=1 受限重錄 3／3；全部 golden 套件 21／21，涵蓋 15 份快照。61 處差異與 32cc7fb 原已核准 22 處逐欄表見 `docs/PR25c_收尾結報_2026_11_26.md`；判決／請求數／測資／測試檔／突變不變，其他 12 份零差異。完整 Node 2065 案：2025 pass／38 fail／2 skipped，主線 2042 案／40 fail；新增失敗 0，PR26 確認迴圈與無規格路由兩案轉通過。兩個原始診斷字串差異已逐欄核實為暫存／計時／run ID／fixture 路徑 hash。Python 1038 案同主線兩個 Git 環境錯誤、6 skipped；相同允許 Git 的環境下兩案各重跑 2／2 通過，未改全域政策。型別／lint／建置／歷史密鑰掃描通過。full 因既有 Node 失敗停止，Python 與後段檢查另行執行；未合併、未 push。
+
+**2026-11-26 最新工作規格**：使用者提供「PR25 剩餘工作」；已核對最新 `lane_edition=6919ae2`，包含 PR25 合併 `cfc5cd2` 與 PR26 合併 `6919ae2`。本次在原資料夾建立 `pr/25b-followup`，依序完成候選排序、連續比較、註解規格與 mutant-pairwise，每項完整驗證後各提交；golden 如需更新另提交。不得操作 `../vscode_llm_unit_test_pr26`，不自行合併、不 push，不改計畫文件、`.codex/` 或 `.aoci/`。
+
+**2026-11-26 補充裁決**：使用者核准「允許開啟並逐項列明差異」：`bmi-suspicious-first` 明確設 `qualityAnalyst: auto`，補固定回覆並獨立提交逐欄 golden 差異。這項核准不涵蓋另一則 `bmi-bug-patterns` 的兩個統計欄位例外；後者仍待裁決。
+
 **2026-11-25 最新授權**：使用者核准「本機合併，接續 PR25」。PR23 實作提交 `b5edbc5` 已以 `dab047d` 合併到本機 `lane_edition`，目前在 `pr/25-suspicious-first`；PR24 已包含於基底，沒有重做。仍遵守「先保留本機提交，驗收後再 push」，本次不 push，也不自行合併 PR25。以下較舊「PR23 尚未核准合併」說明只保留作歷史。
 
 - **執行計畫**：`docs/三週改版架構_2026_11_04.md`（第 0 節：規則；第 9 節：PR 清單）
@@ -158,7 +168,28 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 
 ---
 
-## 2. PR #25 可疑列優先與請求統計（最新）
+## 2. PR #25c 收尾（最新）
+
+- 第 1 項完成：`sstub_candidates.py` 預設 200，去重後依模式輪流取；TS 呼叫與數量檢查 200，guard 12。候選 Python 12／12、隔離差異 6／6、相關 Node 31／31、型別通過。`log/pr25c-item1-*` 留證。
+- 第 2 項先實跑提案並核對白名單欄位，禁止改寫其他 golden；`32cc7fb` 的 QA auto 與 22 處既有差異保留。第 3 項確認迴圈、第 4 項指定 BMI 示範及最終全量接續。
+- 使用者補充核准三份開啟 bugPatterns 的 golden（bmi-bug-patterns／bmi-suspicious-first／bmi-comment-spec），僅候選統計與 finding rowId／候選編號／differingRows 可變；判決、請求、測資、測試檔、突變分數須相同。已加入錄製白名單與非白名單差異停止檢查，正用 UPDATE_CASE_TABLE_GOLDEN=1 實跑。
+- 第 3 項完成：確認需求已讀取，測試因預設 suspicious-first 不對普通 Analyst 列值預測而失敗。第二與第三次同選 all-rows，所有既有斷言保留，完整端到端及相關路由 31／31 通過。另修確認清單讀取正式 finding 的 decision=alternative-supported，保留舊 verdict schema；pattern-fix 建議修正新增回歸。
+- 之前 PR25b 的 Node 全量仍在跑，使用編譯好的 out；本輪相關測試先從來源記憶體編譯，避免改寫該輪 out。之後須以 PR25c 最終來源再跑完整驗證。
+
+### PR #25b 已驗收歷史
+
+- 分支 `pr/25b-followup`，基底 `6919ae2`；主線與 PR26 worktree 都不操作。
+- 第 1 項：`oracleRouting.ts:planPatternComparisons` 依每個候選的不同列數、目錄 rank 排序，選列按 Analyst／docstring／其他情境／變化列及同類原序；每候選與該列合併候選共用一次判定，跨補列記憶已消耗的候選 ID。`patternSource.ts` 保留合併候選的真實來源，finding 新增 `differingRows`。不把單列合併當作所有輸入上的全域等價。
+- 第 1 項單元 25 案通過；正式 related 入口（3 個 Node 檔）28/28 通過，包含真實 Python／coverage／builtin 突變（log/pr25b-item1-related-final.txt）。本項獨立本機提交；PR26 的草稿功能使舊 Oracle 專項多一次請求，該專項明確設定 `specDrafts: 'off'`，PR26 產品行為不改。
+- 第 2 項完成：連續比較逐鏈運算子與左右運算元的單點候選，原行 token 改寫保留註解／Unicode／CRLF。候選 11 案、真實隔離差異 6 案通過（`log/pr25b-item2-{python,differential}.txt`）。未改其他候選規則、排序或 limit；第 3～4 項依序接續。
+- 第 3 項完成：註解靜態篩選／600 字上限、`commentSpec` 全接線、三組原提示逐字比對、投票來源／註解列標記與報告、排除註解偵測指標、PR26 草稿篩選判斷。Node 36／36、既有相關 9／9、facts Python 9／9、評估 Python 17／17、型別／相關 lint／Webview 通過；新 `bmi-comment-spec` golden 真實 coverage／builtin 量測通過。`log/pr25b-item3-*` 留證。
+- 第 4 項完成：Quality Analyst 真實雙觀測後，suspicious-first 直接比較原版／突變體結果，`mutant-pairwise` 不占 16 組預算；替代勝出產生獨立差異測試及碼差建議並接 PR26 確認清單。原版／無規格／all-rows 保留原品質採納流程。Node 29／29，真實 Python／coverage／builtin 四條整合路徑 4／4（`log/pr25b-item4-*`），未改其他角色提示或迴圈限制。
+- 側欄與 PR26 回歸 21 通過、1 個端到端測試在「confirmed requirements 應產生 You predict 請求」斷言失敗；`6919ae2` 同案已重現相同失敗（`log/pr25b-base-pr26.txt`），本次未改該測試或放寬裁判。
+- `bmi-suspicious-first` 的 QA 開啟已獲核准：模型請求 49→52、列數 27→30，新增 C28～C30 均 capture-failed／survivor-row-indistinguishable，actual／expected／oracleStatus／testMethod 皆 null。另有第 1／2 項的 17 處 finding 選列及統計差異，共 22 處；原有測資、測試檔、判決值、突變計數／分數不變。逐欄差異寫入獨立 golden commit，另保留第 1／2 項實際提交的重播快照；四路徑整合另驗真正可區分的 mutant-pairwise。
+- QA golden 更新後已重跑 1／1 通過，型別／相關 lint 通過（`log/pr25b-golden-qa-{final,types,lint}.txt`）。完整 Node 驗證在此 fixture 核准前開始，須在最終結報區分該次全量與這次針對最終 golden 的重驗。
+- 舊 8 golden 要求零差異；實測 `bmi-bug-patterns` 因第 2 項候選增加，只有 `distinguishableCandidates:46→47`、`unjudgedGroups:48→50`，與「不得停用新功能」衝突，已向使用者提出具體裁決，尚未修改此 golden。`bmi-suspicious-first` 只能因第 1／2／4 項改變且獨立提交差異清單。完整驗證以獨立 `6919ae2` checkout 比對，背景日誌 `D:\read\專題\test\b25b-base-1126\log\pr25b-base-full.txt`；此路徑僅供本機紀錄，不是測試依賴。
+
+## 2. PR #25 可疑列優先與請求統計（歷史）
 
 - **基底／分支**：`dab047d`／`pr/25-suspicious-first`；本機提交後等待使用者驗收，不 push。
 - **實作**：`oracleRouting.ts` 依 SStuB／guard 差異、單票關係、單票值預測分流；`patternSource.ts` 共用候選快取與來源綁定差異工具；`pairwiseVoting.ts` 共用既有提示與 A/B/A，任何原版票即停。16 組預算、同列同結果去重與關係 12 列上限都跨補測共用；新路由不產生 `prediction-unstable`。`all-rows` 保留 PR23 行為。

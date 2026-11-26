@@ -5,7 +5,7 @@ import type { PatternCandidate, PatternDifference, PatternOptions } from './bugP
 import type { CapturedCase } from './runRowStage';
 
 type Options = Pick<PatternOptions, 'source' | 'file' | 'target' | 'importPaths' | 'dependencies' | 'runTool'>;
-export interface PatternGroup { candidate: PatternCandidate; difference: PatternDifference; item: CapturedCase }
+export interface PatternGroup { candidate: PatternCandidate; difference: PatternDifference; item: CapturedCase; candidates: PatternCandidate[] }
 
 /** One target owns one candidate cache and a cumulative distinguishability set. */
 export function createPatternSource(options: Options, includeGuards = false) {
@@ -30,8 +30,8 @@ export function createPatternSource(options: Options, includeGuards = false) {
     async function prepare(): Promise<void> {
         if (!candidates) {
             const generated = await tool('sstubCandidates', { version: 'sstub-candidates-request-v1', file: options.file,
-                target: options.target, sourceSha256, limit: 60 }, 'sstub-candidates-v1');
-            if (!Array.isArray(generated.candidates) || generated.candidates.length > 60) {
+                target: options.target, sourceSha256, limit: 200 }, 'sstub-candidates-v1');
+            if (!Array.isArray(generated.candidates) || generated.candidates.length > 200) {
                 throw new AnalysisStageError('tool', 'bug-patterns', 'Missing or excessive source alternatives.');
             }
             candidates = generated.candidates as PatternCandidate[];
@@ -81,7 +81,8 @@ export function createPatternSource(options: Options, includeGuards = false) {
                 throw new AnalysisStageError('tool', 'bug-patterns', 'Differential identity mismatch.');
             }
             diff.mergedCandidateIds.forEach(id => distinguished.add(id));
-            groups.push({ candidate, difference: diff, item });
+            groups.push({ candidate, difference: diff, item,
+                candidates: [...new Set([diff.candidateId, ...diff.mergedCandidateIds])].map(id => byId.get(id)!) });
         }
         return groups;
     }

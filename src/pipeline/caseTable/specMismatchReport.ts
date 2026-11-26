@@ -48,6 +48,7 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
     const entry = (row: CaseRow) => ({ id: row.id, scenario: row.scenario, category: row.category, input: input(row),
         requirementId: row.requirementId ?? null, oracleSource: row.oracleSource ?? null,
         basisSourceFile: findReqSource(row.predictions?.[0]?.basis, row.requirementId) ?? null,
+        ...(row.commentBased ? { commentBased: true } : {}),
         specExpected: row.oracleStatus === 'spec-mismatch' ? row.expected ?? null : null,
         predictions: row.predictions ?? [], actual: row.actual ?? null, oracleStatus: row.oracleStatus });
     fs.writeFileSync(path.join(directory, 'spec_mismatch.json'), JSON.stringify({ version: 'spec-mismatch-v1', target,
@@ -59,7 +60,8 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
             const predicted = specColumn ? row.expected : row.predictions?.[0];
             const expectedText = predicted ? `${predicted.kind} ${cell(predicted.value)}`
                 : (row.oracleSource === 'relation' && row.predictions?.[0]?.value ? cell(row.predictions[0].value) : '-');
-            const sourceText = row.oracleSource ?? (row.origin === 'docstring-example' ? 'docstring-example' : 'spec-oracle');
+            const sourceText = (row.oracleSource ?? (row.origin === 'docstring-example' ? 'docstring-example' : 'spec-oracle'))
+                + (row.commentBased ? ' [comment-based / 註解依據]' : '');
             const basisText = row.predictions?.[0]?.basis ?? '-';
             const basisFile = findReqSource(row.predictions?.[0]?.basis, row.requirementId);
             const basisLabel = `${cell(basisText)}${basisFile ? ` [${cell(basisFile)}]` : ''}`;
@@ -103,10 +105,16 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         mdParts.push(formatStaticFindingsMarkdown(extras.staticFindings));
     }
     if (extras?.patternFindings) {
-        const supported = extras.patternFindings.findings.filter(finding => finding.decision === 'alternative-supported' && finding.edit);
+        const supported = extras.patternFindings.findings.filter(finding => finding.decision === 'alternative-supported'
+            && (finding.edit || (finding.source === 'mutant-pairwise' && finding.before !== undefined && finding.after !== undefined)));
         mdParts.push('## 建議修正 / Suggested changes', '',
             ...supported.flatMap(finding => [`### ${finding.rowId} · ${finding.patternId} · line ${finding.line}`, '',
                 `Before: ${cell(finding.before ?? '')}`, `After: ${cell(finding.after ?? '')}`, '',
+                ...(finding.equivalentCandidates?.length ? ['#### 其他等效修正（在已測輸入上結果相同）', '',
+                    '以下候選僅在這一列已測輸入得到相同結果，不代表所有輸入皆等價；請依需求選擇。', '',
+                    ...finding.equivalentCandidates.flatMap(candidate => [
+                        `- ${cell(candidate.id)} · ${cell(candidate.patternId)} · line ${candidate.line}`,
+                        `  Before: ${cell(candidate.before)}`, `  After: ${cell(candidate.after)}`]), ''] : []),
                 ...finding.votes.map((vote, index) => `- Vote ${index + 1} (${vote.choice}): ${cell(vote.basis)}${vote.basisVerified ? '' : ' (unverified)'}`), '']),
             ...(supported.length ? [] : ['(none)']), '', 'See pattern_findings.json for all comparisons and the remaining budget.', '');
         if (extras.patternFindings.routing === 'suspicious-first') {

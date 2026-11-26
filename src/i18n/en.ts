@@ -22,6 +22,7 @@ export default {
         staticChecks: "Static checks (hints only)",
         bugPatterns: "Specification comparisons of source alternatives",
         oracleRouting: "Specification judge routing",
+        commentSpec: "Code comments as secondary specification",
         oracleRoutingSuspicious: "Suspicious rows first (default)",
         oracleRoutingAll: "All rows (comparison mode)",
         edgeVariantsAuto: "Enabled (auto, default)",

@@ -10,6 +10,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { CaseCall, CaseOutcome, CaseRow, needsSetup } from './caseTable';
 import { SpecDraftItem } from '../../roles/specDrafter';
+import { EquivalentCandidate } from './bugPatterns';
 import { appendConfirmedRequirement } from './requirements';
 import { canonicalCallKey, normalizeTargetFileKey, recordUserDecision, UserVerdict } from './userDecisions';
 
@@ -44,6 +45,7 @@ export interface ConfirmationQueueItem {
     bases?: string[];
     reason?: string;
     suggestedFix?: SuggestedFixInfo | null;
+    equivalentCandidates?: EquivalentCandidate[];
     draftText?: string;
     answer?: {
         action: string;
@@ -67,17 +69,23 @@ function formatCallDisplay(call: CaseCall): string {
     return needsSetup(call) ? `<needs-setup: ${call.needsSetup}>` : `${call.args} ${call.kwargs}`;
 }
 
-function readSuggestedFixesByRow(targetDirectory: string): Map<string, SuggestedFixInfo> {
-    const map = new Map<string, SuggestedFixInfo>();
+function readSuggestedFixesByRow(targetDirectory: string): Map<string, { suggestedFix: SuggestedFixInfo; equivalentCandidates?: EquivalentCandidate[] }> {
+    const map = new Map<string, { suggestedFix: SuggestedFixInfo; equivalentCandidates?: EquivalentCandidate[] }>();
     const pfPath = path.join(targetDirectory, 'pattern_findings.json');
     if (!fs.existsSync(pfPath)) { return map; }
     try {
         const data = JSON.parse(fs.readFileSync(pfPath, 'utf8')) as {
-            findings?: Array<{ rowId?: string; verdict?: string; patternId?: string; line?: number; before?: string; after?: string }>;
+            findings?: Array<{ rowId?: string; verdict?: string; source?: string; decision?: string; patternId?: string; line?: number; before?: string; after?: string;
+                equivalentCandidates?: EquivalentCandidate[] }>;
         };
         for (const f of data.findings ?? []) {
-            if (f.rowId && f.verdict === 'candidate' && typeof f.line === 'number' && typeof f.before === 'string' && typeof f.after === 'string') {
-                map.set(f.rowId, { line: f.line, before: f.before, after: f.after, patternId: f.patternId ?? 'pattern-fix' });
+            if (f.rowId && (f.verdict === 'candidate' || f.decision === 'alternative-supported')
+                && typeof f.line === 'number' && typeof f.before === 'string' && typeof f.after === 'string') {
+                const equivalentCandidates = Array.isArray(f.equivalentCandidates) ? f.equivalentCandidates.filter(candidate => candidate
+                    && typeof candidate.id === 'string' && typeof candidate.patternId === 'string' && Number.isInteger(candidate.line)
+                    && typeof candidate.before === 'string' && typeof candidate.after === 'string') : [];
+                map.set(f.rowId, { suggestedFix: { line: f.line, before: f.before, after: f.after, patternId: f.patternId ?? 'pattern-fix' },
+                    ...(equivalentCandidates.length ? { equivalentCandidates } : {}) });
             }
         }
     } catch {
@@ -118,7 +126,8 @@ export function buildTargetConfirmationItems(options: {
                 specExpected: row.expected ? { kind: row.expected.kind, value: row.expected.value } : null,
                 oracleSource: row.oracleSource ?? 'spec-oracle',
                 bases,
-                suggestedFix: fixes.get(row.id) ?? null
+                suggestedFix: fixes.get(row.id)?.suggestedFix ?? null,
+                ...(fixes.get(row.id)?.equivalentCandidates ? { equivalentCandidates: fixes.get(row.id)!.equivalentCandidates } : {})
             });
         } else if (row.oracleStatus === 'needs-review') {
             const callKey = canonicalCallKey(row.call);

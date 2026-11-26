@@ -17,6 +17,7 @@ const facts: CaseTableFacts = {
     parameters: [{ name: 'value', kind: 'positional_or_keyword', annotation: 'int', default: null },
         { name: 'high', kind: 'positional_or_keyword', annotation: 'int', default: '10' }],
     returns: 'int', docstring: 'Return value, but never more than high.\nValues equal to high are returned unchanged.',
+    comments: [], commentsTruncated: false,
     branches: [{ line: 3, kind: 'if', condition: 'value >= high' }], raises: [], dependencies: [{ name: 'store.read', patch: 'store.read', chain: [] }],
     source: `def clamp(value: int, high: int = 10) -> int:\n    ${BODY_MARKER} = 1\n    if value >= high:\n        return high - 1\n    return value\n`
 };
@@ -41,6 +42,17 @@ test('the spec prompt contains only signature, docstring, annotations, requireme
     }
     assert.equal(SPEC_PREDICTION_COUNT, 3);
     assert.equal(SPEC_PREDICTION_TEMPERATURE, 0.7);
+});
+
+test('comment sections contain only extracted comment text, never source lines', () => {
+    const withComments = { ...facts, comments: ['Keep the upper endpoint inclusive.'] };
+    const spec = collectSpecSources(withComments, []);
+    for (const prompt of [getSpecPredictionPrompt(spec, row, 'clamp'), getRelationPrompt(spec, row, row, 'clamp')]) {
+        const section = prompt.user.split('Code comments (written by the developer; they may be outdated, and the docstring and requirements take precedence):\n')[1].split('\n\n')[0];
+        assert.equal(section, '- Keep the upper endpoint inclusive.');
+        for (const sourceLine of facts.source.split('\n').filter(line => line.trim())) { assert.ok(!section.includes(sourceLine)); }
+        assert.ok(!prompt.user.includes(BODY_MARKER));
+    }
 });
 
 test('the class context for row setup never reaches the spec prompt', () => {

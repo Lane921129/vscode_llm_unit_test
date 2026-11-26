@@ -7,6 +7,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -22,6 +24,27 @@ from python_scripts.eval_seeded_bugs import (
 
 
 class TestModelRequestAverage(unittest.TestCase):
+    def test_row_detection_reports_comment_inclusive_and_exclusive_counts(self):
+        from python_scripts.eval_seeded_bugs import evaluate_row_level_detection
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / 'sample.py'
+            source.write_text('def sample(value):\n    return value\n', encoding='utf-8')
+            row = {'id': 'C1', 'call': {'args': '(2,)', 'kwargs': '{}'}, 'mocks': [],
+                   'actual': {'kind': 'return', 'value': '1'}, 'oracleStatus': 'spec-mismatch', 'commentBased': True}
+            report = SimpleNamespace(stdout=json.dumps({'status': 'captured', 'actual': {'kind': 'return', 'value': '2'}}))
+            for add_independent in (False, True):
+                rows = [row] + ([dict(row, id='C2', commentBased=False, oracleStatus='needs-review')] if add_independent else [])
+                (root / 'case_table.json').write_text(json.dumps({'rows': rows}), encoding='utf-8')
+                with patch('python_scripts.eval_seeded_bugs._clean_dependencies', return_value=[]), \
+                     patch('python_scripts.eval_seeded_bugs.subprocess.run', return_value=report):
+                    result = evaluate_row_level_detection(root, source, 'sample', sys.executable)
+                self.assertTrue(result['detectedMismatch'])
+                self.assertTrue(result['detectedNeedsReview'])
+                self.assertFalse(result['detectedMismatchWithoutComments'])
+                self.assertEqual(result['detectedNeedsReviewWithoutComments'], add_independent)
+                self.assertTrue(result['caughtRows'][0]['commentBased'])
+
     def test_step_totals_take_precedence_and_legacy_totals_remain_readable(self):
         from python_scripts.eval_seeded_bugs import model_request_average
         with tempfile.TemporaryDirectory() as directory:
