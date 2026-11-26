@@ -541,7 +541,7 @@ export async function finalizeRowStageScan(options: Pick<RowStageOptions, 'runti
     const rows = stage.rows.map(row => {
         const decision = decisions.get(row.id);
         if (!decision) { return row; }
-        if (!decision.expectation && passing.delete(row.id)) {
+        if (!decision.expectation && decision.row.oracleStatus !== row.oracleStatus && passing.delete(row.id)) {
             removed = true;
             const { testMethod: _method, ...next } = decision.row;
             return { ...next, status: 'captured' as const };

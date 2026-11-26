@@ -4,7 +4,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { test, TestContext } from 'node:test';
 import { createSuspiciousDecider } from '../pipeline/caseTable/oracleRouting';
-import { CapturedCase, observedExpectation } from '../pipeline/caseTable/runRowStage';
+import { CapturedCase, finalizeRowStageScan, observedExpectation, RowStageResult } from '../pipeline/caseTable/runRowStage';
+import { CaseTableFacts } from '../pipeline/caseTable/caseTableFacts';
 import { CaseRow } from '../pipeline/caseTable/caseTable';
 import { readNonSuspiciousScan } from '../pipeline/caseTable/caseTableSettings';
 import { AnalysisStageError } from '../utils/executionFailureCategory';
@@ -144,4 +145,23 @@ test('verified disagreements cannot exceed the shared pairwise group allowance',
     assert.equal(h.decider.report.scan?.escalated, 1);
     assert.equal(h.decider.report.scan?.skippedForBudget, 1);
     assert.equal(h.requests.filter(request => request.role === 'analyst-spec-pairwise').length, 3);
+});
+
+test('final scan preserves a previously runnable needs-review row when its verdict is unchanged', async t => {
+    const h = harness(t, '{"expect":"unspecified","basis":""}');
+    const captured = item('C1');
+    const row: CaseRow = { ...captured.row, status: 'test-passed', oracleStatus: 'needs-review', oracleSource: 'relation',
+        actual: captured.capture.actual, testMethod: 'test_c1' };
+    const stage: RowStageResult = { rows: [row], terminal: 'usable', reasonCode: 'usable', passing: new Map([['C1', 'existing method']]),
+        passingMethods: 1, setups: new Map(), testFile: 'already-measured.py' };
+    // No runtime/facts access is allowed when the scan does not change a verdict.
+    const result = await finalizeRowStageScan({ runtime: { python: 'must-not-run', sourceFile: 'sample.py', target: 'sample', importPaths: [], artifacts: h.directory },
+        facts: undefined as unknown as CaseTableFacts, mutation: { engine: 'builtin', workers: 1, stageSeconds: 60 } }, stage,
+        [{ ...captured, row }], h.decider.scan);
+    assert.equal(h.requests.length, 0);
+    assert.equal(result.terminal, 'usable');
+    assert.equal(result.testFile, stage.testFile);
+    assert.equal(result.passingMethods, 1);
+    assert.deepEqual(result.passing, stage.passing);
+    assert.deepEqual(result.rows, stage.rows);
 });

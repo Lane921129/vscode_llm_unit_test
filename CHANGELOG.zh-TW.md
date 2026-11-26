@@ -4,6 +4,7 @@
 
 ## PR #27 第 5 部分：非可疑列盲測掃描
 
+- 收尾補修：掃描沒有改變既有判定時，保留原本可執行的 needs-review 方法與量測；只撤回本次新判定排除的方法。新增回歸及 mismatch 重測整合 12／12 通過。
 - 新增 nonSuspiciousScan=auto|off；僅 suspicious-first 在候選、關係、值預測、QA／突變體與覆蓋補列完成後，依 Analyst、Reviewer、QA、邊界列順序掃描最多 40 列。重用既有盲測提示詞，不傳入實作或 capture 答案。
 - 不同預測只有逐字引文核實後才能進入原有 A／B 對調投票；掃描的一票不算確認票，二選一使用共用組數。剩餘 logicalRequests 少於 8 時停止，掃描遇到計數預算不足保留既有成果；取消、期限與工具錯誤仍傳遞。
 - 加入 pattern_findings.scan、modelRequestsByStep.scan、逐列 scan_events.jsonl 及 mismatch 的 scan 來源。新判定排除正式方法時，重新執行 baseline、覆蓋與突變，綁定新測試檔雜湊。
