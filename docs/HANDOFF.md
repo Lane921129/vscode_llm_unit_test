@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**2026-11-26 下午 PR25c 最新授權**：接續 `pr/25b-followup`，16:30 前交付、每項獨立提交、不合併、不 push。可把既有未追蹤 PR25b 結報納入第 1 項。SStuB 上限正式改 200 並按模式輪流取，guard 12 不變；兩份指定 golden 只准候選集合造成的差異，其他差異先回報。使用者再確認 `32cc7fb` 保留，`bmi-suspicious-first` 維持 QA auto，「QA off」要求作廢。修確認迴圈並重做指定 BMI／R1 示範；不改提示詞、突變引擎、計畫文件或正式 AOCI 資產。
+
 **2026-11-26 最新工作規格**：使用者提供「PR25 剩餘工作」；已核對最新 `lane_edition=6919ae2`，包含 PR25 合併 `cfc5cd2` 與 PR26 合併 `6919ae2`。本次在原資料夾建立 `pr/25b-followup`，依序完成候選排序、連續比較、註解規格與 mutant-pairwise，每項完整驗證後各提交；golden 如需更新另提交。不得操作 `../vscode_llm_unit_test_pr26`，不自行合併、不 push，不改計畫文件、`.codex/` 或 `.aoci/`。
 
 **2026-11-26 補充裁決**：使用者核准「允許開啟並逐項列明差異」：`bmi-suspicious-first` 明確設 `qualityAnalyst: auto`，補固定回覆並獨立提交逐欄 golden 差異。這項核准不涵蓋另一則 `bmi-bug-patterns` 的兩個統計欄位例外；後者仍待裁決。
@@ -162,7 +164,13 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 
 ---
 
-## 2. PR #25b 剩餘工作（最新）
+## 2. PR #25c 收尾（最新）
+
+- 第 1 項完成：`sstub_candidates.py` 預設 200，去重後依模式輪流取；TS 呼叫與數量檢查 200，guard 12。候選 Python 12／12、隔離差異 6／6、相關 Node 31／31、型別通過。`log/pr25c-item1-*` 留證。
+- 第 2 項先實跑提案並核對白名單欄位，禁止改寫其他 golden；`32cc7fb` 的 QA auto 與 22 處既有差異保留。第 3 項確認迴圈、第 4 項指定 BMI 示範及最終全量接續。
+- 之前 PR25b 的 Node 全量仍在跑，使用編譯好的 out；本輪相關測試先從來源記憶體編譯，避免改寫該輪 out。之後須以 PR25c 最終來源再跑完整驗證。
+
+### PR #25b 已驗收歷史
 
 - 分支 `pr/25b-followup`，基底 `6919ae2`；主線與 PR26 worktree 都不操作。
 - 第 1 項：`oracleRouting.ts:planPatternComparisons` 依每個候選的不同列數、目錄 rank 排序，選列按 Analyst／docstring／其他情境／變化列及同類原序；每候選與該列合併候選共用一次判定，跨補列記憶已消耗的候選 ID。`patternSource.ts` 保留合併候選的真實來源，finding 新增 `differingRows`。不把單列合併當作所有輸入上的全域等價。

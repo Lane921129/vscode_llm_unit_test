@@ -13,6 +13,7 @@ from sstub_candidates import (
     PATTERN_RANKS,
     REPORT_VERSION,
     REQUEST_VERSION,
+    DEFAULT_LIMIT,
     damerau_levenshtein,
     generate_sstub_candidates,
     _collect_scope_info,
@@ -80,9 +81,16 @@ class TestSstubCandidates(unittest.TestCase):
         ):
             self.assertIn(expected, patterns_seen, f'missing pattern {expected}')
 
-        # Verify sorting by (rank, line) and deduplication
-        ranks_lines = [(c['rank'], c['line']) for c in cands]
-        self.assertEqual(ranks_lines, sorted(ranks_lines))
+        # Each round visits all nonempty patterns in rank order; within a
+        # pattern, source order is retained even after other patterns exhaust.
+        patterns = sorted(patterns_seen, key=PATTERN_RANKS.__getitem__)
+        buckets = {pattern: [c for c in cands if c['patternId'] == pattern] for pattern in patterns}
+        expected = [bucket[i]['id'] for i in range(max(map(len, buckets.values())))
+                    for bucket in buckets.values() if i < len(bucket)]
+        self.assertEqual([c['id'] for c in cands], expected)
+        for bucket in buckets.values():
+            positions = [(c['line'], c['column'], c['transform']) for c in bucket]
+            self.assertEqual(positions, sorted(positions))
 
         # Every candidate must compile cleanly
         for c in cands:
@@ -116,6 +124,22 @@ class TestSstubCandidates(unittest.TestCase):
         limited = generate_sstub_candidates(src, 'f', limit=5)
         self.assertEqual(len(limited), 5)
         self.assertEqual([c['id'] for c in limited], ['P1', 'P2', 'P3', 'P4', 'P5'])
+
+    def test_round_robin_retains_later_patterns_under_large_identifier_pressure(self):
+        source = 'def target(value, ceiling, other, another):\n' + ''.join(f'    local_{i} = value\n' for i in range(75)) + '    return value < ceiling\n'
+        full = generate_sstub_candidates(source, 'target', 1000)
+        self.assertGreater(sum(c['rank'] == 1 for c in full), 200)
+        selected = generate_sstub_candidates(source, 'target')
+        self.assertEqual(DEFAULT_LIMIT, 200)
+        self.assertEqual(len(selected), 200)
+        self.assertTrue(any(c['rank'] == 14 for c in selected))
+        first = []
+        for candidate in selected:
+            if candidate['patternId'] in first:
+                break
+            first.append(candidate['patternId'])
+        self.assertEqual(first, sorted({c['patternId'] for c in full}, key=PATTERN_RANKS.__getitem__))
+        self.assertEqual(selected, generate_sstub_candidates(source, 'target'))
 
     def test_cli_roundtrip(self):
         payload = json.dumps({

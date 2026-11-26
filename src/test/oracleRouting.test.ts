@@ -40,6 +40,7 @@ function harness(t: TestContext,
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
     const requests: Array<{ role: string; step?: string; user: string }> = [];
     const toolCalls: string[] = [];
+    const toolLimits: Array<{ tool: string; limit: number }> = [];
     const decider = createSuspiciousDecider({ source, file: 'sample.py', target: 'sample', directory, spec: specification,
         importPaths: [], dependencies: [], patterns: candidates.length > 0,
         decideExpected: createSpecDecider({ spec: specification, functionName: 'sample', python: 'unused', ask: async () => { throw new Error('Doc examples do not ask models.'); },
@@ -54,6 +55,7 @@ function harness(t: TestContext,
         runTool: async (script, _args, input) => {
             toolCalls.push(path.basename(script));
             const r = JSON.parse(input!);
+            if (typeof r.limit === 'number') { toolLimits.push({ tool: path.basename(script), limit: r.limit }); }
             const result = script.endsWith('sstub_candidates.py') ? { candidates }
                 : script.endsWith('guard_candidates.py') ? { candidates: guards }
                 : { differences: groups.filter(g => r.rows.some((row: { id: string }) => row.id === g.rowId)).map(g => ({
@@ -68,8 +70,18 @@ function harness(t: TestContext,
             return choices({ step: options.step, user, index: requests.length - 1 });
         }
     });
-    return { decider, requests, toolCalls, directory };
+    return { decider, requests, toolCalls, toolLimits, directory };
 }
+
+test('source planner requests and accepts 200 SStuBs, preserves twelve guards, and rejects overflow', async t => {
+    const candidates = Array.from({ length: 200 }, (_, i) => candidate(i + 1, 1));
+    const { decider, toolLimits } = harness(t, () => '{"choice":"unspecified","basis":""}', [], candidates);
+    await decider([item('C1')]);
+    assert.equal(decider.report.candidateCount, 200);
+    assert.deepEqual(toolLimits, [{ tool: 'sstub_candidates.py', limit: 200 }, { tool: 'guard_candidates.py', limit: 12 }]);
+    const excess = harness(t, () => { throw new Error('Overflow cannot reach a model.'); }, [], [...candidates, candidate(201, 1)]);
+    await assert.rejects(excess.decider([item('C1')]), /excessive source alternatives/);
+});
 
 for (const verdict of ['mutant', 'original', 'no-spec'] as const) {
     test(`mutant-pairwise ${verdict}: uses captured outcomes and the existing vote gate`, async t => {

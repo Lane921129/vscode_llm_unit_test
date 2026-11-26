@@ -25,7 +25,7 @@ from pathlib import Path
 
 REQUEST_VERSION = 'sstub-candidates-request-v1'
 REPORT_VERSION = 'sstub-candidates-v1'
-DEFAULT_LIMIT = 60
+DEFAULT_LIMIT = 200
 
 PATTERN_RANKS = {
     'change-identifier-used': 1,
@@ -745,14 +745,29 @@ def generate_sstub_candidates(source, target, limit=DEFAULT_LIMIT):
                 ))
 
     raw_candidates.sort(key=lambda item: (item[0], item[1], item[2], item[3], item[4]))
-    selected = []
+    # Deduplicate before allocation, preserving the established rank preference
+    # when different transforms describe the same AST edit.
+    by_pattern = {}
     for item in raw_candidates:
         if item[6] in seen_dumps:
             continue
         seen_dumps.add(item[6])
-        selected.append({'id': f'P{len(selected) + 1}', **item[5]})
-        if len(selected) >= limit:
+        by_pattern.setdefault(item[3], []).append(item[5])
+    ordered_patterns = sorted(by_pattern, key=lambda pattern: PATTERN_RANKS[pattern])
+    selected = []
+    round_index = 0
+    while len(selected) < limit:
+        added = False
+        for pattern in ordered_patterns:
+            bucket = by_pattern[pattern]
+            if round_index < len(bucket):
+                selected.append({'id': f'P{len(selected) + 1}', **bucket[round_index]})
+                added = True
+                if len(selected) == limit:
+                    return selected
+        if not added:
             break
+        round_index += 1
     return selected
 
 
