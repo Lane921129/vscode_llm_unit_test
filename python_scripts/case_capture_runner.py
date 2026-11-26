@@ -20,7 +20,7 @@ import inspect
 import json
 import os
 import sys
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from unittest import mock
 
 # Writing __pycache__ would be an external write under the guard (the runner is also launched with -B).
@@ -109,7 +109,7 @@ def _literal(text, reason):
 
 
 def build_patches(module, row, dependencies, return_nodes=False):
-    """Return [(parent, attribute, replacement, create)] for the row's mocks."""
+    """Return patch bindings including the dependency name for row diagnostics."""
     by_name = {item['name']: item for item in dependencies}
     roots, direct = {}, set()
     recorded_nodes = []
@@ -118,27 +118,30 @@ def build_patches(module, row, dependencies, return_nodes=False):
         if dependency is None:
             raise CaptureFailure('unknown-dependency', entry['dependency'])
         root = dependency['patch']
-        target_mock = roots.setdefault(root, (mock.MagicMock(), bool(dependency.get('create'))))[0]
+        target_mock = roots.setdefault(root, (mock.MagicMock(), bool(dependency.get('create')), entry['dependency']))[0]
         chain = dependency.get('chain') or []
-        if chain:
-            if root in direct:
-                raise CaptureFailure('mock-conflict', root)
-            node = target_mock
-            for step in chain[:-1]:
-                node = node.return_value if step == '()' else getattr(node, step)
-            node = node.return_value if chain[-1] == '()' else getattr(node, chain[-1])
-        else:
-            if root in direct:
-                raise CaptureFailure('mock-conflict', root)
-            direct.add(root)
-            node = target_mock
-        if entry['behavior'] == 'raise':
-            node.side_effect = resolve_exception(entry['value'], module)
-        else:
-            node.return_value = _literal(entry['value'], 'mock-value-not-literal')
+        try:
+            if chain:
+                if root in direct:
+                    raise CaptureFailure('mock-conflict', root)
+                node = target_mock
+                for step in chain[:-1]:
+                    node = node.return_value if step == '()' else getattr(node, step)
+                node = node.return_value if chain[-1] == '()' else getattr(node, chain[-1])
+            else:
+                if root in direct:
+                    raise CaptureFailure('mock-conflict', root)
+                direct.add(root)
+                node = target_mock
+            if entry['behavior'] == 'raise':
+                node.side_effect = resolve_exception(entry['value'], module)
+            else:
+                node.return_value = _literal(entry['value'], 'mock-value-not-literal')
+        except (TypeError, AttributeError):
+            raise CaptureFailure('patch-target-immutable', entry['dependency'])
         recorded_nodes.append((entry['dependency'], node))
     patches = []
-    for root, (replacement, create) in roots.items():
+    for root, (replacement, create, dependency_name) in roots.items():
         parts = root.split('.')
         try:
             parent = _resolve(module, '.'.join(parts[:-1])) if len(parts) > 1 else module
@@ -146,10 +149,23 @@ def build_patches(module, row, dependencies, return_nodes=False):
                 getattr(parent, parts[-1])
         except AttributeError:
             raise CaptureFailure('patch-target-missing', root)
-        patches.append((parent, parts[-1], replacement, create))
+        patches.append((parent, parts[-1], replacement, create, dependency_name))
     if return_nodes:
         return patches, recorded_nodes
     return patches
+
+
+@contextmanager
+def row_patches(module, row, dependencies):
+    """Apply mocks once; patch setup errors are row failures, not target outcomes."""
+    patches, nodes = build_patches(module, row, dependencies, return_nodes=True)
+    with ExitStack() as stack:
+        for parent, attribute, replacement, create, dependency_name in patches:
+            try:
+                stack.enter_context(mock.patch.object(parent, attribute, replacement, create=create))
+            except (TypeError, AttributeError):
+                raise CaptureFailure('patch-target-immutable', dependency_name)
+        yield nodes
 
 
 def is_literal(value):
@@ -235,10 +251,7 @@ def capture(request):
                 return snaps
 
             def _invoke_once(c_target, c_args, c_kwargs):
-                patches, mock_nodes = build_patches(module, row, request.get('dependencies', []), return_nodes=True)
-                with ExitStack() as stack:
-                    for parent, attribute, replacement, create in patches:
-                        stack.enter_context(mock.patch.object(parent, attribute, replacement, create=create))
+                with row_patches(module, row, request.get('dependencies', [])) as mock_nodes:
                     try:
                         res = c_target(*c_args, **c_kwargs)
                         if inspect.iscoroutine(res):

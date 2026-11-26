@@ -2,6 +2,11 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## PR #27 第 2 部分：不可替換 mock 逐列失敗
+
+- capture 與候選差分共用 row_patches，只有 patch 安裝或 mock 值設定的 TypeError／AttributeError 分流為 patch-target-immutable，detail 綁依賴名稱。目標函式真正拋出的例外仍是實際觀察結果，不把不可替換 patch 當成候選差異。
+- Python capture／差分 19／19、正式管線與串接整合 2／2 通過；單列失敗後其他列仍產生通過測試。第 1 部分全部 golden 套件 21／21、15 份快照零差異；依新版範圍繼續 generator／預算／scan，最終另跑完整整合。
+
 ## PR #27：mock 串接正規化（規格日期 2026-11-27）
 
 - 共用 Python 列驗證器只對 return、單一 ASCII 識別字（排除 None／True／False）、存在對應 `value.` AST 相依前綴的膠合段移除；回報 normalizedMocks 與 chain-glue-mock-dropped，其餘 literal／dependency 檢查保留。

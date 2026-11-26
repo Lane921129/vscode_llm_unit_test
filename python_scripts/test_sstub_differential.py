@@ -13,6 +13,25 @@ from sstub_differential import REPORT_VERSION, REQUEST_VERSION, run_differential
 
 
 class TestSstubDifferential(unittest.TestCase):
+    def test_immutable_patch_is_not_a_candidate_exception_and_other_rows_still_compare(self):
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'sample.py'
+            source = "from datetime import datetime\ndef year(value):\n    return datetime.strptime(value, '%Y-%m-%d').year\n"
+            file.write_text(source, encoding='utf-8')
+            request = {'version': REQUEST_VERSION, 'file': str(file), 'target': 'year', 'importPaths': [directory],
+                'dependencies': [{'name': 'datetime.strptime', 'patch': 'datetime.strptime', 'chain': []}],
+                'rows': [{'id': 'C1', 'args': "('2024-01-02',)", 'mocks': [
+                    {'dependency': 'datetime.strptime', 'behavior': 'return', 'value': 'None'}],
+                    'actual': {'kind': 'return', 'value': '2024'}},
+                    {'id': 'C2', 'args': "('2024-01-02',)", 'mocks': [], 'actual': {'kind': 'return', 'value': '2024'}}],
+                'candidates': [{'id': 'P1', 'rank': 1, 'source': source.replace('.year', '.year + 1')}]}
+            run = subprocess.run([sys.executable, '-B', str(ROOT / 'python_scripts/sstub_differential.py')],
+                input=json.dumps(request), text=True, encoding='utf-8', capture_output=True, timeout=30)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            report = json.loads(run.stdout)
+            self.assertEqual([item['rowId'] for item in report['differences']], ['C2'])
+            self.assertEqual(report['differences'][0]['candidateActual'], {'kind': 'return', 'value': '2025'})
+
     def test_nested_module_identity_and_import_precedence_match_capture(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

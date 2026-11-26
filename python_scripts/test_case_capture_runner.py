@@ -18,6 +18,22 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 RUNNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'case_capture_runner.py')
 MODULE = '''
 import sqlite3
+from datetime import datetime
+import re
+
+_SLUG_REGEXP = re.compile(r'[a-z]+')
+
+
+def parse_datetime(value):
+    return datetime.strptime(value, '%Y-%m-%d').year
+
+
+def slug(value):
+    return bool(_SLUG_REGEXP.fullmatch(value))
+
+
+def target_type_error():
+    raise TypeError('real target error')
 
 
 class NotFound(LookupError):
@@ -55,12 +71,33 @@ class Box:
         return self.size + extra
 '''
 DEPENDENCIES = [
+    {'name': 'datetime.strptime', 'patch': 'datetime.strptime', 'chain': []},
+    {'name': '_SLUG_REGEXP.fullmatch', 'patch': '_SLUG_REGEXP.fullmatch', 'chain': []},
     {'name': '_connect', 'patch': '_connect', 'chain': []},
     {'name': 'cur.fetchone', 'patch': '_connect', 'chain': ['()', 'cursor', '()', 'fetchone']},
 ]
 
 
 class CaptureRunnerTests(unittest.TestCase):
+    def test_immutable_patch_only_fails_its_row_and_keeps_the_dependency_name(self):
+        for target, dependency, args, expected in [
+                ('parse_datetime', 'datetime.strptime', "('2024-01-02',)", '2024'),
+                ('slug', '_SLUG_REGEXP.fullmatch', "('name',)", 'True')]:
+            with self.subTest(target=target):
+                broken = self.capture(target, {'args': args, 'mocks': [
+                    {'dependency': dependency, 'behavior': 'return', 'value': 'None'}]})
+                self.assertEqual(broken['status'], 'capture-failed')
+                self.assertEqual(broken['reason'], 'patch-target-immutable')
+                self.assertEqual(broken['detail'], dependency)
+                self.assertNotIn('error', broken)
+                following = self.capture(target, {'id': 'C2', 'args': args})
+                self.assertEqual(following['actual'], {'kind': 'return', 'value': expected})
+
+    def test_a_real_target_type_error_is_an_observed_exception_not_an_immutable_patch(self):
+        result = self.capture('target_type_error', {'args': '()'})
+        self.assertEqual(result['status'], 'captured')
+        self.assertEqual(result['actual'], {'kind': 'raise', 'value': 'TypeError'})
+
     @classmethod
     def setUpClass(cls):
         cls.directory = tempfile.mkdtemp()

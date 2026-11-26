@@ -1,7 +1,7 @@
 """Run source-bound alternatives in one guarded process with fresh row namespaces."""
 import ast
 import asyncio
-from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import importlib.util
 import inspect
 import hashlib
@@ -14,7 +14,7 @@ import sys
 import time
 from unittest import mock
 
-from case_capture_runner import CaptureFailure, _literal, _resolve, build_patches, is_literal
+from case_capture_runner import CaptureFailure, _literal, _resolve, row_patches, is_literal
 from case_row_assertions import validate_setup
 from runtime_policy import RuntimePolicyError, guarded_runtime
 from sstub_candidates import _find_target_node
@@ -87,9 +87,7 @@ def _execute_row_on_module(module, target, row, dependencies, timeout_seconds, e
             callable_target = getattr(namespace['instance'], parts[-1])
         else:
             callable_target = _resolve(module, target)
-        with ExitStack() as stack:
-            for parent, attribute, replacement, create in build_patches(module, row, dependencies):
-                stack.enter_context(mock.patch.object(parent, attribute, replacement, create=create))
+        with row_patches(module, row, dependencies):
             result = callable_target(*args, **kwargs)
             if inspect.iscoroutine(result):
                 if event_loop is None:

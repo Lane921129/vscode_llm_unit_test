@@ -68,7 +68,7 @@ async function replay(settings, target, inputDirectory, directory) {
     json(path.join(directory, 'normalized_rows.json'), normalized);
     const artifacts = path.join(directory, 'r');
     fs.mkdirSync(artifacts);
-    const runtime = { python: settings.python, sourceFile, target, importPaths: [project], artifacts };
+    const runtime = { python: settings.python, sourceFile, target, importPaths: [project, path.dirname(settings.source)], artifacts };
     const context = { moduleName: path.basename(sourceFile, '.py'), target, methodKind: facts.methodKind,
         isAsync: facts.isAsync, dependencies: facts.dependencies };
     const methods = [], passed = [], failures = [];
