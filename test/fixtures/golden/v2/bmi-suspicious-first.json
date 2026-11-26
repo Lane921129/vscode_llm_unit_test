@@ -2,7 +2,7 @@
   "scenario": "bmi-suspicious-first",
   "terminal": "usable",
   "reasonCode": "usable",
-  "modelRequests": 49,
+  "modelRequests": 52,
   "rows": [
     {
       "id": "C1",
@@ -454,58 +454,45 @@
       },
       "oracleStatus": "observed-unconfirmed",
       "testMethod": "test_c27"
+    },
+    {
+      "id": "C28",
+      "status": "capture-failed",
+      "reason": "survivor-row-indistinguishable",
+      "actual": null,
+      "expected": null,
+      "oracleStatus": null,
+      "testMethod": null
+    },
+    {
+      "id": "C29",
+      "status": "capture-failed",
+      "reason": "survivor-row-indistinguishable",
+      "actual": null,
+      "expected": null,
+      "oracleStatus": null,
+      "testMethod": null
+    },
+    {
+      "id": "C30",
+      "status": "capture-failed",
+      "reason": "survivor-row-indistinguishable",
+      "actual": null,
+      "expected": null,
+      "oracleStatus": null,
+      "testMethod": null
     }
   ],
   "testFile": "import unittest\nfrom unittest import mock\nimport bmi as target_module\n\n\nclass TestCaseTable(unittest.TestCase):\n    def test_c1(self):\n        \"\"\"C1 normal: 一般體重\"\"\"\n        result = target_module.calculate_bmi(*(65, 170), **{})\n        self.assertEqual(result, (22.49, '健康體位'))\n\n    def test_c2(self):\n        \"\"\"C2 normal: 肥胖\"\"\"\n        result = target_module.calculate_bmi(*(90, 170), **{})\n        self.assertEqual(result, (31.14, '肥胖'))\n\n    def test_c4(self):\n        \"\"\"C4 edge-variant: C1 arg-none (weight_kg)\"\"\"\n        with self.assertRaises(TypeError):\n            target_module.calculate_bmi(*(None, 170), **{})\n\n    def test_c5(self):\n        \"\"\"C5 edge-variant: C1 arg-none (height_cm)\"\"\"\n        with self.assertRaises(TypeError):\n            target_module.calculate_bmi(*(65, None), **{})\n\n    def test_c6(self):\n        \"\"\"C6 edge-variant: C1 num-branch-minus-one (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(18.4999999815, 170), **{})\n        self.assertEqual(result, (6.4, '體重過輕'))\n\n    def test_c7(self):\n        \"\"\"C7 edge-variant: C2 arg-none (height_cm)\"\"\"\n        with self.assertRaises(TypeError):\n            target_module.calculate_bmi(*(90, None), **{})\n\n    def test_c8(self):\n        \"\"\"C8 edge-variant: C1 num-branch-minus-one (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(23, 170), **{})\n        self.assertEqual(result, (7.96, '體重過輕'))\n\n    def test_c9(self):\n        \"\"\"C9 edge-variant: C1 num-branch-minus-one (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(65, 18.4999999815), **{})\n        self.assertEqual(result, (1899.2, '肥胖'))\n\n    def test_c10(self):\n        \"\"\"C10 edge-variant: C1 num-branch-minus-one (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(26, 170), **{})\n        self.assertEqual(result, (9.0, '體重過輕'))\n\n    def test_c11(self):\n        \"\"\"C11 edge-variant: C1 num-branch-minus-one (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(65, 23), **{})\n        self.assertEqual(result, (1228.73, '肥胖'))\n\n    def test_c12(self):\n        \"\"\"C12 edge-variant: C1 num-branch-exact (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(18.5, 170), **{})\n        self.assertEqual(result, (6.4, '體重過輕'))\n\n    def test_c13(self):\n        \"\"\"C13 edge-variant: C1 num-branch-minus-one (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(65, 26), **{})\n        self.assertEqual(result, (961.54, '肥胖'))\n\n    def test_c14(self):\n        \"\"\"C14 edge-variant: C1 num-branch-exact (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(24, 170), **{})\n        self.assertEqual(result, (8.3, '體重過輕'))\n\n    def test_c15(self):\n        \"\"\"C15 edge-variant: C2 num-branch-minus-one (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(90, 18.4999999815), **{})\n        self.assertEqual(result, (2629.66, '肥胖'))\n\n    def test_c16(self):\n        \"\"\"C16 edge-variant: C1 num-branch-exact (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(27, 170), **{})\n        self.assertEqual(result, (9.34, '體重過輕'))\n\n    def test_c17(self):\n        \"\"\"C17 edge-variant: C2 num-branch-minus-one (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(90, 23), **{})\n        self.assertEqual(result, (1701.32, '肥胖'))\n\n    def test_c18(self):\n        \"\"\"C18 edge-variant: C1 num-branch-plus-one (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(18.5000000185, 170), **{})\n        self.assertEqual(result, (6.4, '體重過輕'))\n\n    def test_c19(self):\n        \"\"\"C19 edge-variant: C2 num-branch-minus-one (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(90, 26), **{})\n        self.assertEqual(result, (1331.36, '肥胖'))\n\n    def test_c20(self):\n        \"\"\"C20 edge-variant: C1 num-branch-plus-one (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(25, 170), **{})\n        self.assertEqual(result, (8.65, '體重過輕'))\n\n    def test_c21(self):\n        \"\"\"C21 edge-variant: C1 num-branch-exact (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(65, 18.5), **{})\n        self.assertEqual(result, (1899.2, '肥胖'))\n\n    def test_c22(self):\n        \"\"\"C22 edge-variant: C1 num-branch-plus-one (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(28, 170), **{})\n        self.assertEqual(result, (9.69, '體重過輕'))\n\n    def test_c23(self):\n        \"\"\"C23 edge-variant: C1 num-branch-exact (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(65, 24), **{})\n        self.assertEqual(result, (1128.47, '肥胖'))\n\n    def test_c24(self):\n        \"\"\"C24 edge-variant: C1 num-zero (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(0, 170), **{})\n        self.assertEqual(result, (0.0, '體重過輕'))\n\n    def test_c25(self):\n        \"\"\"C25 edge-variant: C1 num-branch-exact (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(65, 27), **{})\n        self.assertEqual(result, (891.63, '肥胖'))\n\n    def test_c26(self):\n        \"\"\"C26 edge-variant: C1 num-minus-one (weight_kg)\"\"\"\n        result = target_module.calculate_bmi(*(-1, 170), **{})\n        self.assertEqual(result, (-0.35, '體重過輕'))\n\n    def test_c27(self):\n        \"\"\"C27 edge-variant: C2 num-branch-exact (height_cm)\"\"\"\n        result = target_module.calculate_bmi(*(90, 18.5), **{})\n        self.assertEqual(result, (2629.66, '肥胖'))\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
   "patternFindings": {
     "candidateCount": 72,
-    "distinguishableCandidates": 62,
+    "distinguishableCandidates": 61,
     "usedGroups": 16,
     "budgetExhausted": true,
-    "unjudgedGroups": 697,
+    "unjudgedGroups": 23,
     "decisions": [
       {
         "rowId": "C1",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C10",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C11",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C12",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C13",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C14",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C15",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C16",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C17",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C18",
-        "decision": "inconclusive"
-      },
-      {
-        "rowId": "C19",
         "decision": "inconclusive"
       },
       {
@@ -513,19 +500,59 @@
         "decision": "inconclusive"
       },
       {
-        "rowId": "C20",
+        "rowId": "C2",
         "decision": "inconclusive"
       },
       {
-        "rowId": "C21",
+        "rowId": "C4",
         "decision": "inconclusive"
       },
       {
-        "rowId": "C22",
+        "rowId": "C4",
         "decision": "inconclusive"
       },
       {
-        "rowId": "C23",
+        "rowId": "C1",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C5",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C5",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C13",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C8",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C1",
+        "decision": "inconclusive"
+      },
+      {
+        "rowId": "C1",
         "decision": "inconclusive"
       }
     ]

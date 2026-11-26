@@ -2,6 +2,13 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-26 PR #25b golden（依核准開啟 QA，獨立更新）
+
+- 使用者核准 `bmi-suspicious-first` 明確開啟 Quality Analyst，新增三個固定補列及必須產生 QA 列的斷言。註解模式維持 off；只更新此份舊 golden。
+- 相對 `6919ae2` 共 22 處欄位／新增列差異：第 1、2 項調整 15 個 finding 的選列、差異候選數 62→61、未判組數 697→23；核准的第 4 項情境增加模型請求 49→52、列數 27→30 與 C28～C30。三列均是 `capture-failed/survivor-row-indistinguishable`，其 actual、expected、oracleStatus、testMethod 均 null。
+- 原有 27 列、所有判決值、測試檔與突變計數／分數不變。逐欄原值→新值與來源節次完整列於此獨立提交訊息；第 1／2 項已各以獨立 checkout 實跑比對。`bmi-bug-patterns` 的兩處統計差異仍待另一裁決，未更新該檔。
+- 更新後的 QA golden 重跑 1／1 通過，確實執行 Python、coverage 與 builtin 突變；型別與相關 lint 通過。此為固定回覆流程回歸，三個未能區分突變體的補列沒有算成品質改善。
+
 ## 2026-11-26 PR #25b 第 4 項（活突變體補列二選一）
 
 - suspicious-first 的 Quality Analyst 補列在真實雙觀測完成後，直接以原版與活突變體結果沿用既有二選一提示、A/B/A 交替、原版票提早停止與替代至少兩票／原版零票門檻；新來源 `mutant-pairwise` 另計組數，不耗 16 組來源候選預算，也不重跑 SStuB。

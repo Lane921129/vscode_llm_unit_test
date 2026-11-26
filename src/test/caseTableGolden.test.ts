@@ -132,10 +132,13 @@ const scenarios: Array<{
     ,{
         name: 'bmi-suspicious-first', source: path.join(root, 'test', 'test_mut', 'bmi.py'), target: 'calculate_bmi',
         specOracle: 'auto', bugPatterns: 'auto', extendedVariants: 'auto', edgeVariants: 'auto', callChecks: 'auto',
-        oracleRouting: 'suspicious-first',
+        oracleRouting: 'suspicious-first', qualityAnalyst: 'auto',
         replies: [[line({ scenario: '一般體重', category: 'normal', args: '(65, 170)' }),
             line({ scenario: '肥胖', category: 'normal', args: '(90, 170)' }),
-            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })].join('\n')]
+            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2, 3)' })].join('\n'),
+            line({ scenario: '補查平方等價突變', category: 'normal', args: '(60, 160)' }),
+            line({ scenario: '補查低體重存活突變', category: 'boundary', args: '(45, 170)' }),
+            line({ scenario: '補查高體重存活突變', category: 'boundary', args: '(75, 170)' })]
     }
     ,{
         name: 'bmi-comment-spec', source: path.join(root, 'test', 'fixtures', 'python', 'comment_spec_bmi.py'), target: 'calculate_bmi',
@@ -188,6 +191,9 @@ for (const scenario of scenarios) {
             }
             assert.ok(typeof stage.mutation?.score === 'number');
             assert.ok(result.rows.some(row => row.status === 'test-passed'));
+            if (scenario.name === 'bmi-suspicious-first') {
+                assert.ok(result.rows.some(row => row.origin === 'quality-analyst'), 'this golden must exercise the survivor loop');
+            }
             if (scenario.name === 'bmi-comment-spec') {
                 assert.ok(result.rows.some(row => row.commentBased));
                 assert.match(fs.readFileSync(path.join(result.directory, 'final_report.md'), 'utf8'), /comment-based/);

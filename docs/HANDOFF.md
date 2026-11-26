@@ -9,6 +9,8 @@
 
 **2026-11-26 最新工作規格**：使用者提供「PR25 剩餘工作」；已核對最新 `lane_edition=6919ae2`，包含 PR25 合併 `cfc5cd2` 與 PR26 合併 `6919ae2`。本次在原資料夾建立 `pr/25b-followup`，依序完成候選排序、連續比較、註解規格與 mutant-pairwise，每項完整驗證後各提交；golden 如需更新另提交。不得操作 `../vscode_llm_unit_test_pr26`，不自行合併、不 push，不改計畫文件、`.codex/` 或 `.aoci/`。
 
+**2026-11-26 補充裁決**：使用者核准「允許開啟並逐項列明差異」：`bmi-suspicious-first` 明確設 `qualityAnalyst: auto`，補固定回覆並獨立提交逐欄 golden 差異。這項核准不涵蓋另一則 `bmi-bug-patterns` 的兩個統計欄位例外；後者仍待裁決。
+
 **2026-11-25 最新授權**：使用者核准「本機合併，接續 PR25」。PR23 實作提交 `b5edbc5` 已以 `dab047d` 合併到本機 `lane_edition`，目前在 `pr/25-suspicious-first`；PR24 已包含於基底，沒有重做。仍遵守「先保留本機提交，驗收後再 push」，本次不 push，也不自行合併 PR25。以下較舊「PR23 尚未核准合併」說明只保留作歷史。
 
 - **執行計畫**：`docs/三週改版架構_2026_11_04.md`（第 0 節：規則；第 9 節：PR 清單）
@@ -169,7 +171,8 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 - 第 3 項完成：註解靜態篩選／600 字上限、`commentSpec` 全接線、三組原提示逐字比對、投票來源／註解列標記與報告、排除註解偵測指標、PR26 草稿篩選判斷。Node 36／36、既有相關 9／9、facts Python 9／9、評估 Python 17／17、型別／相關 lint／Webview 通過；新 `bmi-comment-spec` golden 真實 coverage／builtin 量測通過。`log/pr25b-item3-*` 留證。
 - 第 4 項完成：Quality Analyst 真實雙觀測後，suspicious-first 直接比較原版／突變體結果，`mutant-pairwise` 不占 16 組預算；替代勝出產生獨立差異測試及碼差建議並接 PR26 確認清單。原版／無規格／all-rows 保留原品質採納流程。Node 29／29，真實 Python／coverage／builtin 四條整合路徑 4／4（`log/pr25b-item4-*`），未改其他角色提示或迴圈限制。
 - 側欄與 PR26 回歸 21 通過、1 個端到端測試在「confirmed requirements 應產生 You predict 請求」斷言失敗；`6919ae2` 同案已重現相同失敗（`log/pr25b-base-pr26.txt`），本次未改該測試或放寬裁判。
-- 主線 `bmi-suspicious-first` fixture 實際 Quality Analyst 預設 off，與新規格「已開啟 QA」不一致；已另請使用者裁決是否在獨立 golden commit 開啟並逐項列差異，尚未變更該情境。新增四路徑整合已實測 QA，不以此替代 golden 裁決。
+- `bmi-suspicious-first` 的 QA 開啟已獲核准：模型請求 49→52、列數 27→30，新增 C28～C30 均 capture-failed／survivor-row-indistinguishable，actual／expected／oracleStatus／testMethod 皆 null。另有第 1／2 項的 17 處 finding 選列及統計差異，共 22 處；原有測資、測試檔、判決值、突變計數／分數不變。逐欄差異寫入獨立 golden commit，另保留第 1／2 項實際提交的重播快照；四路徑整合另驗真正可區分的 mutant-pairwise。
+- QA golden 更新後已重跑 1／1 通過，型別／相關 lint 通過（`log/pr25b-golden-qa-{final,types,lint}.txt`）。完整 Node 驗證在此 fixture 核准前開始，須在最終結報區分該次全量與這次針對最終 golden 的重驗。
 - 舊 8 golden 要求零差異；實測 `bmi-bug-patterns` 因第 2 項候選增加，只有 `distinguishableCandidates:46→47`、`unjudgedGroups:48→50`，與「不得停用新功能」衝突，已向使用者提出具體裁決，尚未修改此 golden。`bmi-suspicious-first` 只能因第 1／2／4 項改變且獨立提交差異清單。完整驗證以獨立 `6919ae2` checkout 比對，背景日誌 `D:\read\專題\test\b25b-base-1126\log\pr25b-base-full.txt`；此路徑僅供本機紀錄，不是測試依賴。
 
 ## 2. PR #25 可疑列優先與請求統計（歷史）
