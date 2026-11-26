@@ -9,6 +9,7 @@ import { CapturedCase, MutantAlternative, RowDecision, observedExpectation } fro
 import { OracleComparison } from './oracleDecision';
 import { OptionalModelFailureRecord, optionalModelRequestFailure } from './optionalModelFailure';
 import { basisSource, hasSpecSource } from './specSources';
+import { readPairwiseBudget } from './caseTableSettings';
 
 export type OracleRouting = 'suspicious-first' | 'all-rows';
 export const readOracleRouting = (value: unknown): OracleRouting => value === 'all-rows' ? 'all-rows' : 'suspicious-first';
@@ -47,6 +48,7 @@ export function planPatternComparisons(groups: PatternGroup[], cases: CapturedCa
 type Source = NonNullable<PatternFinding['source']>;
 interface Options extends Omit<PatternOptions, 'ask'> {
     patterns: boolean;
+    pairwiseBudget?: number;
     preparedSource?: ReturnType<typeof createPatternSource>;
     compare: (request: object) => Promise<OracleComparison>;
     ask: (system: string, user: string, options: { role: 'analyst-spec' | 'analyst-spec-pairwise'; temperature: number;
@@ -78,7 +80,7 @@ export function createSuspiciousDecider(options: Options) {
     const relationRows = new Set<string>();
     const requestFailures: OptionalModelFailureRecord[] = [];
     const report: PatternFindingsReport = { version: 'pattern-findings-v1', routing: 'suspicious-first',
-        candidateCount: 0, distinguishableCandidates: 0, budget: 16, usedGroups: 0, budgetExhausted: false,
+        candidateCount: 0, distinguishableCandidates: 0, budget: readPairwiseBudget(options.pairwiseBudget), usedGroups: 0, budgetExhausted: false,
         unjudgedGroups: 0, skippedSourceRows: { relation: 0, prediction: 0 }, relationCheckedRows: 0, findings: [] };
     const publish = () => {
         report.budgetExhausted = report.usedGroups >= report.budget;

@@ -35,13 +35,14 @@ function harness(t: TestContext,
     choices: (request: { step?: string; user: string; index: number }) => string,
     groups: Array<{ candidateId: string; rowId: string; value: string; mergedCandidateIds?: string[] }> = [], candidates: PatternCandidate[] = [],
     guards: Array<{ id: string; source: string; patternId: string; template: string; line: number }> = [], comparisonAvailable = true,
-    specification: SpecSources = spec) {
+    specification: SpecSources = spec, pairwiseBudget?: number) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-route-'));
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
     const requests: Array<{ role: string; step?: string; user: string }> = [];
     const toolCalls: string[] = [];
     const toolLimits: Array<{ tool: string; limit: number }> = [];
     const decider = createSuspiciousDecider({ source, file: 'sample.py', target: 'sample', directory, spec: specification,
+        pairwiseBudget,
         importPaths: [], dependencies: [], patterns: candidates.length > 0,
         decideExpected: createSpecDecider({ spec: specification, functionName: 'sample', python: 'unused', ask: async () => { throw new Error('Doc examples do not ask models.'); },
             compare: async request => {
@@ -81,6 +82,19 @@ test('source planner requests and accepts 200 SStuBs, preserves twelve guards, a
     assert.deepEqual(toolLimits, [{ tool: 'sstub_candidates.py', limit: 200 }, { tool: 'guard_candidates.py', limit: 12 }]);
     const excess = harness(t, () => { throw new Error('Overflow cannot reach a model.'); }, [], [...candidates, candidate(201, 1)]);
     await assert.rejects(excess.decider([item('C1')]), /excessive source alternatives/);
+});
+
+test('the default comparison budget admits 32 groups and persists the effective limit', async t => {
+    const candidates = Array.from({ length: 40 }, (_, i) => candidate(i + 1, i % 20 + 1));
+    const groups = candidates.map((c, index) => ({ candidateId: c.id, rowId: 'C1', value: String(index + 100) }));
+    const h = harness(t, () => '{"choice":"unspecified","basis":""}', groups, candidates);
+    await h.decider([item('C1')]);
+    assert.equal(h.decider.report.budget, 32);
+    assert.equal(h.decider.report.usedGroups, 32);
+    assert.equal(h.decider.report.unjudgedGroups, 8);
+    assert.equal(h.requests.length, 96);
+    const stored = JSON.parse(fs.readFileSync(path.join(h.directory, 'pattern_findings.json'), 'utf8'));
+    assert.equal(stored.budget, 32);
 });
 
 test('a supported pattern-fix uses the current finding schema in the PR26 confirmation queue', async t => {
@@ -171,7 +185,7 @@ test('mutant-pairwise still runs after all sixteen source groups are exhausted',
     const candidates = Array.from({ length: 16 }, (_, i) => candidate(i + 1));
     const groups = candidates.map((c, index) => ({ candidateId: c.id, rowId: 'C1', value: String(index + 100) }));
     const { decider, requests, toolCalls } = harness(t, ({ index }) => JSON.stringify(index < 48
-        ? { choice: 'unspecified', basis: '' } : { choice: index % 2 === 0 ? 'B' : 'A', basis }), groups, candidates);
+        ? { choice: 'unspecified', basis: '' } : { choice: index % 2 === 0 ? 'B' : 'A', basis }), groups, candidates, [], true, spec, 16);
     await decider([item('C1')]);
     assert.equal(decider.report.usedGroups, 16);
     const calls = toolCalls.length;
@@ -218,7 +232,7 @@ test('candidate rank, duplicate pairs, shared sixteen-group budget and supplemen
     const groups = [...candidates].reverse().map(c => ({ candidateId: c.id, rowId: 'C1', value: String(c.rank + 10) }));
     groups.push({ ...groups[0] });
     groups.push({ candidateId: 'P1', rowId: 'C3', value: '30' });
-    const h = harness(t, () => JSON.stringify({ choice: 'unspecified', basis: '' }), groups, candidates);
+    const h = harness(t, () => JSON.stringify({ choice: 'unspecified', basis: '' }), groups, candidates, [], true, spec, 16);
     await h.decider([item('C1'), item('C2', '2', 'variant', 'C1'), item('C4', '1', 'reviewer')]);
     assert.equal(h.requests.length, 48);
     assert.deepEqual(h.decider.report.findings.map(f => f.rank), Array.from({ length: 16 }, (_, i) => i + 1));

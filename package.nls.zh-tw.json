@@ -73,6 +73,7 @@
   "contributes.configuration.properties.llmUnitTest.staticChecks.enumDescriptions.1": "關閉靜態檢查。",
   "contributes.configuration.properties.llmUnitTest.bugPatterns.description": "僅 v2：有規格時以只讀規格的二選一裁判比較來源候選（auto）；off 關閉比對。",
   "contributes.configuration.properties.llmUnitTest.oracleRouting.description": "僅 v2：預設優先裁判可疑列；all-rows 保留所有列的實驗對照流程。",
+  "contributes.configuration.properties.llmUnitTest.pairwiseBudget.description": "僅 v2 可疑列優先：每個函式的來源二選一組數上限（1～64，預設 32）。",
   "contributes.configuration.properties.llmUnitTest.commentSpec.description": "僅 v2：使用篩選後的程式註解作為第二順位規格依據；off 保留不含註解的原提示。",
   "contributes.configuration.properties.llmUnitTest.requirementsFiles.description": "僅 v2：多份需求 Markdown 檔路徑清單，會與 requirementsFile 合併讀取。",
   "contributes.configuration.properties.llmUnitTest.specDrafts.description": "僅 v2：目標函式完全沒有 docstring、需求與註解時，產生供人工確認的規格草稿（spec_draft.md）。",

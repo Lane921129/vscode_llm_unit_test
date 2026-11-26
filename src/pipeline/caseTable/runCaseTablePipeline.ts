@@ -1,4 +1,5 @@
 import { REQUIREMENTS_COVERAGE_JSON, REQUIREMENTS_COVERAGE_MD, DESIGN_FINDINGS_MD } from './artifactNames';
+import { readPairwiseBudget } from './caseTableSettings';
 /**
  * v2 case-table pipeline entry (llmUnitTest.pipelineVersion = "v2-case-table").
  *
@@ -125,6 +126,7 @@ export interface CaseTablePipelineOptions {
     /** PR #23: specification-only comparison of source alternatives (requires a specification). */
     bugPatterns?: BugPatternsSetting;
     oracleRouting?: OracleRouting;
+    pairwiseBudget?: number;
     commentSpec?: 'auto' | 'off';
     /** PR #26: draft a human-reviewable specification when target has no docstring/requirements/comments (default 'auto'). */
     specDrafts?: SpecDraftsSetting;
@@ -220,6 +222,7 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
 async function runCaseTableStages(options: CaseTablePipelineOptions, directory: string,
     state: CaseTableExecutionState): Promise<CaseTablePipelineResult> {
     const runTool = options.runPythonTool ?? ((script, args, input) => defaultRunPythonTool(options.pythonExecutable, script, args, input));
+    const pairwiseBudget = readPairwiseBudget(options.pairwiseBudget);
     const source = fs.readFileSync(options.filePath, 'utf8');
     const { entries: requirements, resolvedFiles: resolvedReqFiles } = readAllRequirementsFiles(options.requirementsFile, options.requirementsFiles, options.projectRoot);
     const userDecisions = readUserDecisions(options.projectRoot).decisions;
@@ -371,7 +374,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                 importPaths: runtime.importPaths, dependencies: facts.dependencies, runTool, ask, decideExpected };
             patternDecider = readOracleRouting(options.oracleRouting) === 'suspicious-first' && options.specOracle !== 'off'
                 ? createSuspiciousDecider({ ...patternOptions, patterns: specOracleUsed && options.bugPatterns !== 'off',
-                    preparedSource,
+                    preparedSource, pairwiseBudget,
                     compare: (specDecider ?? createSpecDecider({ spec, functionName: options.funcName, ask, python: options.pythonExecutable })).compare })
                 : specOracleUsed && options.bugPatterns !== 'off' ? createPatternDecider(patternOptions) : undefined;
         }

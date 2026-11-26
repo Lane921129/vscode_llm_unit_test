@@ -215,6 +215,13 @@
           "default": "auto",
           "description": "%contributes.configuration.properties.llmUnitTest.bugPatterns.description%"
         },
+        "llmUnitTest.pairwiseBudget": {
+          "type": "integer",
+          "default": 32,
+          "minimum": 1,
+          "maximum": 64,
+          "description": "%contributes.configuration.properties.llmUnitTest.pairwiseBudget.description%"
+        },
         "llmUnitTest.extendedVariants": {
           "type": "string",
           "enum": [

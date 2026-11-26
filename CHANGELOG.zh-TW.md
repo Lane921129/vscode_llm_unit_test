@@ -2,6 +2,12 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## PR #27 第 4 部分：v2 請求與比較預算
+
+- pairwiseBudget 為 1～64 的整數、預設 32，套用於 suspicious-first 原固定 16 組，報告保存有效組數；設定與說明中英文同步。all-rows 舊比較流程保留。
+- 僅 v2 target 預設 logicalRequests=128、transportAttempts=256，estimatedInputTokens 沿原公式為1,280,000；v1、期限、candidateAttempts 計算不變，明確 overrides（含0）優先。
+- 設定／預算／路由相關 Node 38／38、型別通過。既有16組專項回歸改明確指定16，另測預設32真的可判32組。golden 第4～5部分待整合後依限定欄位更新，必驗算總請求增量；未改提示詞或候選排序。
+
 ## PR #27 第 3 部分：同步 generator 觀察與重播
 
 - capture 與差分共用最多 1000 元素的同步 generator 展開；超額為 generator-too-long，迭代例外按一般例外觀察。清理仍在 guard 內，async generator 不擴充。
