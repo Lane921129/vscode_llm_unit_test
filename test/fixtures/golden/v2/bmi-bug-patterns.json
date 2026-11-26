@@ -3,6 +3,18 @@
   "terminal": "usable",
   "reasonCode": "usable",
   "modelRequests": 43,
+  "modelRequestsByStep": {
+    "analyst": 1,
+    "review": 0,
+    "setup": 0,
+    "spec-prediction": 6,
+    "relation": 0,
+    "pairwise": 36,
+    "scan": 0,
+    "quality-analyst": 0,
+    "bug-fixer": 0,
+    "other": 0
+  },
   "rows": [
     {
       "id": "C1",
@@ -52,6 +64,7 @@
   "patternFindings": {
     "candidateCount": 141,
     "distinguishableCandidates": 85,
+    "budget": 12,
     "usedGroups": 12,
     "budgetExhausted": true,
     "unjudgedGroups": 68,

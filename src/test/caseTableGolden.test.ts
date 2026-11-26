@@ -24,24 +24,38 @@ const coverageInstalled = spawnSync(python, ['-c', 'import coverage'], { stdio: 
 const COVERAGE_MISSING_NOTICE = '[v2 golden] coverage 套件不存在，覆蓋率成功路徑未驗證 (coverage package missing; coverage success path NOT verified)';
 const line = (fields: Record<string, string>) => JSON.stringify({ kwargs: '{}', mocks: '', requirement: '', ...fields });
 
-/** PR25c: recording existing snapshots is limited to the explicitly approved fields. */
-function stableGoldenFields(value: unknown): unknown {
-    const copy = JSON.parse(JSON.stringify(value));
-    const findings = copy.patternFindings;
-    if (findings) {
-        delete findings.candidateCount;
-        delete findings.distinguishableCandidates;
-        delete findings.unjudgedGroups;
-        if (Array.isArray(findings.decisions)) {
-            for (const decision of findings.decisions) {
-                delete decision.rowId;
-                delete decision.candidateId;
-                delete decision.differingRows;
-                delete decision.equivalentCandidates;
-            }
-        }
+/** PR27 recording permission: only budget/scan accounting and appended
+ * comparison findings. These fixtures retain identical rows/tests/mutation.
+ * Baseline step counts were separately measured on lane_edition=39e51fb.
+ */
+const baselineSteps: Record<string, { total: number; pairwise: number; prediction: number; quality: number }> = {
+    'bmi-bug-patterns': { total: 43, pairwise: 36, prediction: 6, quality: 0 },
+    'bmi-suspicious-first': { total: 52, pairwise: 48, prediction: 0, quality: 3 },
+    'bmi-comment-spec': { total: 17, pairwise: 16, prediction: 0, quality: 0 }
+};
+function assertApprovedGoldenChange(name: string, current: unknown, previous: unknown): void {
+    const next = JSON.parse(JSON.stringify(current));
+    const before = JSON.parse(JSON.stringify(previous));
+    const measured = baselineSteps[name];
+    const oldSteps = before.modelRequestsByStep ?? { analyst: 1, review: 0, setup: 0, 'spec-prediction': measured.prediction,
+        relation: 0, pairwise: measured.pairwise, scan: 0, 'quality-analyst': measured.quality, 'bug-fixer': 0, other: 0 };
+    const allowed = ['scan', 'spec-prediction', 'pairwise'];
+    let increment = 0;
+    for (const [step, count] of Object.entries(next.modelRequestsByStep) as [string, number][]) {
+        const delta = count - (oldSteps[step] ?? 0);
+        if (allowed.includes(step)) { increment += delta; }
+        else { assert.equal(delta, 0, `unapproved request increment: ${step}`); }
     }
-    return copy;
+    assert.equal(next.modelRequests - before.modelRequests, increment, 'total delta must equal scan + spec-prediction + pairwise');
+    assert.equal(Object.values(next.modelRequestsByStep).reduce((sum: number, count) => sum + (count as number), 0), next.modelRequests);
+    delete next.modelRequests; delete before.modelRequests;
+    delete next.modelRequestsByStep; delete before.modelRequestsByStep;
+    for (const key of ['budget', 'usedGroups', 'unjudgedGroups', 'budgetExhausted', 'skippedSourceRows', 'scan']) {
+        delete next.patternFindings[key]; delete before.patternFindings[key];
+    }
+    assert.ok(next.patternFindings.decisions.length >= before.patternFindings.decisions.length);
+    next.patternFindings.decisions = next.patternFindings.decisions.slice(0, before.patternFindings.decisions.length);
+    assert.deepEqual(next, before, 'unapproved golden difference; recording stopped');
 }
 
 const scenarios: Array<{
@@ -196,6 +210,7 @@ for (const scenario of scenarios) {
                     }
                     if (scenario.bugPatterns === 'auto' && system.startsWith('You judge which')) { return '{"choice":"unspecified","basis":""}'; }
                     if (scenario.oracleRouting === 'suspicious-first' && system.startsWith('You compare two calls')) { return '{"relation":"unspecified","basis":""}'; }
+                    if (scenario.oracleRouting === 'suspicious-first' && system.startsWith('You predict')) { return '{"expect":"unspecified","basis":""}'; }
                     if (scenario.name === 'bmi-bug-patterns' && system.startsWith('You predict')) {
                         return JSON.stringify({ expect: user.includes('(65, 170)') ? "return (22.49, '健康體位')" : "return (31.14, '肥胖')", basis: '計算並回傳 BMI 指數與對應的體重狀態' });
                     }
@@ -239,6 +254,7 @@ for (const scenario of scenarios) {
             const run = stage.mutation!.run!;
             const snapshot = {
                 scenario: scenario.name, terminal: stage.terminal, reasonCode: stage.reasonCode, modelRequests: result.modelRequests,
+                ...(scenario.bugPatterns === 'auto' ? { modelRequestsByStep: result.modelRequestsByStep } : {}),
                 rows: readCaseTable(result.directory).rows.map(row => ({ id: row.id, status: row.status, reason: row.reason ?? null,
                     actual: row.actual ?? null, expected: row.expected ?? null, oracleStatus: row.oracleStatus ?? null,
                     ...(row.commentBased ? { commentBased: true } : {}),
@@ -248,6 +264,8 @@ for (const scenario of scenarios) {
                 ...(scenario.bugPatterns === 'auto' ? { patternFindings: (() => {
                     const report = JSON.parse(fs.readFileSync(path.join(result.directory, 'pattern_findings.json'), 'utf8'));
                     return { candidateCount: report.candidateCount, distinguishableCandidates: report.distinguishableCandidates,
+                        budget: report.budget, ...(report.scan ? { scan: report.scan } : {}),
+                        ...(report.skippedSourceRows ? { skippedSourceRows: report.skippedSourceRows } : {}),
                         usedGroups: report.usedGroups, budgetExhausted: report.budgetExhausted, unjudgedGroups: report.unjudgedGroups,
                         decisions: report.findings.map((f: { rowId: string; decision: string; equivalentCandidates?: unknown[] }) => ({ rowId: f.rowId, decision: f.decision,
                             ...(f.equivalentCandidates ? { equivalentCandidates: f.equivalentCandidates } : {}) })) };
@@ -258,7 +276,7 @@ for (const scenario of scenarios) {
             const goldenFile = path.join(goldenDirectory, `${scenario.name}.json`);
             if (update && fs.existsSync(goldenFile) && ['bmi-bug-patterns', 'bmi-suspicious-first', 'bmi-comment-spec'].includes(scenario.name)) {
                 const previous = JSON.parse(fs.readFileSync(goldenFile, 'utf8'));
-                assert.deepEqual(stableGoldenFields(snapshot), stableGoldenFields(previous), 'unapproved golden difference; recording stopped');
+                assertApprovedGoldenChange(scenario.name, snapshot, previous);
                 fs.writeFileSync(goldenFile, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
             }
             if (update && !fs.existsSync(goldenFile)) {
