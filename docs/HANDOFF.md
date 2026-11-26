@@ -168,6 +168,8 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 
 - 第 1 項完成：`sstub_candidates.py` 預設 200，去重後依模式輪流取；TS 呼叫與數量檢查 200，guard 12。候選 Python 12／12、隔離差異 6／6、相關 Node 31／31、型別通過。`log/pr25c-item1-*` 留證。
 - 第 2 項先實跑提案並核對白名單欄位，禁止改寫其他 golden；`32cc7fb` 的 QA auto 與 22 處既有差異保留。第 3 項確認迴圈、第 4 項指定 BMI 示範及最終全量接續。
+- 使用者補充核准三份開啟 bugPatterns 的 golden（bmi-bug-patterns／bmi-suspicious-first／bmi-comment-spec），僅候選統計與 finding rowId／候選編號／differingRows 可變；判決、請求、測資、測試檔、突變分數須相同。已加入錄製白名單與非白名單差異停止檢查，正用 UPDATE_CASE_TABLE_GOLDEN=1 實跑。
+- 第 3 項完成：確認需求已讀取，測試因預設 suspicious-first 不對普通 Analyst 列值預測而失敗。第二與第三次同選 all-rows，所有既有斷言保留，完整端到端及相關路由 31／31 通過。另修確認清單讀取正式 finding 的 decision=alternative-supported，保留舊 verdict schema；pattern-fix 建議修正新增回歸。
 - 之前 PR25b 的 Node 全量仍在跑，使用編譯好的 out；本輪相關測試先從來源記憶體編譯，避免改寫該輪 out。之後須以 PR25c 最終來源再跑完整驗證。
 
 ### PR #25b 已驗收歷史

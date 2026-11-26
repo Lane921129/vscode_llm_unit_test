@@ -2,6 +2,12 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-26 PR #25c 第 3 項（確認迴圈與建議修正）
+
+- 確認 PR26 需求寫回及重新讀取正常；失敗根因是展示測試預期逐列值裁判，卻沿用 suspicious-first 預設且關閉 bugPatterns。依使用者明確允許，第二、三次執行明確選 all-rows，保留所有斷言；第三次同一路由的零裁判請求因此真正驗證人工判決沿用。
+- 修正確認清單讀取目前 `decision=alternative-supported` 的 finding 契約，保留舊 `verdict=candidate` 相容；一般 pattern-fix 與 mutant-pairwise 的實際碼差都能附入 mismatch 建議。
+- 完整確認迴圈與路由相關 Node 31／31 通過，包含需求裁判、人工判決、規格差異測試產物與目前 finding schema。未改提示詞或預設裁判路由，也未刪除／放寬既有斷言。
+
 ## 2026-11-26 PR #25c 第 1 項（200 候選、按模式輪流取）
 
 - 依使用者新授權，SStuB 正式預設與 TS 呼叫／回報檢查上限由 60 改為 200；guard 保留 12。AST 去重仍先保留既有 rank 優先的轉換歸屬，再按 patternId 輪流取，每輪每模式一個；模式按 rank，模式內維持 line／column／transform 順序。

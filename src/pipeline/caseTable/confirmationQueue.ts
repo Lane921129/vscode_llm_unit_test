@@ -76,7 +76,7 @@ function readSuggestedFixesByRow(targetDirectory: string): Map<string, Suggested
             findings?: Array<{ rowId?: string; verdict?: string; source?: string; decision?: string; patternId?: string; line?: number; before?: string; after?: string }>;
         };
         for (const f of data.findings ?? []) {
-            if (f.rowId && (f.verdict === 'candidate' || (f.source === 'mutant-pairwise' && f.decision === 'alternative-supported'))
+            if (f.rowId && (f.verdict === 'candidate' || f.decision === 'alternative-supported')
                 && typeof f.line === 'number' && typeof f.before === 'string' && typeof f.after === 'string') {
                 map.set(f.rowId, { line: f.line, before: f.before, after: f.after, patternId: f.patternId ?? 'pattern-fix' });
             }

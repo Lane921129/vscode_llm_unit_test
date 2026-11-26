@@ -83,6 +83,17 @@ test('source planner requests and accepts 200 SStuBs, preserves twelve guards, a
     await assert.rejects(excess.decider([item('C1')]), /excessive source alternatives/);
 });
 
+test('a supported pattern-fix uses the current finding schema in the PR26 confirmation queue', async t => {
+    const proposed = candidate(2, 1);
+    const { decider, directory } = harness(t, ({ index }) => JSON.stringify({ choice: index % 2 === 0 ? 'B' : 'A', basis }),
+        [{ candidateId: proposed.id, rowId: 'C1', value: '2' }], [proposed]);
+    const result = (await decider([item('C1')])).get('C1')!;
+    assert.equal(result.row.oracleStatus, 'spec-mismatch');
+    const queue = buildTargetConfirmationItems({ filePath: path.join(directory, 'sample.py'), projectRoot: directory,
+        funcName: 'sample', targetDirectory: directory, rows: [result.row], drafts: [] });
+    assert.deepEqual(queue[0].suggestedFix, { line: 2, before: proposed.before, after: proposed.after, patternId: proposed.patternId });
+});
+
 for (const verdict of ['mutant', 'original', 'no-spec'] as const) {
     test(`mutant-pairwise ${verdict}: uses captured outcomes and the existing vote gate`, async t => {
         const { decider, requests, directory, toolCalls } = harness(t, ({ index }) => JSON.stringify({
