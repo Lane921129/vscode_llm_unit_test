@@ -78,7 +78,7 @@ export interface ModelRequestOptions {
 /** v2 role names recorded in role_events.jsonl (v1's event format is unchanged). */
 export type CaseTableRole = 'analyst-scenario' | 'analyst-scenario-correction' | 'writer-row-setup' | 'bug-fixer-row'
     | 'analyst-spec' | 'analyst-spec-correction' | 'analyst-spec-pairwise' | 'quality-analyst' | 'quality-analyst-correction' | 'case-table-review' | 'case-table-review-correction'
-    | 'spec-drafter';
+    | 'spec-drafter' | 'spec-reference';
 
 export interface RoleAskOptions {
     role: CaseTableRole;
@@ -268,7 +268,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         modelRequests += 1;
         state.modelRequests = modelRequests;
         const step = modelRequestStep(request.role, request.step);
-        state.modelRequestsByStep[step]++;
+        state.modelRequestsByStep[step] = (state.modelRequestsByStep[step] ?? 0) + 1;
         const started = Date.now();
         const settings = options.requestSettings;
         const requestDetail = { role: request.role, step, pipeline: 'v2-case-table', localThinkingMode: settings?.localThinkingMode ?? null,
