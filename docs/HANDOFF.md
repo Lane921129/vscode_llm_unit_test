@@ -7,7 +7,7 @@
 
 ## 0. 固定資訊
 
-**PR28 最新工作（2026-11-27 12:45規格）**：從監督已合併的lane_edition=d95c8be建立新worktree `D:\read\專題\test\pr28-precision-and-fixes`、同名pr/28分支。d95c8be與52dfffd的tree相同，重用PR27完整基線：Node2088=2048pass/38fail/2skip，Python1052同兩個Git環境錯誤/6skip，兩案同權限各2/2；15份golden/21案通過。PR27收尾docs在67f47dd，未自行合併或push。PR28第1部分共用弱證據後處理完成，Python9/9、Node15/15、型別lint通過；接續減票、兩個函式根因、受限golden與離線證據。規格文件不可改；不改提示詞/.aoci/.codex，不合併或push。新worktree CodeGraph回報未索引，未init；AOCI禁寫，收尾記錄待對齊。
+**PR28 最新進度（2026-11-27）**：worktree `D:\read\專題\test\pr28-precision-and-fixes`、分支 `pr/28-precision-and-fixes`，基底lane_edition=d95c8be與52dfffd同tree。第1弱證據降級a77811a、第2兩票unknown停f8e8900、受限golden ab5ffe9、第3例外／重現a7e5d84、第4有界差分與工具耗時ee042ab、離線精度／省票75a2f75。五個screening／seeded重播均24/24正式測試、100%行覆蓋、builtin突變有量測，terminal=usable；假說差分partial誠實標示。bug_10首次突變120秒未完成仍保留failed證據，診斷重跑明確給240秒後完成148個變異體、82.43%，整個函式243.93秒，原900秒不續期。離線clean三批14→6、5→2、19→8；省200票，原列級抓到seeded9／historical1全保留。Python完整1059案，新增失敗0；同兩個Git環境錯誤，允許的相同權限補跑2/2。Node完整／golden正在進行，最終逐案比較見PR28結報與validation JSON，尚不能宣稱全套通過。保留不合併、不push、不改提示詞／計畫文件／.aoci／.codex；CodeGraph工作樹未索引未init，AOCI依禁寫待監督對齊。PR27收尾文件仍在67f47dd，未由本agent合併。
 
 **PR27 第 1～5 部分進度（2026-11-27）**：前四部分本機提交 dab328f、9dd7955、4c584d8、0aece09；第五部分非可疑列掃描完成，相關 Node 41/41。掃描位於全部 row stage（含 coverage followup）之後，排除的新 mismatch 會重建正式測試並重測 coverage/mutation。第1～3部分全部 golden 21/21、零差異。三份受限提案驗算：43→43（0+0+0）、52→119（scan19+prediction0+pairwise48）、17→33（0+0+16），其餘角色、測資／測試／舊 finding 前綴完全相同；正式重錄與最終完整 Node/Python 進行中。離線九個函式皆完成真實 mutatest，slug 僅2列、部分時間函式低覆蓋／低分，完整數據會列在結報。仍不合併、不 push，禁止範圍未修改。
 

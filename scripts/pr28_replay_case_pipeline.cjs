@@ -12,12 +12,14 @@ const { redactCredentialStrings } = require('../out/pipeline/artifactSafety');
 const settings = {};
 for (let i = 2; i < process.argv.length; i += 2) {
     const key = process.argv[i];
-    if (!['--source', '--cases', '--target', '--output', '--python', '--engine'].includes(key) || !process.argv[i + 1]) {
-        throw new Error('Usage: --source file --cases case_table.json --target qualifiedName --output directory [--python file] [--engine builtin|mutatest]');
+    if (!['--source', '--cases', '--target', '--output', '--python', '--engine', '--mutation-seconds'].includes(key) || !process.argv[i + 1]) {
+        throw new Error('Usage: --source file --cases case_table.json --target qualifiedName --output directory [--python file] [--engine builtin|mutatest] [--mutation-seconds 1..600]');
     }
     settings[key.slice(2)] = process.argv[i + 1];
 }
 for (const key of ['source', 'cases', 'target', 'output']) { if (!settings[key]) { throw new Error(`Missing --${key}`); } }
+const mutationSeconds = Number(settings['mutation-seconds'] || 120);
+if (!Number.isSafeInteger(mutationSeconds) || mutationSeconds < 1 || mutationSeconds > 600) { throw new Error('Invalid mutation stage allowance'); }
 const safe = value => String(redactCredentialStrings(String(value)))
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted-email]').slice(0, 1800);
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -48,7 +50,7 @@ async function main() {
             pythonExecutable: python, specOracle: 'auto', oracleRouting: 'suspicious-first', bugPatterns: 'auto',
             edgeVariants: 'auto', extendedVariants: 'off', callChecks: 'auto', staticChecks: 'auto', nonSuspiciousScan: 'auto',
             qualityAnalyst: 'off', caseTableReview: 'off', specDrafts: 'off',
-            mutation: { engine: settings.engine || 'builtin', workers: 1, stageSeconds: 120 },
+            mutation: { engine: settings.engine || 'builtin', workers: 1, stageSeconds: mutationSeconds },
             onTargetDirectory: directory => { targetDirectory = directory; },
             log: text => event({ event: 'pipeline', text: safe(text) }),
             requestModel: async system => {
@@ -81,9 +83,10 @@ async function main() {
         failure = { class: error.constructor.name, message: safe(error.message), totalExpired };
         process.exitCode = 1;
     } finally { clearTimeout(timer); }
+    if (result?.stage?.terminal === 'failed') { process.exitCode = 1; }
     const summary = { mode: 'fixed-model-case-table-replay', liveModelRequests: 0, fakeModelRequests: budget.snapshot().used.logicalRequests,
         target: settings.target, sourceHash: hash(sourceBytes), caseTableHash: hash(casesBytes), analystRows: rows.length,
-        targetSeconds: 900, elapsedMs: Date.now() - started, targetDirectory, failure: failure || null,
+        targetSeconds: 900, mutationStageSeconds: mutationSeconds, elapsedMs: Date.now() - started, targetDirectory, failure: failure || null,
         ...(result ? { terminal: result.stage?.terminal, reasonCode: result.stage?.reasonCode, rows: result.rows.length,
             passingRows: result.rows.filter(row => row.status === 'test-passed').length, coverage: result.stage?.coverage,
             mutation: result.stage?.mutation?.score } : {}) };
