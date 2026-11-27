@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR28 最新工作（2026-11-27 12:45規格）**：從監督已合併的lane_edition=d95c8be建立新worktree `D:\read\專題\test\pr28-precision-and-fixes`、同名pr/28分支。d95c8be與52dfffd的tree相同，重用PR27完整基線：Node2088=2048pass/38fail/2skip，Python1052同兩個Git環境錯誤/6skip，兩案同權限各2/2；15份golden/21案通過。PR27收尾docs在67f47dd，未自行合併或push。PR28第1部分共用弱證據後處理完成，Python9/9、Node15/15、型別lint通過；接續減票、兩個函式根因、受限golden與離線證據。規格文件不可改；不改提示詞/.aoci/.codex，不合併或push。新worktree CodeGraph回報未索引，未init；AOCI禁寫，收尾記錄待對齊。
+
 **PR27 第 1～5 部分進度（2026-11-27）**：前四部分本機提交 dab328f、9dd7955、4c584d8、0aece09；第五部分非可疑列掃描完成，相關 Node 41/41。掃描位於全部 row stage（含 coverage followup）之後，排除的新 mismatch 會重建正式測試並重測 coverage/mutation。第1～3部分全部 golden 21/21、零差異。三份受限提案驗算：43→43（0+0+0）、52→119（scan19+prediction0+pairwise48）、17→33（0+0+16），其餘角色、測資／測試／舊 finding 前綴完全相同；正式重錄與最終完整 Node/Python 進行中。離線九個函式皆完成真實 mutatest，slug 僅2列、部分時間函式低覆蓋／低分，完整數據會列在結報。仍不合併、不 push，禁止範圍未修改。
 
 **PR27 取代規格（2026-11-27 00:30）**：使用者擴為「測試交付與抓錯強化」，已從 `pr/27-mock-glue` 改名 `pr/27-delivery-and-scan`，worktree 路徑沿用。第 1 部分完成，接續 immutable patch 逐列失敗、generator list 化、pairwiseBudget=32 與 v2 128/256 請求上限、非可疑列 1 票盲測掃描。第 1～3 部分 golden 零差異；第 4～5 部分僅允許三份 bugPatterns golden 在新規格限定欄位變更，必附逐欄與新判定證據。尚待釐清原快照僅存 modelRequests 總數、沒有 byStep 的授權相容問題。原第 1 部分完整 Node 因規格擴充中止，最終必須重新完整驗證，主線基線繼續保留。不合併、不 push，不改提示詞、候選排序、計畫文件或 .aoci/.codex。

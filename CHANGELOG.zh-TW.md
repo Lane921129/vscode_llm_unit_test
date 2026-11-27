@@ -2,6 +2,12 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## PR #28 第1部分：弱證據改待確認
+
+- 增加所有判定來源與兩種路由共用的後處理：依賴故障缺少具體例外引文、或回傳值僅表示方式不同時，降為 needs-review 並記錄 downgradeReason；正式測試採實際 capture，保留原 spec 預測供使用者確認。
+- 表示比較交由既有 Python 比較工具的新 operation，TS 不另寫 literal_eval；不改普通 oracle equality。案例表、待確認報告與 v2_result 承接原因及計數。
+- Python 9/9、Node 15/15（含四條真實隔離執行與突變路徑），型別及相關 lint 通過；golden、完整比較與其餘 PR28 部分接續中。
+
 ## PR #27 第 5 部分：非可疑列盲測掃描
 
 - 收尾補修：掃描沒有改變既有判定時，保留原本可執行的 needs-review 方法與量測；只撤回本次新判定排除的方法。新增回歸及 mismatch 重測整合 12／12 通過。

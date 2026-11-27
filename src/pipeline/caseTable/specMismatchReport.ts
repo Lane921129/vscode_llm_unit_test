@@ -49,7 +49,8 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         requirementId: row.requirementId ?? null, oracleSource: row.oracleSource ?? null,
         basisSourceFile: findReqSource(row.predictions?.[0]?.basis, row.requirementId) ?? null,
         ...(row.commentBased ? { commentBased: true } : {}),
-        specExpected: row.oracleStatus === 'spec-mismatch' ? row.expected ?? null : null,
+        specExpected: row.oracleStatus === 'spec-mismatch' || row.downgradeReason ? row.expected ?? null : null,
+        ...(row.downgradeReason ? { downgradeReason: row.downgradeReason } : {}),
         predictions: row.predictions ?? [], actual: row.actual ?? null, oracleStatus: row.oracleStatus });
     fs.writeFileSync(path.join(directory, 'spec_mismatch.json'), JSON.stringify({ version: 'spec-mismatch-v1', target,
         specMismatch: mismatches.map(entry), needsReview: review.map(entry) }, null, 2) + '\n', 'utf8');
@@ -57,11 +58,12 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
     const table = (list: CaseRow[], specColumn: boolean) => list.length ? [
         `| Row | Scenario | Source | Input | ${specColumn ? 'Spec expects' : 'Predicted'} | Basis | Actual |`, '| --- | --- | --- | --- | --- | --- | --- |',
         ...list.map(row => {
-            const predicted = specColumn ? row.expected : row.predictions?.[0];
+            const predicted = specColumn || row.downgradeReason ? row.expected : row.predictions?.[0];
             const expectedText = predicted ? `${predicted.kind} ${cell(predicted.value)}`
                 : (row.oracleSource === 'relation' && row.predictions?.[0]?.value ? cell(row.predictions[0].value) : '-');
             const sourceText = (row.oracleSource ?? (row.origin === 'docstring-example' ? 'docstring-example' : 'spec-oracle'))
-                + (row.commentBased ? ' [comment-based / 註解依據]' : '');
+                + (row.commentBased ? ' [comment-based / 註解依據]' : '')
+                + (row.downgradeReason ? ` [downgrade: ${row.downgradeReason}]` : '');
             const basisText = row.predictions?.[0]?.basis ?? '-';
             const basisFile = findReqSource(row.predictions?.[0]?.basis, row.requirementId);
             const basisLabel = `${cell(basisText)}${basisFile ? ` [${cell(basisFile)}]` : ''}`;
@@ -74,7 +76,7 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         'Rows where every prediction agreed, the quoted basis exists in the specification, and the real result differs.',
         'These rows are not in the formal tests; their spec values are in test_spec_mismatch.py.', '',
         ...table(mismatches, true), '', '## Needs manual review', '',
-        'Predictions agreed but the basis could not be found in the docstring or requirements; the formal test uses the observed value.', '',
+        'Evidence requires manual confirmation; the formal test uses the observed value. Downgrade labels identify dependency-failure or representation-only decisions.', '',
         ...table(review, false), ''
     ];
     if (extras?.callChecks) {
