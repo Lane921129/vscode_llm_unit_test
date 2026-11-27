@@ -1,0 +1,4 @@
+{
+  "source": "Authored BMI docstring in src/test/fixtures/spec_first_bmi.py; demo specification, not inferred from target code",
+  "text": "Compute BMI = weight_kg / (height_cm / 100) ** 2 and return (BMI rounded to 2 decimals, category).\nFor positive height: BMI < 18.5 means 體重過輕; 18.5 <= BMI < 24 means 健康體位; 24 <= BMI < 27 means 體重過重; BMI >= 27 means 肥胖."
+}

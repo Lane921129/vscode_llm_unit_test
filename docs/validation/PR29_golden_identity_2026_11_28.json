@@ -1,0 +1,102 @@
+{
+  "version": "pr29-golden-identity-v1",
+  "baselineCommit": "1c19ba3",
+  "baselineTree": "67f69331aee34c84bab87785b11ce3a44acce6fe",
+  "existingSnapshots": [
+    {
+      "file": "test/fixtures/golden/batch.json",
+      "baselineBlob": "81013fff4c5d0e1d39a6a13052d6eaa59a8d7d9f",
+      "currentBlob": "81013fff4c5d0e1d39a6a13052d6eaa59a8d7d9f",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/execution.json",
+      "baselineBlob": "8c4bcd61eb0929d982bed136fabc656fdcbde573",
+      "currentBlob": "8c4bcd61eb0929d982bed136fabc656fdcbde573",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/full.json",
+      "baselineBlob": "afda9f62ee4de3d33161580efd9a3ff16869f934",
+      "currentBlob": "afda9f62ee4de3d33161580efd9a3ff16869f934",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/stub.json",
+      "baselineBlob": "aa66e410d2fd6cc473551a14c7ea6f03f7080aac",
+      "currentBlob": "aa66e410d2fd6cc473551a14c7ea6f03f7080aac",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi-boundary-first.json",
+      "baselineBlob": "2d0ca1c29935d23f0fe1e55ce2584e3e6e2a897f",
+      "currentBlob": "2d0ca1c29935d23f0fe1e55ce2584e3e6e2a897f",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi-bug-patterns.json",
+      "baselineBlob": "335acad95923635e13408bc73f0f52800d1a3d84",
+      "currentBlob": "335acad95923635e13408bc73f0f52800d1a3d84",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi-case-table-review.json",
+      "baselineBlob": "75d1fcb4f4934f243f23bb3d37700aa84b0ddc1b",
+      "currentBlob": "75d1fcb4f4934f243f23bb3d37700aa84b0ddc1b",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi-comment-spec.json",
+      "baselineBlob": "1a7883bf92180765108f9314eed332ddc742f888",
+      "currentBlob": "1a7883bf92180765108f9314eed332ddc742f888",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi-edge-variants.json",
+      "baselineBlob": "42a5d93adc6f4163a9b60fbe92a41ba98399f744",
+      "currentBlob": "42a5d93adc6f4163a9b60fbe92a41ba98399f744",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi-extended-checks.json",
+      "baselineBlob": "13de17c6e7b748bd82f23a35d26ec4e2082bb645",
+      "currentBlob": "13de17c6e7b748bd82f23a35d26ec4e2082bb645",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi-quality-analyst.json",
+      "baselineBlob": "43d28d8272d69105bdb67d27436f729237171630",
+      "currentBlob": "43d28d8272d69105bdb67d27436f729237171630",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi-suspicious-first.json",
+      "baselineBlob": "9c1385ef3484e33d757970270a6875b4df1528fb",
+      "currentBlob": "9c1385ef3484e33d757970270a6875b4df1528fb",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/bmi.json",
+      "baselineBlob": "1172fcd86a7905741d5b9bed1d77af9422f9d1dc",
+      "currentBlob": "1172fcd86a7905741d5b9bed1d77af9422f9d1dc",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/v2/database.json",
+      "baselineBlob": "09d26aa877278316806fae376cee3faa50d07280",
+      "currentBlob": "09d26aa877278316806fae376cee3faa50d07280",
+      "unchanged": true
+    },
+    {
+      "file": "test/fixtures/golden/writer-failure.json",
+      "baselineBlob": "c3bfd19511a4bf3ff441e9644486384134672375",
+      "currentBlob": "c3bfd19511a4bf3ff441e9644486384134672375",
+      "unchanged": true
+    }
+  ],
+  "existingCount": 15,
+  "allExistingBytesUnchanged": true,
+  "newSnapshot": "test/fixtures/golden/v2/bmi-spec-first.json",
+  "existingRolePromptFilesChanged": [],
+  "newRolePromptFile": "src/roles/specReference.ts"
+}

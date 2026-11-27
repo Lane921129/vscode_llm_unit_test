@@ -1,0 +1,906 @@
+{
+  "version": "pr29-offline-demo-v1",
+  "caseTableSha256": "22eaabc70f7b7d3ce93d789a5bca2cb75ac4581baf2a4771f14e3ad975d86e1a",
+  "specificationSha256": "f5921cacb3a525d70be1a892c21bca6573364b52ff35dbe5eaed29c40c8d8a3d",
+  "specification": {
+    "source": "Authored BMI docstring in src/test/fixtures/spec_first_bmi.py; demo specification, not inferred from target code",
+    "text": "Compute BMI = weight_kg / (height_cm / 100) ** 2 and return (BMI rounded to 2 decimals, category).\nFor positive height: BMI < 18.5 means 體重過輕; 18.5 <= BMI < 24 means 健康體位; 24 <= BMI < 27 means 體重過重; BMI >= 27 means 肥胖."
+  },
+  "liveModelRequests": 0,
+  "targetImports": 0,
+  "usesRecordedOracleDecisions": false,
+  "references": [
+    {
+      "sample": 1,
+      "code": "def reference(weight_kg, height_cm):\n    if not isinstance(weight_kg, (int, float)) or not isinstance(height_cm, (int, float)) or height_cm <= 0:\n        raise SpecSilent()\n    bmi = weight_kg / (height_cm / 100) ** 2\n    if bmi < 18.5:\n        category = '體重過輕'\n    elif bmi < 24:\n        category = '健康體位'\n    elif bmi < 27:\n        category = '體重過重'\n    else:\n        category = '肥胖'\n    return round(bmi, 2), category\n",
+      "rules": [
+        {
+          "id": "R1",
+          "quote": "Compute BMI = weight_kg / (height_cm / 100) ** 2 and return (BMI rounded to 2 decimals, category)."
+        },
+        {
+          "id": "R2",
+          "quote": "For positive height: BMI < 18.5 means 體重過輕; 18.5 <= BMI < 24 means 健康體位; 24 <= BMI < 27 means 體重過重; BMI >= 27 means 肥胖."
+        }
+      ]
+    },
+    {
+      "sample": 2,
+      "code": "def reference(weight_kg, height_cm):\n    if not isinstance(weight_kg, (int, float)) or not isinstance(height_cm, (int, float)) or height_cm <= 0:\n        raise SpecSilent()\n    value = weight_kg * 10000 / height_cm ** 2\n    if value >= 27:\n        label = '肥胖'\n    elif value >= 24:\n        label = '體重過重'\n    elif value >= 18.5:\n        label = '健康體位'\n    else:\n        label = '體重過輕'\n    return round(value, 2), label\n",
+      "rules": [
+        {
+          "id": "R1",
+          "quote": "Compute BMI = weight_kg / (height_cm / 100) ** 2 and return (BMI rounded to 2 decimals, category)."
+        },
+        {
+          "id": "R2",
+          "quote": "For positive height: BMI < 18.5 means 體重過輕; 18.5 <= BMI < 24 means 健康體位; 24 <= BMI < 27 means 體重過重; BMI >= 27 means 肥胖."
+        }
+      ]
+    },
+    {
+      "sample": 3,
+      "code": "def reference(weight_kg, height_cm):\n    if not isinstance(weight_kg, (int, float)) or not isinstance(height_cm, (int, float)) or height_cm <= 0:\n        raise SpecSilent()\n    meters = height_cm / 100\n    value = weight_kg / (meters * meters)\n    labels = ('體重過輕', '健康體位', '體重過重', '肥胖')\n    index = sum(value >= threshold for threshold in (18.5, 24, 27))\n    return round(value, 2), labels[index]\n",
+      "rules": [
+        {
+          "id": "R1",
+          "quote": "Compute BMI = weight_kg / (height_cm / 100) ** 2 and return (BMI rounded to 2 decimals, category)."
+        },
+        {
+          "id": "R2",
+          "quote": "For positive height: BMI < 18.5 means 體重過輕; 18.5 <= BMI < 24 means 健康體位; 24 <= BMI < 27 means 體重過重; BMI >= 27 means 肥胖."
+        }
+      ]
+    }
+  ],
+  "validSamples": 3,
+  "execution": {
+    "status": "complete",
+    "elapsedSeconds": 53.25074399996083,
+    "phaseTimeoutSeconds": 110
+  },
+  "counts": {
+    "spec-matched": 14,
+    "escalate": 0,
+    "spec-ambiguous": 13,
+    "skipped-no-capture": 1
+  },
+  "rows": [
+    {
+      "rowId": "C1",
+      "call": {
+        "args": "(70, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(24.22, '體重過重')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(24.22, '體重過重')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(24.22, '體重過重')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(24.22, '體重過重')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(24.22, '體重過重')"
+      }
+    },
+    {
+      "rowId": "C2",
+      "call": {
+        "args": "(50, 160)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(19.53, '健康體位')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(19.53, '健康體位')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(19.53, '健康體位')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(19.53, '健康體位')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(19.53, '健康體位')"
+      }
+    },
+    {
+      "rowId": "C3",
+      "call": {
+        "args": "(49, 160)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(19.14, '健康體位')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(19.14, '健康體位')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(19.14, '健康體位')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(19.14, '健康體位')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(19.14, '健康體位')"
+      }
+    },
+    {
+      "rowId": "C4",
+      "call": {
+        "args": "(70, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(24.22, '體重過重')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(24.22, '體重過重')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(24.22, '體重過重')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(24.22, '體重過重')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(24.22, '體重過重')"
+      }
+    },
+    {
+      "rowId": "C5",
+      "call": {
+        "args": "(80, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(27.68, '肥胖')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(27.68, '肥胖')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(27.68, '肥胖')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(27.68, '肥胖')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(27.68, '肥胖')"
+      }
+    },
+    {
+      "rowId": "C6",
+      "call": {
+        "args": "(90, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(31.14, '肥胖')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(31.14, '肥胖')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(31.14, '肥胖')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(31.14, '肥胖')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(31.14, '肥胖')"
+      }
+    },
+    {
+      "rowId": "C7",
+      "call": {
+        "args": "(-70, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(-24.22, '體重過輕')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(-24.22, '體重過輕')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(-24.22, '體重過輕')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(-24.22, '體重過輕')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(-24.22, '體重過輕')"
+      }
+    },
+    {
+      "rowId": "C8",
+      "call": {
+        "args": "(70, 0)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "ZeroDivisionError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C9",
+      "call": {
+        "args": "(0, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(0.0, '體重過輕')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(0.0, '體重過輕')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(0.0, '體重過輕')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(0.0, '體重過輕')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(0.0, '體重過輕')"
+      }
+    },
+    {
+      "rowId": "C10",
+      "call": {
+        "args": "(70, -170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(24.22, '體重過重')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C11",
+      "call": {
+        "args": "(None, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C12",
+      "call": {
+        "args": "(70, None)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C13",
+      "call": {
+        "args": "(None, 160)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C14",
+      "call": {
+        "args": "(50, None)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C15",
+      "call": {
+        "args": "(None, 0)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C16",
+      "call": {
+        "args": "(49, None)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C17",
+      "call": {
+        "args": "(None, -170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C18",
+      "call": {
+        "args": "(80, None)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C19",
+      "call": {
+        "args": "(18.4999999815, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(6.4, '體重過輕')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(6.4, '體重過輕')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(6.4, '體重過輕')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(6.4, '體重過輕')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(6.4, '體重過輕')"
+      }
+    },
+    {
+      "rowId": "C20",
+      "call": {
+        "args": "(90, None)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C21",
+      "call": {
+        "args": "(23, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(7.96, '體重過輕')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(7.96, '體重過輕')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(7.96, '體重過輕')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(7.96, '體重過輕')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(7.96, '體重過輕')"
+      }
+    },
+    {
+      "rowId": "C22",
+      "call": {
+        "args": "(-70, None)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C23",
+      "call": {
+        "args": "(26, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(9.0, '體重過輕')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(9.0, '體重過輕')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(9.0, '體重過輕')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(9.0, '體重過輕')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(9.0, '體重過輕')"
+      }
+    },
+    {
+      "rowId": "C24",
+      "call": {
+        "args": "(0, None)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "raise",
+        "value": "TypeError"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "silent"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ],
+      "classification": "spec-ambiguous",
+      "representationOnly": false
+    },
+    {
+      "rowId": "C25",
+      "call": {
+        "args": "(18.4999999815, 160)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(7.23, '體重過輕')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(7.23, '體重過輕')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(7.23, '體重過輕')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(7.23, '體重過輕')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(7.23, '體重過輕')"
+      }
+    },
+    {
+      "rowId": "C26",
+      "call": {
+        "args": "(70, 18.4999999815)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(2045.29, '肥胖')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(2045.29, '肥胖')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(2045.29, '肥胖')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(2045.29, '肥胖')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(2045.29, '肥胖')"
+      }
+    },
+    {
+      "rowId": "C27",
+      "call": {
+        "args": "(53.465, 170)",
+        "kwargs": "{}"
+      },
+      "actual": {
+        "kind": "return",
+        "value": "(18.5, '健康體位')"
+      },
+      "references": [
+        {
+          "sample": 1,
+          "status": "return",
+          "value": "(18.5, '健康體位')"
+        },
+        {
+          "sample": 2,
+          "status": "return",
+          "value": "(18.5, '健康體位')"
+        },
+        {
+          "sample": 3,
+          "status": "return",
+          "value": "(18.5, '健康體位')"
+        }
+      ],
+      "classification": "spec-matched",
+      "representationOnly": false,
+      "expected": {
+        "kind": "return",
+        "value": "(18.5, '健康體位')"
+      }
+    },
+    {
+      "rowId": "C28",
+      "call": {
+        "args": "(69.36, 170)",
+        "kwargs": "{}"
+      },
+      "classification": "skipped-no-capture"
+    }
+  ],
+  "note": "escalate is pending existing pairwise confirmation, never a confirmed mismatch. This authored demo specification supplements the older generic docstring; no target body was used."
+}
