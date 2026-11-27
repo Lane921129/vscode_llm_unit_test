@@ -1949,8 +1949,11 @@ async function executeSingleFileAnalysis(params: AnalysisParams, log: (text: str
             commentSpec: config.get<string>('commentSpec', 'auto') === 'off' ? 'off' : 'auto',
             mutation: { engine: params.mutationEngine, workers: params.mutationWorkers, stageSeconds: normalizeExecutionSettings(params).mutpyTimeout },
             postMessage: message => { void sidebarProvider.webview?.postMessage(message); },
-            requestModel: (system, user, options) => requestLlmApi(options?.temperature === undefined ? params
-                : { ...params, requestTemperature: options.temperature }, system, user, log, 'text', undefined, options?.onTiming), log }); }));
+            requestModel: (system, user, options) => {
+                const roleParams = options?.role === 'spec-reference' ? { ...params, requestSeedCompletion: false } : params;
+                return requestLlmApi(options?.temperature === undefined ? roleParams
+                    : { ...roleParams, requestTemperature: options.temperature }, system, user, log, 'text', undefined, options?.onTiming);
+            }, log }); }));
     }
     const reportState: TargetReportState = {};
     return withImportFixtures(fixtures, async () => {

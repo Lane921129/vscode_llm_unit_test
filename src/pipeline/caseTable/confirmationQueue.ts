@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { CaseCall, CaseOutcome, CaseRow, needsSetup } from './caseTable';
+import { CaseCall, CaseOutcome, CaseRow, needsSetup, ReferenceOutcome } from './caseTable';
 import { SpecDraftItem } from '../../roles/specDrafter';
 import { EquivalentCandidate } from './bugPatterns';
 import { appendConfirmedRequirement } from './requirements';
@@ -46,6 +46,7 @@ export interface ConfirmationQueueItem {
     reason?: string;
     suggestedFix?: SuggestedFixInfo | null;
     equivalentCandidates?: EquivalentCandidate[];
+    referenceResults?: ReferenceOutcome[];
     draftText?: string;
     answer?: {
         action: string;
@@ -109,6 +110,13 @@ export function buildTargetConfirmationItems(options: {
     const items: ConfirmationQueueItem[] = [];
 
     for (const row of rows) {
+        if (row.specFirst?.status === 'spec-ambiguous') {
+            const callKey = canonicalCallKey(row.call);
+            items.push({ id: stableConfirmationId(targetKey, 'needs-review', `${row.id}::${callKey}::spec-first`),
+                type: 'needs-review', status: 'open', targetFile, funcName, targetDirectory, rowId: row.id,
+                call: row.call, callDisplay: formatCallDisplay(row.call), originalActual: row.actual ?? null,
+                oracleSource: 'spec-first', reason: 'spec-ambiguous: 規格對此輸入沒有明確答案', referenceResults: row.specFirst.results });
+        }
         if (row.oracleStatus === 'spec-mismatch') {
             const callKey = canonicalCallKey(row.call);
             const bases = (row.predictions ?? []).map(p => p.basis).filter(Boolean);

@@ -11,6 +11,7 @@ import { RowCallCheckRecord } from './runRowStage';
 import { formatStaticFindingsMarkdown, StaticBugFinding } from './staticBugChecks';
 import type { PatternFindingsReport } from './bugPatterns';
 import type { RequirementEntry } from './requirements';
+import type { SpecFirstReport } from './specFirst';
 
 export const SPEC_MISMATCH_TEST_FILE = 'test_spec_mismatch.py';
 export const CALL_CHECKS_FILE = 'call_checks.json';
@@ -30,9 +31,10 @@ function input(row: CaseRow): string {
 
 export function writeSpecMismatchArtifacts(directory: string, target: string, rows: readonly CaseRow[], context: RowTestContext,
     setups: ReadonlyMap<string, string>,
-    extras?: { callChecks?: readonly RowCallCheckRecord[]; staticFindings?: readonly StaticBugFinding[]; patternFindings?: PatternFindingsReport; requirements?: readonly RequirementEntry[] }): SpecMismatchSummary {
+    extras?: { callChecks?: readonly RowCallCheckRecord[]; staticFindings?: readonly StaticBugFinding[]; patternFindings?: PatternFindingsReport; requirements?: readonly RequirementEntry[]; specFirst?: SpecFirstReport }): SpecMismatchSummary {
     const mismatches = rows.filter(row => row.oracleStatus === 'spec-mismatch');
     const review = rows.filter(row => row.oracleStatus === 'needs-review');
+    const ambiguous = rows.filter(row => row.specFirst?.status === 'spec-ambiguous');
     const reqList = extras?.requirements ?? [];
     const findReqSource = (basis: string | undefined, reqId?: string): string | undefined => {
         if (reqId) {
@@ -51,9 +53,11 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         ...(row.commentBased ? { commentBased: true } : {}),
         specExpected: row.oracleStatus === 'spec-mismatch' || row.downgradeReason ? row.expected ?? null : null,
         ...(row.downgradeReason ? { downgradeReason: row.downgradeReason } : {}),
-        predictions: row.predictions ?? [], actual: row.actual ?? null, oracleStatus: row.oracleStatus });
+        predictions: row.predictions ?? [], actual: row.actual ?? null, oracleStatus: row.oracleStatus,
+        ...(row.specFirst ? { specFirst: row.specFirst } : {}) });
     fs.writeFileSync(path.join(directory, 'spec_mismatch.json'), JSON.stringify({ version: 'spec-mismatch-v1', target,
-        specMismatch: mismatches.map(entry), needsReview: review.map(entry) }, null, 2) + '\n', 'utf8');
+        specMismatch: mismatches.map(entry), needsReview: review.map(entry),
+        ...(extras?.specFirst ? { specFirst: extras.specFirst, specAmbiguous: ambiguous.map(entry) } : {}) }, null, 2) + '\n', 'utf8');
     const cell = (text: string) => text.replace(/\|/g, '\\|').replace(/\n/g, ' ');
     const table = (list: CaseRow[], specColumn: boolean) => list.length ? [
         `| Row | Scenario | Source | Input | ${specColumn ? 'Spec expects' : 'Predicted'} | Basis | Actual |`, '| --- | --- | --- | --- | --- | --- | --- |',
@@ -79,6 +83,15 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         'Evidence requires manual confirmation; the formal test uses the observed value. Downgrade labels identify dependency-failure or representation-only decisions.', '',
         ...table(review, false), ''
     ];
+    if (extras?.specFirst) {
+        mdParts.push('## Specification-first references / 規格先行參考', '',
+            `Applied: ${extras.specFirst.applied}; skipped: ${extras.specFirst.skippedReason ?? '-'}; valid samples: ${extras.specFirst.validSamples}/${extras.specFirst.samples}.`, '',
+            ...extras.specFirst.rules.map(rule => `- Sample ${rule.sample} / ${cell(rule.id)}: ${cell(rule.text)} — quote (${rule.basisSource}): ${cell(rule.quote)}`), '',
+            '### 規格不明 / Specification ambiguity', '',
+            '規格對此輸入沒有明確答案；各參考版結果如下。這些列仍依原流程判斷，並加入待確認清單。', '',
+            '| Row | Reference outcomes |', '| --- | --- |',
+            ...ambiguous.map(row => `| ${row.id} | ${row.specFirst!.results.map(result => `#${result.sample}: ${result.status} ${cell(result.value ?? result.reason ?? '')}`).join('; ')} |`), '');
+    }
     if (extras?.callChecks) {
         fs.writeFileSync(path.join(directory, CALL_CHECKS_FILE), JSON.stringify({
             version: 'call-checks-v1', target, rows: [...extras.callChecks]
@@ -139,5 +152,6 @@ export function writeSpecMismatchArtifacts(directory: string, target: string, ro
         testFile = path.join(directory, SPEC_MISMATCH_TEST_FILE);
         fs.writeFileSync(testFile, buildCaseTableTestFile(context, methods), 'utf8');
     }
-    return { specMismatchCount: mismatches.length, needsReviewCount: review.length, testFile };
+    return { specMismatchCount: mismatches.length,
+        needsReviewCount: new Set([...review, ...ambiguous].map(row => row.id)).size, testFile };
 }

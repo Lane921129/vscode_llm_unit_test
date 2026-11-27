@@ -24,8 +24,23 @@ test('only verbatim rules count; dropped/duplicate/malformed rules are recorded 
         { id: 'R1', text: 'duplicate', quote: spec.docstring }, { id: 'bad' }] }), spec);
     assert.equal(parsed.rules.length, 1);
     assert.deepEqual(parsed.droppedRules.map(row => row.reason), ['quote-not-in-spec', 'duplicate-id', 'invalid-rule']);
+    assert.equal(parsed.droppedRules[0].quote, 'Multiply by two.');
     assert.equal(parseSpecReference('{"code":"def reference(): pass","rules":[]}', spec).reason, 'no-valid-rules');
     assert.equal(parseSpecReference('```json\n' + reply + '\n```', spec).reason, 'response-malformed');
+});
+
+test('known credentials are redacted before JSON escaping and sensitive quoted rules cannot be adopted', () => {
+    const secret = 'private-credential-"quoted"-value';
+    const marked = { ...spec, comments: ['聯絡人@example.test ' + secret] };
+    const prompt = getSpecReferencePrompt({ ...input, specification: marked }, [secret]);
+    const decoded = JSON.parse(prompt.user);
+    assert.ok(!JSON.stringify(decoded).includes(secret));
+    assert.ok(!prompt.user.includes('@example.test'));
+    const rejected = parseSpecReference(JSON.stringify({ code: 'def reference(x): return x',
+        rules: [{ id: 'R1', text: 'same', quote: marked.comments[0] }] }), marked, [secret]);
+    assert.equal(rejected.reason, 'no-valid-rules');
+    assert.equal(rejected.droppedRules[0].reason, 'sensitive-rule');
+    assert.ok(!JSON.stringify(rejected.droppedRules).includes(secret));
 });
 test('independent reference samples use 0.7 then 0.6, same blind request, and do not retry malformed samples', async () => {
     const calls: { system: string; user: string; role: string; temperature: number }[] = [];

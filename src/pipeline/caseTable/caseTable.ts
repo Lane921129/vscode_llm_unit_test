@@ -19,7 +19,7 @@ export type CaseCategory = typeof CASE_CATEGORIES[number];
 
 export const CASE_ORIGINS = ['analyst', 'reviewer', 'quality-analyst', 'variant', 'docstring-example'] as const;
 export type CaseOrigin = typeof CASE_ORIGINS[number];
-export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception', 'repeat-call', 'argument-mutation', 'pattern-fix', 'relation-pairwise', 'prediction-pairwise', 'user', 'mutant-pairwise', 'scan'] as const;
+export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relation', 'unexpected-exception', 'repeat-call', 'argument-mutation', 'pattern-fix', 'relation-pairwise', 'prediction-pairwise', 'user', 'mutant-pairwise', 'scan', 'spec-first'] as const;
 export type SpecMismatchSource = typeof SPEC_MISMATCH_SOURCES[number];
 export const EXPECTED_SOURCES = ['spec', 'observed'] as const;
 export type ExpectedSource = typeof EXPECTED_SOURCES[number];
@@ -51,6 +51,17 @@ export type CaseCall = { args: string; kwargs: string } | { needsSetup: string }
 export interface CaseOutcome {
     kind: OutcomeKind;
     value: string;
+}
+export interface ReferenceOutcome {
+    sample: number;
+    status: 'return' | 'raise' | 'silent' | 'error';
+    value?: string;
+    reason?: string;
+}
+export interface ReferenceRowEvidence {
+    status: 'spec-matched' | 'escalate' | 'spec-ambiguous';
+    results: ReferenceOutcome[];
+    representationOnly: boolean;
 }
 
 export interface CasePrediction extends CaseOutcome {
@@ -89,6 +100,7 @@ export interface CaseRow {
     oracleStatus?: OracleStatus;
     oracleSource?: SpecMismatchSource;
     downgradeReason?: 'dependency-failure' | 'representation-only';
+    specFirst?: ReferenceRowEvidence;
     commentBased?: boolean;
     status: CaseRowStatus;
     /** Reason code when the row is invalid or failed. */

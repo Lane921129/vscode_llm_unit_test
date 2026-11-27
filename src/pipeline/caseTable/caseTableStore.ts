@@ -18,7 +18,7 @@ export const CASE_TABLE_FILE = 'case_table.json';
 const PENDING_FILE = 'case_table.pending.json';
 const ROW_ID = /^C[1-9]\d*$/;
 const ROW_KEYS = new Set(['id', 'origin', 'scenario', 'category', 'call', 'mocks', 'requirementId', 'parentRowId', 'operator', 'predictions',
-    'docstringExpected', 'actual', 'expected', 'oracleStatus', 'oracleSource', 'status', 'reason', 'testMethod', 'normalizations', 'reviewFlags', 'commentBased', 'materialized', 'downgradeReason']);
+    'docstringExpected', 'actual', 'expected', 'oracleStatus', 'oracleSource', 'status', 'reason', 'testMethod', 'normalizations', 'reviewFlags', 'commentBased', 'materialized', 'downgradeReason', 'specFirst']);
 
 export class CaseTableFormatError extends Error {
     readonly code = 'case-table-invalid';
@@ -119,6 +119,23 @@ function validateRow(value: unknown, at: string): CaseRow {
     if (row.oracleStatus !== undefined) { result.oracleStatus = oneOf(row.oracleStatus, ORACLE_STATUSES, `${at}.oracleStatus`); }
     if (row.oracleSource !== undefined) { result.oracleSource = oneOf(row.oracleSource, SPEC_MISMATCH_SOURCES, `${at}.oracleSource`); }
     if (row.downgradeReason !== undefined) { result.downgradeReason = oneOf(row.downgradeReason, ['dependency-failure', 'representation-only'] as const, `${at}.downgradeReason`); }
+    if (row.specFirst !== undefined) {
+        const where = `${at}.specFirst`, item = exactRecord(row.specFirst, where, ['status', 'results', 'representationOnly']);
+        result.specFirst = { status: oneOf(item.status, ['spec-matched', 'escalate', 'spec-ambiguous'] as const, `${where}.status`),
+            representationOnly: boolean(item.representationOnly, `${where}.representationOnly`),
+            results: list(item.results, `${where}.results`).map((raw, index) => {
+                const p = `${where}.results[${index}]`, outcome = exactRecord(raw, p, ['sample', 'status', 'value', 'reason']);
+                if (!Number.isSafeInteger(outcome.sample) || Number(outcome.sample) < 1 || Number(outcome.sample) > 5) { fail(p, 'invalid sample'); }
+                const status = oneOf(outcome.status, ['return', 'raise', 'silent', 'error'] as const, `${p}.status`);
+                if (['return', 'raise'].includes(status) && typeof outcome.value !== 'string') { fail(p, 'missing outcome'); }
+                return { sample: outcome.sample as number, status,
+                    ...(outcome.value !== undefined ? { value: string(outcome.value, `${p}.value`) } : {}),
+                    ...(outcome.reason !== undefined ? { reason: string(outcome.reason, `${p}.reason`) } : {}) };
+            }) };
+        if (result.specFirst.results.length > 5 || new Set(result.specFirst.results.map(r => r.sample)).size !== result.specFirst.results.length) {
+            fail(where, 'duplicate or excessive samples');
+        }
+    }
     if (row.commentBased !== undefined) { result.commentBased = boolean(row.commentBased, `${at}.commentBased`); }
     if (row.reason !== undefined) { result.reason = text(row.reason, `${at}.reason`); }
     if (row.testMethod !== undefined) { result.testMethod = text(row.testMethod, `${at}.testMethod`); }

@@ -12,7 +12,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import types
 
 from case_capture_runner import CaptureFailure, is_literal, materialize_generator
 from runtime_policy import RuntimePolicyError, guarded_runtime
@@ -33,6 +32,7 @@ MODULE_MEMBERS = {
 BANNED = frozenset(('open eval exec compile __import__ globals locals vars getattr setattr delattr dir type '
     'input breakpoint help exit quit os sys subprocess builtins importlib inspect ctypes pickle marshal').split())
 PRIVATE_ATTRIBUTES = frozenset(('gi_frame gi_code cr_frame cr_code ag_frame ag_code f_globals f_locals f_builtins tb_frame format format_map').split())
+FORBIDDEN_MODULE_ATTRIBUTES = frozenset(('os sys subprocess builtins importlib inspect ctypes pickle marshal').split())
 BUILTINS = ('abs all any bin bool bytearray bytes callable chr complex dict divmod enumerate filter float format frozenset '
     'hash hex int isinstance issubclass iter len list map max min next oct ord pow range repr reversed round set slice sorted str sum tuple zip '
     'Exception ArithmeticError AssertionError AttributeError IndexError KeyError LookupError NotImplementedError OverflowError '
@@ -41,6 +41,16 @@ BUILTINS = ('abs all any bin bool bytearray bytes callable chr complex dict divm
 
 class SpecSilent(Exception):
     pass
+
+
+class ComputationModule:
+    def __init__(self, members):
+        self._members = members
+
+    def __getattr__(self, name):
+        if name in self._members:
+            return self._members[name]
+        raise RuntimePolicyError('reference-member-forbidden')
 
 
 def validate_code(code, parameters=None):
@@ -74,7 +84,8 @@ def validate_code(code, parameters=None):
             return {'valid': False, 'reason': 'binding-forbidden'}
         if isinstance(node, ast.ExceptHandler) and node.name and (node.name.startswith('__') or node.name in BANNED or node.name == 'SpecSilent'):
             return {'valid': False, 'reason': 'binding-forbidden'}
-        if isinstance(node, ast.Attribute) and (node.attr.startswith('_') or node.attr in PRIVATE_ATTRIBUTES or isinstance(node.ctx, (ast.Store, ast.Del))):
+        if isinstance(node, ast.Attribute) and (node.attr.startswith('_') or node.attr in PRIVATE_ATTRIBUTES
+                or node.attr in FORBIDDEN_MODULE_ATTRIBUTES or isinstance(node.ctx, (ast.Store, ast.Del))):
             return {'valid': False, 'reason': 'attribute-forbidden'}
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             if isinstance(node, ast.ImportFrom) and (node.level or node.module not in MODULE_MEMBERS):
@@ -100,6 +111,10 @@ def validate_code(code, parameters=None):
                 return {'valid': False, 'reason': 'annotation-forbidden'}
         if references[0].returns is not None or ast.dump(expected, include_attributes=False) != ast.dump(actual, include_attributes=False):
             return {'valid': False, 'reason': 'signature-mismatch'}
+    try:
+        compile(tree, '<spec-reference>', 'exec')
+    except (SyntaxError, ValueError, TypeError, RecursionError):
+        return {'valid': False, 'reason': 'syntax-error'}
     return {'valid': True}
 
 
@@ -147,7 +162,7 @@ def _facades():
     for name, members in MODULE_MEMBERS.items():
         module = importlib.import_module(name)
         names = members.split() if members is not None else [key for key in dir(module) if not key.startswith('_')]
-        result[name] = types.SimpleNamespace(**{key: getattr(module, key) for key in names})
+        result[name] = ComputationModule({key: getattr(module, key) for key in names})
     return result
 
 
@@ -157,7 +172,10 @@ def execute_worker(request):
     if not validation['valid']:
         return {'status': 'error', 'reason': validation['reason']}
     try:
-        args, kwargs = ast.literal_eval(row.get('args') or '()'), ast.literal_eval(row.get('kwargs') or '{}')
+        try:
+            args, kwargs = ast.literal_eval(row.get('args') or '()'), ast.literal_eval(row.get('kwargs') or '{}')
+        except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+            return {'status': 'error', 'reason': 'inputs-not-literal'}
         if not isinstance(args, tuple) or not isinstance(kwargs, dict):
             return {'status': 'error', 'reason': 'inputs-not-literal'}
         contract = parameter_contract(request['parameters']) if request.get('parameters') is not None else None

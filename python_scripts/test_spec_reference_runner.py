@@ -53,11 +53,17 @@ class SpecReferenceTests(unittest.TestCase):
             with self.subTest(code=code):
                 self.assertFalse(validate_code(code)['valid'])
         self.assertFalse(validate_code('def reference(')['valid'])
+        self.assertFalse(validate_code('def reference(x):\n    break')['valid'])
+
+    def test_invalid_input_is_not_a_reference_value_error_or_a_successful_execution(self):
+        result = self.batch('def reference(x):\n    return x', [{'id': 'C1', 'args': '(some_function(),)', 'kwargs': '{}'}])
+        self.assertEqual(result['rows'][0]['results'][0], {'sample': 1, 'status': 'error', 'reason': 'inputs-not-literal'})
 
     def test_all_approved_modules_and_safe_computation_are_usable(self):
         code = ('import math, re, decimal, fractions, datetime, string, itertools, functools, collections\n'
+                'from math import sqrt as root\n'
                 'def reference(_x):\n'
-                '    return (math.sqrt(_x), bool(re.fullmatch("a+", "aa")), str(decimal.Decimal("1.5")), '
+                '    return (root(_x), bool(re.fullmatch("a+", "aa")), str(decimal.Decimal("1.5")), '
                 'str(fractions.Fraction(1, 2)), datetime.date(2020,1,2).isoformat(), string.digits[:2], '
                 'list(itertools.islice(itertools.count(1),2)), functools.reduce(lambda a,b:a+b,[1,2]), dict(collections.Counter("aa")))\n')
         result = self.batch(code, [{'id': 'C1', 'args': '(4,)', 'kwargs': '{}'}])
@@ -116,8 +122,9 @@ class SpecReferenceTests(unittest.TestCase):
     def test_unsafe_module_members_cannot_reach_original_module_or_runtime(self):
         code = 'import fractions\ndef reference(x):\n    return fractions.sys.version'
         result = self.batch(code, [{'id': 'C1', 'args': '(1,)', 'kwargs': '{}'}])
-        self.assertEqual(result['rows'][0]['results'][0]['status'], 'raise')
-        self.assertEqual(result['rows'][0]['results'][0]['value'], 'AttributeError')
+        self.assertEqual(result['rows'][0]['results'][0]['status'], 'error')
+        self.assertFalse(result['validations'][0]['valid'])
+        self.assertEqual(result['rows'][0]['results'][0]['reason'], 'attribute-forbidden')
         self.assertFalse(validate_code('from string import Formatter\ndef reference(x): return x')['valid'])
 
     def test_cli_uses_no_target_file_and_never_executes_invalid_code(self):
