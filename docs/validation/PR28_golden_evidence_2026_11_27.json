@@ -1,0 +1,1647 @@
+{
+  "baseCommit": "d95c8be",
+  "parts": [
+    1,
+    2
+  ],
+  "snapshots": [
+    {
+      "name": "bmi-bug-patterns",
+      "beforeTotal": 43,
+      "afterTotal": 43,
+      "oldPairwise": 36,
+      "newPairwise": 36,
+      "savedThirdVotes": 0,
+      "equation": "43 - 43 = 0",
+      "otherStepDeltas": {
+        "analyst": 0,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "scan": 0,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "unchangedRowsTestsAndMutation": true,
+      "unchangedNonVoteFindings": true,
+      "beforeSnapshotSha256": "18162dc4a5018b4028ce8ef216c58303855d53078323cab24e4fb3d424680eac",
+      "afterSnapshotSha256": "18162dc4a5018b4028ce8ef216c58303855d53078323cab24e4fb3d424680eac",
+      "savedGroups": []
+    },
+    {
+      "name": "bmi-suspicious-first",
+      "beforeTotal": 119,
+      "afterTotal": 87,
+      "oldPairwise": 96,
+      "newPairwise": 64,
+      "savedThirdVotes": 32,
+      "equation": "119 - 87 = 32",
+      "otherStepDeltas": {
+        "analyst": 0,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "scan": 0,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "unchangedRowsTestsAndMutation": true,
+      "unchangedNonVoteFindings": true,
+      "beforeSnapshotSha256": "c079714d13373ec505ccce55d2e57ff711860c6ac5eeae8c815c41682d61d55d",
+      "afterSnapshotSha256": "376dbb750383fd5b272cb54fd80f429f13d5be10c08473828f518350714649bf",
+      "savedGroups": [
+        {
+          "index": 1,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P63",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 2,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "candidateId": "P78",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 3,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "candidateId": "P102",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 4,
+          "rowId": "C24",
+          "source": "pattern-fix",
+          "candidateId": "P27",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 5,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "candidateId": "G1",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 6,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "candidateId": "G3",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 7,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P49",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 8,
+          "rowId": "C5",
+          "source": "pattern-fix",
+          "candidateId": "G7",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 9,
+          "rowId": "C5",
+          "source": "pattern-fix",
+          "candidateId": "G9",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 10,
+          "rowId": "C13",
+          "source": "pattern-fix",
+          "candidateId": "P84",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 11,
+          "rowId": "C8",
+          "source": "pattern-fix",
+          "candidateId": "P48",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 12,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "candidateId": "P83",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 13,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P99",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 14,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P17",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 15,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P32",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 16,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P2",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 17,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P14",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 18,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P35",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 19,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P5",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 20,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P26",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 21,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P43",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 22,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P59",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 23,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P66",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 24,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P80",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 25,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P93",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 26,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P103",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 27,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P107",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 28,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P9",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 29,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P28",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 30,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P37",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 31,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P45",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        },
+        {
+          "index": 32,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "candidateId": "P38",
+          "beforeVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            }
+          ],
+          "afterVotes": [
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "A",
+              "supports": "neither"
+            },
+            {
+              "choice": "unspecified",
+              "basis": "",
+              "basisVerified": false,
+              "observedPosition": "B",
+              "supports": "neither"
+            }
+          ],
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive"
+        }
+      ]
+    },
+    {
+      "name": "bmi-comment-spec",
+      "beforeTotal": 33,
+      "afterTotal": 33,
+      "oldPairwise": 32,
+      "newPairwise": 32,
+      "savedThirdVotes": 0,
+      "equation": "33 - 33 = 0",
+      "otherStepDeltas": {
+        "analyst": 0,
+        "review": 0,
+        "setup": 0,
+        "spec-prediction": 0,
+        "relation": 0,
+        "scan": 0,
+        "quality-analyst": 0,
+        "bug-fixer": 0,
+        "other": 0
+      },
+      "unchangedRowsTestsAndMutation": true,
+      "unchangedNonVoteFindings": true,
+      "beforeSnapshotSha256": "bf44b9bb433ad459912354802bed607dbfdfd76d370d4229f0edc31fcc793b9b",
+      "afterSnapshotSha256": "bf44b9bb433ad459912354802bed607dbfdfd76d370d4229f0edc31fcc793b9b",
+      "savedGroups": []
+    }
+  ],
+  "unchangedSnapshots": [
+    {
+      "path": "test/fixtures/golden/batch.json",
+      "sha256": "9ae287512dbaccc0969c3d36176beb259e33d9ea98285187521ca234ecdc9980"
+    },
+    {
+      "path": "test/fixtures/golden/execution.json",
+      "sha256": "43c9de232c632b1a9c420884e1e16386e70b5b4f112749339c2c09a5e3fb1ff9"
+    },
+    {
+      "path": "test/fixtures/golden/full.json",
+      "sha256": "7f62de8456a1f2dd522ae3d16aa49f2462e27e7e6073ba3e08234f85225f1809"
+    },
+    {
+      "path": "test/fixtures/golden/stub.json",
+      "sha256": "9be5772e182f563651e1bec29efb7bf5ad20775720aec2fd82d5d6513e810871"
+    },
+    {
+      "path": "test/fixtures/golden/writer-failure.json",
+      "sha256": "ce906dce8e0969b9cc52407d53ff8337f2bd966abfd5f3c78ac6fed21eafd522"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-boundary-first.json",
+      "sha256": "a5a295a3c642f727843bd20285495838ce816d470dabad4af27e850fde99e05f"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-bug-patterns.json",
+      "sha256": "2e2abf261888109f8f4be9378722d67cbf4fd10c8e7b6d827859f8a7c957538f"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-case-table-review.json",
+      "sha256": "ad802fe6e5ec5e446559c8fd88162adae6b747ed829854b8d7dfa7e416308784"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-comment-spec.json",
+      "sha256": "304cdd3d876f106e3fcb678e6d0096e3aab27e6622b3f830e0666a915be7bac4"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-edge-variants.json",
+      "sha256": "d0df2ab38bf19ca478774dea8c2a43c5e5a1272970cfd5f8cd71252218b33c1f"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-extended-checks.json",
+      "sha256": "bc079ad7f99c940617a2c579e44a03e6563502cdc69623ce3cef08773ebf316f"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi-quality-analyst.json",
+      "sha256": "71e8b38bf11bc783bf619e58cc101737423795718e43c3dc85ad71fd8403d50a"
+    },
+    {
+      "path": "test/fixtures/golden/v2/bmi.json",
+      "sha256": "903c240b5cf12d115851743f6096815bf0c1a4dc9dea6c92df0127d79f42670a"
+    },
+    {
+      "path": "test/fixtures/golden/v2/database.json",
+      "sha256": "a7100ac2b9644c98d331a37376a686b4e6ea746ff6cefd2b7ca96a63c7d9b87f"
+    }
+  ]
+}

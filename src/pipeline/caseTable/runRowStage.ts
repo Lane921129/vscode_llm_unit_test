@@ -121,6 +121,7 @@ export interface RowStageOptions {
     decideCapturedRows?: (cases: CapturedCase[], mutants?: readonly MutantAlternative[]) => Promise<Map<string, RowDecision>>;
     /** Retain captures for the final scan after every row stage, including coverage followups. */
     onCapturedRows?: (cases: CapturedCase[]) => void;
+    postprocessDecision?: (decision: RowDecision, captured: CapturedCase) => Promise<RowDecision>;
     /** PR #26: persistent user decisions loaded from .llm-unit-test/decisions.json. */
     userDecisions?: readonly UserDecisionEntry[];
     projectRootForDecisions?: string;
@@ -239,9 +240,10 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         const { capture, setup } = captured;
         let row = captured.row;
         const userDecided = preDecidedByUser.get(row.id) ?? applyUserDecision(row, capture);
-        const decided = userDecided
+        let decided = userDecided
             ?? batchDecisions?.get(row.id)
             ?? (options.decideExpected ? await options.decideExpected(row, capture) : observedExpectation(row, capture));
+        if (options.postprocessDecision) { decided = await options.postprocessDecision(decided, { ...captured, row: decided.row }); }
         row = decided.row;
         let expectation = decided.expectation;
         if (callChecksEnabled) {
@@ -437,9 +439,12 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             capturedRows.set(row.id, { row, capture: dualCapture.clean, ...(setup ? { setup } : {}) });
             const mutantAlternatives: MutantAlternative[] = dualCapture.mutant?.status === 'captured' && dualCapture.mutant.actual
                 ? [survivorPairwiseAlternative(row.id, dualCapture.mutant.actual, survivor, facts)] : [];
-            const decided = options.decideCapturedRows
+            let decided = options.decideCapturedRows
                 ? (await options.decideCapturedRows([{ row, capture: dualCapture.clean, ...(setup ? { setup } : {}) }], mutantAlternatives)).get(row.id)!
                 : options.decideExpected ? await options.decideExpected(row, dualCapture.clean) : observedExpectation(row, dualCapture.clean);
+            if (options.postprocessDecision) {
+                decided = await options.postprocessDecision(decided, { row: decided.row, capture: dualCapture.clean, ...(setup ? { setup } : {}) });
+            }
             row = decided.row;
             if (!decided.expectation) {
                 rows[rowIndex] = row;

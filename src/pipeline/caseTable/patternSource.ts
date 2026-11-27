@@ -1,16 +1,27 @@
 import { createHash } from 'crypto';
+import * as fs from 'fs';
 import { AnalysisStageError } from '../../utils/executionFailureCategory';
+import { ProcessTimeoutError } from '../../utils/processRunner';
+import { currentTargetBudget } from '../targetBudget';
+import { currentExecution } from '../executionContext';
 import { pythonToolPath } from '../pythonTools';
 import type { PatternCandidate, PatternDifference, PatternOptions } from './bugPatterns';
 import type { CapturedCase } from './runRowStage';
 
 type Options = Pick<PatternOptions, 'source' | 'file' | 'target' | 'importPaths' | 'dependencies' | 'runTool'>;
 export interface PatternGroup { candidate: PatternCandidate; difference: PatternDifference; item: CapturedCase; candidates: PatternCandidate[] }
+export interface DifferentialExecution {
+    status: 'complete' | 'partial'; reasonCode: string | null;
+    totalCandidates: number; totalPairs: number;
+    completedCandidates: number | null; evaluatedPairs: number | null;
+    notRunPairs: number | null; timedOutPairs: number | null; elapsedSeconds: number;
+}
 
 /** One target owns one candidate cache and a cumulative distinguishability set. */
 export function createPatternSource(options: Options, includeGuards = false) {
     let candidates: PatternCandidate[] | undefined;
     const distinguished = new Set<string>();
+    const executions: DifferentialExecution[] = [];
     const sourceSha256 = createHash('sha256').update(options.source).digest('hex');
     async function tool(script: 'sstubCandidates' | 'sstubDifferential' | 'guardCandidates', request: object,
         version: string): Promise<Record<string, unknown>> {
@@ -64,11 +75,50 @@ export function createPatternSource(options: Options, includeGuards = false) {
     async function differences(cases: CapturedCase[]): Promise<PatternGroup[]> {
         await prepare();
         const selected = candidates!;
-        const report = await tool('sstubDifferential', { version: 'sstub-differential-request-v1', file: options.file,
+        const budget = currentTargetBudget();
+        currentExecution()?.throwIfCancelled();
+        budget?.assertRemaining();
+        // Leave time for executable tests and mutation within the original deadline.
+        // The hypothesis phase never renews the target budget.
+        const reserve = budget ? Math.min(120000, budget.limits.timeoutMs / 3) : 0;
+        const phaseMs = Math.min(110000, (budget?.remainingMs() ?? Infinity) - reserve);
+        const incomplete = (reasonCode: string, elapsedSeconds = 0): PatternGroup[] => {
+            currentExecution()?.throwIfCancelled();
+            budget?.assertRemaining();
+            if (createHash('sha256').update(fs.readFileSync(options.file)).digest('hex') !== sourceSha256) {
+                throw new AnalysisStageError('tool', 'bug-patterns', 'Source changed during differential execution.');
+            }
+            executions.push({ status: 'partial', reasonCode, totalCandidates: selected.length, totalPairs: selected.length * cases.length,
+                completedCandidates: null, evaluatedPairs: null, notRunPairs: null, timedOutPairs: null, elapsedSeconds });
+            return [];
+        };
+        if (phaseMs < 1000) { return incomplete('target-time-reserved'); }
+        const started = Date.now();
+        let report: Record<string, unknown>;
+        try { report = await tool('sstubDifferential', { version: 'sstub-differential-request-v1', file: options.file,
             target: options.target, sourceSha256, importPaths: options.importPaths, dependencies: options.dependencies, candidates: selected,
             rows: cases.map(({ row, capture, setup }) => ({ id: row.id, ...('args' in row.call ? row.call : {}),
-                ...(setup ? { setup } : {}), mocks: row.mocks, actual: capture.actual })), timeoutSeconds: 2 }, 'sstub-differential-v1');
+                ...(setup ? { setup } : {}), mocks: row.mocks, actual: capture.actual })), timeoutSeconds: 2,
+            phaseTimeoutSeconds: phaseMs / 1000 }, 'sstub-differential-v1');
+        } catch (error) {
+            if (!(error instanceof ProcessTimeoutError)) { throw error; }
+            return incomplete('host-timeout', (Date.now() - started) / 1000);
+        }
         if (!Array.isArray(report.differences)) { throw new AnalysisStageError('tool', 'bug-patterns', 'Missing differential results.'); }
+        if (report.execution !== undefined) {
+            const execution = report.execution as DifferentialExecution;
+            if (!execution || !['complete', 'partial'].includes(execution.status)
+                || !(execution.reasonCode === null || typeof execution.reasonCode === 'string')
+                || execution.totalCandidates !== selected.length || execution.totalPairs !== selected.length * cases.length
+                || !['completedCandidates', 'evaluatedPairs', 'notRunPairs', 'timedOutPairs'].every(key =>
+                    Number.isSafeInteger(execution[key as keyof DifferentialExecution]) && Number(execution[key as keyof DifferentialExecution]) >= 0)
+                || execution.completedCandidates! > selected.length || execution.evaluatedPairs! > execution.totalPairs
+                || execution.notRunPairs! > execution.totalPairs || execution.timedOutPairs! > execution.evaluatedPairs!
+                || !Number.isFinite(execution.elapsedSeconds) || execution.elapsedSeconds < 0) {
+                throw new AnalysisStageError('tool', 'bug-patterns', 'Malformed differential execution accounting.');
+            }
+            executions.push(execution);
+        }
         const byId = new Map(selected.map(c => [c.id, c]));
         const caseById = new Map(cases.map(c => [c.row.id, c]));
         const groups: PatternGroup[] = [];
@@ -86,6 +136,6 @@ export function createPatternSource(options: Options, includeGuards = false) {
         }
         return groups;
     }
-    return { prepare, differences, get candidateCount() { return candidates?.length ?? 0; },
+    return { prepare, differences, executions, get candidateCount() { return candidates?.length ?? 0; },
         get distinguishableCandidates() { return distinguished.size; } };
 }

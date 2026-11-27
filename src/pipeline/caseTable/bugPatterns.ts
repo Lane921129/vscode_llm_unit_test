@@ -6,7 +6,7 @@ import { CaseOutcome, CaseRow } from './caseTable';
 import { CapturedCase, RowDecision, observedExpectation } from './runRowStage';
 import { BasisSource, SpecSources } from './specSources';
 import { optionalModelRequestFailure, OptionalModelFailureRecord } from './optionalModelFailure';
-import { createPatternSource } from './patternSource';
+import { createPatternSource, DifferentialExecution } from './patternSource';
 import { collectPairwiseVotes } from './pairwiseVoting';
 
 export type BugPatternsSetting = 'auto' | 'off';
@@ -46,6 +46,7 @@ export interface PatternFindingsReport {
     skippedSourceRows?: { relation: number; prediction: number };
     relationCheckedRows?: number;
     mutantGroups?: number;
+    differentialExecutions?: DifferentialExecution[];
     scan?: { checkedRows: number; disagreements: number; unverifiedDisagreements: number; escalated: number; skippedForBudget: number };
 }
 export interface PatternOptions {
@@ -96,7 +97,10 @@ export function createPatternDecider(options: PatternOptions) {
     const seen = new Set<string>();
     const report: PatternFindingsReport = { version: 'pattern-findings-v1', candidateCount: 0, distinguishableCandidates: 0,
         budget: 12, usedGroups: 0, budgetExhausted: false, unjudgedGroups: 0, findings: [] };
-    const publish = () => fs.writeFileSync(path.join(options.directory, 'pattern_findings.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+    const publish = () => {
+        if (source.executions.length) { report.differentialExecutions = source.executions; }
+        fs.writeFileSync(path.join(options.directory, 'pattern_findings.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+    };
     publish();
     async function decide(cases: CapturedCase[]): Promise<Map<string, RowDecision>> {
         const decisions = new Map<string, RowDecision>();

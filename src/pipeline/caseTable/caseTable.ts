@@ -88,6 +88,7 @@ export interface CaseRow {
     expected?: CaseExpected;
     oracleStatus?: OracleStatus;
     oracleSource?: SpecMismatchSource;
+    downgradeReason?: 'dependency-failure' | 'representation-only';
     commentBased?: boolean;
     status: CaseRowStatus;
     /** Reason code when the row is invalid or failed. */

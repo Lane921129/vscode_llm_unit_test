@@ -91,6 +91,7 @@ export function createSuspiciousDecider(options: Options) {
         unjudgedGroups: 0, skippedSourceRows: { relation: 0, prediction: 0 }, relationCheckedRows: 0, scan: { checkedRows: 0, disagreements: 0, unverifiedDisagreements: 0, escalated: 0, skippedForBudget: 0 }, findings: [] };
     const publish = () => {
         report.budgetExhausted = report.usedGroups >= report.budget;
+        if (source?.executions.length) { report.differentialExecutions = source.executions; }
         fs.writeFileSync(path.join(options.directory, 'pattern_findings.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
     };
     publish();

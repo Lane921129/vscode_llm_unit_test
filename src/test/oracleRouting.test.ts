@@ -92,7 +92,7 @@ test('the default comparison budget admits 32 groups and persists the effective 
     assert.equal(h.decider.report.budget, 32);
     assert.equal(h.decider.report.usedGroups, 32);
     assert.equal(h.decider.report.unjudgedGroups, 8);
-    assert.equal(h.requests.length, 96);
+    assert.equal(h.requests.length, 64, '32 groups stop after two unspecified votes');
     const stored = JSON.parse(fs.readFileSync(path.join(h.directory, 'pattern_findings.json'), 'utf8'));
     assert.equal(stored.budget, 32);
 });
@@ -184,7 +184,7 @@ test('survivor suggested changes prefer actual codeChange and fall back to the c
 test('mutant-pairwise still runs after all sixteen source groups are exhausted', async t => {
     const candidates = Array.from({ length: 16 }, (_, i) => candidate(i + 1));
     const groups = candidates.map((c, index) => ({ candidateId: c.id, rowId: 'C1', value: String(index + 100) }));
-    const { decider, requests, toolCalls } = harness(t, ({ index }) => JSON.stringify(index < 48
+    const { decider, requests, toolCalls } = harness(t, ({ index }) => JSON.stringify(index < 32
         ? { choice: 'unspecified', basis: '' } : { choice: index % 2 === 0 ? 'B' : 'A', basis }), groups, candidates, [], true, spec, 16);
     await decider([item('C1')]);
     assert.equal(decider.report.usedGroups, 16);
@@ -193,7 +193,7 @@ test('mutant-pairwise still runs after all sixteen source groups are exhausted',
         line: 2, before: '    return value', after: 'Add -> Sub' }])).get('C2')!;
     assert.equal(decider.report.usedGroups, 16);
     assert.equal(decider.report.mutantGroups, 1);
-    assert.equal(requests.length, 51);
+    assert.equal(requests.length, 35, 'sixteen two-vote groups plus three real mutant votes');
     assert.equal(toolCalls.length, calls, 'the already-captured mutant is not regenerated as SStuB source candidates');
     assert.equal(result.row.oracleStatus, 'spec-mismatch');
 });
@@ -214,7 +214,8 @@ test('early stopping has exactly the fixed-three mismatch verdict for every four
                             ? position === 'A' ? 'B' : 'A' : support, basis });
                     } }, item('C1').row, outcome('1'), outcome('2'), votes, early);
                     const firstObserved = sequence.indexOf('observed');
-                    assert.equal(requests, early && firstObserved >= 0 ? firstObserved + 1 : 3);
+                    const unknownStop = first === 'unspecified' && second === 'unspecified' ? 2 : 3;
+                    assert.equal(requests, early ? Math.min(firstObserved >= 0 ? firstObserved + 1 : 3, unknownStop) : 3);
                     results.push(votes);
                 }
                 const mismatch = (votes: PairwiseVote[]) => {
@@ -234,12 +235,12 @@ test('candidate rank, duplicate pairs, shared sixteen-group budget and supplemen
     groups.push({ candidateId: 'P1', rowId: 'C3', value: '30' });
     const h = harness(t, () => JSON.stringify({ choice: 'unspecified', basis: '' }), groups, candidates, [], true, spec, 16);
     await h.decider([item('C1'), item('C2', '2', 'variant', 'C1'), item('C4', '1', 'reviewer')]);
-    assert.equal(h.requests.length, 48);
+    assert.equal(h.requests.length, 32);
     assert.deepEqual(h.decider.report.findings.map(f => f.rank), Array.from({ length: 16 }, (_, i) => i + 1));
     assert.equal(h.decider.report.unjudgedGroups, 4);
     assert.deepEqual(h.decider.report.skippedSourceRows, { relation: 1, prediction: 1 });
     await h.decider([item('C3')]);
-    assert.equal(h.requests.length, 48);
+    assert.equal(h.requests.length, 32);
     assert.equal(h.decider.report.usedGroups, 16);
     assert.equal(h.decider.report.unjudgedGroups, 4);
     assert.equal(h.decider.report.budgetExhausted, true);

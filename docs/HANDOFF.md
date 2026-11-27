@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR28 最新進度（2026-11-27）**：worktree `D:\read\專題\test\pr28-precision-and-fixes`、分支 `pr/28-precision-and-fixes`，基底lane_edition=d95c8be與52dfffd同tree。第1弱證據降級a77811a、第2兩票unknown停f8e8900、受限golden ab5ffe9、第3例外／重現a7e5d84、第4有界差分與工具耗時ee042ab、離線精度／省票75a2f75。五個screening／seeded重播均24/24正式測試、100%行覆蓋、builtin突變有量測，terminal=usable；假說差分partial誠實標示。bug_10首次突變120秒未完成仍保留failed證據，診斷重跑明確給240秒後完成148個變異體、82.43%，整個函式243.93秒，原900秒不續期。離線clean三批14→6、5→2、19→8；省200票，原列級抓到seeded9／historical1全保留。Python完整1059案，新增失敗0；同兩個Git環境錯誤，允許的相同權限補跑2/2。Node完整／golden正在進行，最終逐案比較見PR28結報與validation JSON，尚不能宣稱全套通過。保留不合併、不push、不改提示詞／計畫文件／.aoci／.codex；CodeGraph工作樹未索引未init，AOCI依禁寫待監督對齊。PR27收尾文件仍在67f47dd，未由本agent合併。
+
 **PR27 第 1～5 部分進度（2026-11-27）**：前四部分本機提交 dab328f、9dd7955、4c584d8、0aece09；第五部分非可疑列掃描完成，相關 Node 41/41。掃描位於全部 row stage（含 coverage followup）之後，排除的新 mismatch 會重建正式測試並重測 coverage/mutation。第1～3部分全部 golden 21/21、零差異。三份受限提案驗算：43→43（0+0+0）、52→119（scan19+prediction0+pairwise48）、17→33（0+0+16），其餘角色、測資／測試／舊 finding 前綴完全相同；正式重錄與最終完整 Node/Python 進行中。離線九個函式皆完成真實 mutatest，slug 僅2列、部分時間函式低覆蓋／低分，完整數據會列在結報。仍不合併、不 push，禁止範圍未修改。
 
 **PR27 取代規格（2026-11-27 00:30）**：使用者擴為「測試交付與抓錯強化」，已從 `pr/27-mock-glue` 改名 `pr/27-delivery-and-scan`，worktree 路徑沿用。第 1 部分完成，接續 immutable patch 逐列失敗、generator list 化、pairwiseBudget=32 與 v2 128/256 請求上限、非可疑列 1 票盲測掃描。第 1～3 部分 golden 零差異；第 4～5 部分僅允許三份 bugPatterns golden 在新規格限定欄位變更，必附逐欄與新判定證據。尚待釐清原快照僅存 modelRequests 總數、沒有 byStep 的授權相容問題。原第 1 部分完整 Node 因規格擴充中止，最終必須重新完整驗證，主線基線繼續保留。不合併、不 push，不改提示詞、候選排序、計畫文件或 .aoci/.codex。

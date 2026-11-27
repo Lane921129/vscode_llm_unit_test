@@ -1,0 +1,5779 @@
+{
+  "version": "pr28-offline-precision-v1",
+  "liveModelRequests": 0,
+  "batches": {
+    "sc2": {
+      "before": 14,
+      "after": 6,
+      "downgrades": {
+        "dependencyFailure": 3,
+        "representationOnly": 5
+      },
+      "rows": [
+        {
+          "target": "parse_auth",
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_auth",
+          "rowId": "C8",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "('user', 'pass')",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "parse_date",
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date",
+          "rowId": "C7",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "784198177",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "AttributeError"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch.",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch.",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "rowId": "C1",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "5.0",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'5'"
+          },
+          "category": "normal",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "rowId": "C2",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "10",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'10'"
+          },
+          "category": "normal",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "rowId": "C3",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "35",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'35'"
+          },
+          "category": "normal",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "rowId": "C7",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "9",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'9'"
+          },
+          "category": "boundary",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "rowId": "C9",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "35",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'35'"
+          },
+          "category": "normal",
+          "basis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/iban",
+          "rowId": "C5",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "True",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Returns:\n    (Literal[True]): If `value` is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_escape",
+          "target": "html_escape",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_quote",
+          "target": "html_quote",
+          "before": 1,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C8"
+          ],
+          "afterMismatchRows": [
+            "C8"
+          ]
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_auth",
+          "target": "parse_auth",
+          "before": 1,
+          "after": 0,
+          "beforeMismatchRows": [
+            "C8"
+          ],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date",
+          "target": "parse_date",
+          "before": 1,
+          "after": 0,
+          "beforeMismatchRows": [
+            "C7"
+          ],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_range_header",
+          "target": "parse_range_header",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/path_shift",
+          "target": "path_shift",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "before": 6,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C7",
+            "C9"
+          ],
+          "afterMismatchRows": [
+            "C4"
+          ]
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_mod_check",
+          "target": "_mod_check",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/iban",
+          "target": "iban",
+          "before": 2,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C3",
+            "C5"
+          ],
+          "afterMismatchRows": [
+            "C3"
+          ]
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/format_eta_time",
+          "target": "format_eta_time",
+          "before": 2,
+          "after": 2,
+          "beforeMismatchRows": [
+            "C3",
+            "C4"
+          ],
+          "afterMismatchRows": [
+            "C3",
+            "C4"
+          ]
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/get_remaining_text",
+          "target": "get_remaining_text",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "before": 1,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C1"
+          ],
+          "afterMismatchRows": [
+            "C1"
+          ]
+        }
+      ],
+      "savedVotes": 36,
+      "decisionChanges": {
+        "observed-preferred->inconclusive": 10,
+        "inconclusive->inconclusive": 26
+      },
+      "voteGroups": [
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 6,
+          "rowId": "C11",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 12,
+          "rowId": "C12",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_quote",
+          "target": "html_quote",
+          "group": 5,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_quote",
+          "target": "html_quote",
+          "group": 14,
+          "rowId": "C22",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_auth",
+          "target": "parse_auth",
+          "group": 3,
+          "rowId": "C7",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date",
+          "target": "parse_date",
+          "group": 5,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date",
+          "target": "parse_date",
+          "group": 8,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date",
+          "target": "parse_date",
+          "group": 18,
+          "rowId": "C5",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date",
+          "target": "parse_date",
+          "group": 19,
+          "rowId": "C6",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date",
+          "target": "parse_date",
+          "group": 21,
+          "rowId": "C8",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date",
+          "target": "parse_date",
+          "group": 22,
+          "rowId": "C24",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 1,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 2,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 3,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 17,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 19,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 20,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 21,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 23,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 24,
+          "rowId": "C11",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 28,
+          "rowId": "C10",
+          "source": "prediction-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_mod_check",
+          "target": "_mod_check",
+          "group": 2,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_mod_check",
+          "target": "_mod_check",
+          "group": 11,
+          "rowId": "C25",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/iban",
+          "target": "iban",
+          "group": 8,
+          "rowId": "C18",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/iban",
+          "target": "iban",
+          "group": 10,
+          "rowId": "C22",
+          "source": "relation-pairwise",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/format_eta_time",
+          "target": "format_eta_time",
+          "group": 3,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/format_eta_time",
+          "target": "format_eta_time",
+          "group": 7,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/format_eta_time",
+          "target": "format_eta_time",
+          "group": 17,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/format_eta_time",
+          "target": "format_eta_time",
+          "group": 23,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/get_remaining_text",
+          "target": "get_remaining_text",
+          "group": 1,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/get_remaining_text",
+          "target": "get_remaining_text",
+          "group": 17,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/get_remaining_text",
+          "target": "get_remaining_text",
+          "group": 18,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 1,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 4,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 5,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 6,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        }
+      ],
+      "alternativeSupportedLost": 0
+    },
+    "hc2": {
+      "before": 5,
+      "after": 2,
+      "downgrades": {
+        "dependencyFailure": 3,
+        "representationOnly": 0
+      },
+      "rows": [
+        {
+          "target": "iban",
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/iban",
+          "rowId": "C5",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "True",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "Returns:\n    (Literal[True]): If `value` is a valid IBAN code.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/iban",
+          "rowId": "C6",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "raise",
+            "value": "ValidationError",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "If `value` is an invalid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "(ValidationError): If `value` is an invalid IBAN code.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "mac_address",
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/mac_address",
+          "rowId": "C6",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "raise",
+            "value": "ValidationError",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "If `value` is an invalid MAC address.",
+              "verified": true
+            },
+            {
+              "basis": "If `value` is an invalid MAC address.",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/html_quote",
+          "target": "html_quote",
+          "before": 1,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C8"
+          ],
+          "afterMismatchRows": [
+            "C8"
+          ]
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/tob",
+          "target": "tob",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/touni",
+          "target": "touni",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/iban",
+          "target": "iban",
+          "before": 3,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C3",
+            "C5",
+            "C6"
+          ],
+          "afterMismatchRows": [
+            "C3"
+          ]
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/mac_address",
+          "target": "mac_address",
+          "before": 1,
+          "after": 0,
+          "beforeMismatchRows": [
+            "C6"
+          ],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/slug",
+          "target": "slug",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/uuid",
+          "target": "uuid",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_utils/validator",
+          "target": "validator",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        }
+      ],
+      "savedVotes": 4,
+      "decisionChanges": {
+        "inconclusive->inconclusive": 4
+      },
+      "voteGroups": [
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/html_quote",
+          "target": "html_quote",
+          "group": 15,
+          "rowId": "C22",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/mac_address",
+          "target": "mac_address",
+          "group": 12,
+          "rowId": "C7",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/uuid",
+          "target": "uuid",
+          "group": 5,
+          "rowId": "C15",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/uuid",
+          "target": "uuid",
+          "group": 10,
+          "rowId": "C22",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        }
+      ],
+      "alternativeSupportedLost": 0
+    },
+    "v2": {
+      "before": 19,
+      "after": 8,
+      "downgrades": {
+        "dependencyFailure": 7,
+        "representationOnly": 4
+      },
+      "rows": [
+        {
+          "target": "parse_auth",
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_auth",
+          "rowId": "C7",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "('user', 'pass')",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            },
+            {
+              "basis": "return (user,pass) tuple or None",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "parse_auth",
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_auth",
+          "rowId": "C8",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "('user', 'pass')",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "parse_date",
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_date",
+          "rowId": "C7",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "784112277",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "AttributeError"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch.",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch.",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "rowId": "C1",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "5.0",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'5'"
+          },
+          "category": "normal",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "rowId": "C2",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "10",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'10'"
+          },
+          "category": "normal",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "rowId": "C7",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "9",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'9'"
+          },
+          "category": "boundary",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "rowId": "C8",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "10",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'10'"
+          },
+          "category": "boundary",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/iban",
+          "rowId": "C5",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "True",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": ">>> iban('DE29100500001061045672')\n    True",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/iban",
+          "rowId": "C6",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "raise",
+            "value": "ValidationError",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "If `value` is an invalid IBAN code.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "is_car_allowed_for_destination",
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/is_car_allowed_for_d",
+          "rowId": "C6",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "False",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "ConnectionError"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "沒勾選、沒設定、非白名單都回傳 False",
+              "verified": true
+            },
+            {
+              "basis": "有勾選才回傳 True；沒勾選、沒設定、非白名單都回傳 False。",
+              "verified": true
+            },
+            {
+              "basis": "沒勾選、沒設定、非白名單都回傳 False。",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "is_car_allowed_for_destination",
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/is_car_allowed_for_d",
+          "rowId": "C7",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "False",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "RuntimeError"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "沒勾選、沒設定、非白名單都回傳 False",
+              "verified": true
+            },
+            {
+              "basis": "有勾選才回傳 True；沒勾選、沒設定、非白名單都回傳 False。",
+              "verified": true
+            },
+            {
+              "basis": "有勾選才回傳 True；沒勾選、沒設定、非白名單都回傳 False。",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_escape",
+          "target": "html_escape",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_quote",
+          "target": "html_quote",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_auth",
+          "target": "parse_auth",
+          "before": 3,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C4",
+            "C7",
+            "C8"
+          ],
+          "afterMismatchRows": [
+            "C4"
+          ]
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_date",
+          "target": "parse_date",
+          "before": 2,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C7",
+            "C14"
+          ],
+          "afterMismatchRows": [
+            "C14"
+          ]
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_range_header",
+          "target": "parse_range_header",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/path_shift",
+          "target": "path_shift",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/tob",
+          "target": "tob",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/touni",
+          "target": "touni",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "before": 5,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C1",
+            "C2",
+            "C4",
+            "C7",
+            "C8"
+          ],
+          "afterMismatchRows": [
+            "C4"
+          ]
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_mod_check",
+          "target": "_mod_check",
+          "before": 2,
+          "after": 2,
+          "beforeMismatchRows": [
+            "C9",
+            "C25"
+          ],
+          "afterMismatchRows": [
+            "C9",
+            "C25"
+          ]
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/iban",
+          "target": "iban",
+          "before": 2,
+          "after": 0,
+          "beforeMismatchRows": [
+            "C5",
+            "C6"
+          ],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/mac_address",
+          "target": "mac_address",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/slug",
+          "target": "slug",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/uuid",
+          "target": "uuid",
+          "before": 1,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C8"
+          ],
+          "afterMismatchRows": [
+            "C8"
+          ]
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_utils/_func_args_as_dict",
+          "target": "_func_args_as_dict",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_utils/validator",
+          "target": "validator",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_app_path/get_app_dir",
+          "target": "get_app_dir",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/_connect",
+          "target": "_connect",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/authenticate_user",
+          "target": "authenticate_user",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/get_destination_minu",
+          "target": "get_destination_minutes",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/is_car_allowed_for_d",
+          "target": "is_car_allowed_for_destination",
+          "before": 4,
+          "after": 2,
+          "beforeMismatchRows": [
+            "C6",
+            "C7",
+            "C8",
+            "C26"
+          ],
+          "afterMismatchRows": [
+            "C8",
+            "C26"
+          ]
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/format_eta_time",
+          "target": "format_eta_time",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/get_remaining_text",
+          "target": "get_remaining_text",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_actual_finish_",
+          "target": "parse_actual_finish_time",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        }
+      ],
+      "savedVotes": 44,
+      "decisionChanges": {
+        "inconclusive->inconclusive": 38,
+        "observed-preferred->inconclusive": 6
+      },
+      "voteGroups": [
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 5,
+          "rowId": "C11",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 6,
+          "rowId": "C11",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 11,
+          "rowId": "C12",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 13,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_escape",
+          "target": "html_escape",
+          "group": 24,
+          "rowId": "C21",
+          "source": "relation-pairwise",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_quote",
+          "target": "html_quote",
+          "group": 3,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_quote",
+          "target": "html_quote",
+          "group": 5,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_date",
+          "target": "parse_date",
+          "group": 18,
+          "rowId": "C5",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_date",
+          "target": "parse_date",
+          "group": 19,
+          "rowId": "C6",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 1,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 2,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 3,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 5,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 20,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 21,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 22,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 23,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 29,
+          "rowId": "C5",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 32,
+          "rowId": "C22",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_mod_check",
+          "target": "_mod_check",
+          "group": 1,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_mod_check",
+          "target": "_mod_check",
+          "group": 2,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/iban",
+          "target": "iban",
+          "group": 7,
+          "rowId": "C22",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/iban",
+          "target": "iban",
+          "group": 13,
+          "rowId": "C26",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/mac_address",
+          "target": "mac_address",
+          "group": 9,
+          "rowId": "C6",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/mac_address",
+          "target": "mac_address",
+          "group": 10,
+          "rowId": "C7",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/slug",
+          "target": "slug",
+          "group": 2,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/uuid",
+          "target": "uuid",
+          "group": 5,
+          "rowId": "C14",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/uuid",
+          "target": "uuid",
+          "group": 6,
+          "rowId": "C17",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_basic/uuid",
+          "target": "uuid",
+          "group": 13,
+          "rowId": "C24",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/validators_utils/_func_args_as_dict",
+          "target": "_func_args_as_dict",
+          "group": 16,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_app_path/get_app_dir",
+          "target": "get_app_dir",
+          "group": 1,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_app_path/get_app_dir",
+          "target": "get_app_dir",
+          "group": 2,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/is_car_allowed_for_d",
+          "target": "is_car_allowed_for_destination",
+          "group": 9,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 1,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 3,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 4,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 6,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 8,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 9,
+          "rowId": "C8",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 10,
+          "rowId": "C8",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 11,
+          "rowId": "C8",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 12,
+          "rowId": "C8",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 13,
+          "rowId": "C8",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 14,
+          "rowId": "C8",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        }
+      ],
+      "alternativeSupportedLost": 0
+    },
+    "sb2": {
+      "before": 28,
+      "after": 22,
+      "downgrades": {
+        "dependencyFailure": 4,
+        "representationOnly": 2
+      },
+      "rows": [
+        {
+          "target": "parse_date",
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_2/parse_date",
+          "rowId": "C6",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "raise",
+            "value": "TypeError",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "return",
+            "value": "None"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch.",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "parse_auth",
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "rowId": "C8",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "('user','pass')",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "return",
+            "value": "None"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            },
+            {
+              "basis": "Parse rfc2617 HTTP authentication header string (basic) and return (user,pass) tuple or None",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "rowId": "C2",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "9",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'9'"
+          },
+          "category": "normal",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_3/iban",
+          "rowId": "C6",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "True",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "return",
+            "value": "ValidationError(func=iban, args={'value': 'DE29100500001061045672'})"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_3/iban",
+          "rowId": "C7",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "True",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "return",
+            "value": "ValidationError(func=iban, args={'value': 'DE29100500001061045672'})"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "_char_value",
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "rowId": "C1",
+          "reason": "representation-only",
+          "expected": {
+            "kind": "return",
+            "value": "-2",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "return",
+            "value": "'-2'"
+          },
+          "category": "normal",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            },
+            {
+              "basis": "A=10, B=11, ..., Z=35 (case-insensitive).",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "bug": "bug_01_bmi_upper_boundary",
+          "before": 1,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C5"
+          ],
+          "afterMismatchRows": [
+            "C5"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "bug": "bug_04_bmi_height_unit_scale",
+          "before": 2,
+          "after": 2,
+          "beforeMismatchRows": [
+            "C1",
+            "C13"
+          ],
+          "afterMismatchRows": [
+            "C1",
+            "C13"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils/parse_range_header",
+          "target": "parse_range_header",
+          "bug": "bug_02_range_non_inclusive",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_2/parse_date",
+          "target": "parse_date",
+          "bug": "bug_06_parse_date_overflow",
+          "before": 2,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C6",
+            "C14"
+          ],
+          "afterMismatchRows": [
+            "C14"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_3/parse_range_header",
+          "target": "parse_range_header",
+          "bug": "bug_08_parse_range_default_maxlen",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_4/html_quote",
+          "target": "html_quote",
+          "bug": "bug_09_html_quote_tab_replacement",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_5/path_shift",
+          "target": "path_shift",
+          "bug": "bug_10_path_shift_default_shift",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "bug": "bug_12_parse_auth_reversed_user_pwd",
+          "before": 4,
+          "after": 3,
+          "beforeMismatchRows": [
+            "C1",
+            "C6",
+            "C8",
+            "C24"
+          ],
+          "afterMismatchRows": [
+            "C1",
+            "C6",
+            "C24"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_7/html_escape",
+          "target": "html_escape",
+          "bug": "bug_14_html_escape_quote_inversion",
+          "before": 1,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C9"
+          ],
+          "afterMismatchRows": [
+            "C9"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "bug": "bug_03_char_value_digit_boundary",
+          "before": 4,
+          "after": 3,
+          "beforeMismatchRows": [
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "afterMismatchRows": [
+            "C3",
+            "C4",
+            "C5"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_2/_mod_check",
+          "target": "_mod_check",
+          "bug": "bug_05_mod_check_rearrange",
+          "before": 2,
+          "after": 2,
+          "beforeMismatchRows": [
+            "C2",
+            "C14"
+          ],
+          "afterMismatchRows": [
+            "C2",
+            "C14"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_3/iban",
+          "target": "iban",
+          "bug": "bug_15_iban_empty_string_check",
+          "before": 4,
+          "after": 2,
+          "beforeMismatchRows": [
+            "C2",
+            "C6",
+            "C7",
+            "C9"
+          ],
+          "afterMismatchRows": [
+            "C2",
+            "C9"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "bug": "bug_16_char_value_digit_condition",
+          "before": 3,
+          "after": 2,
+          "beforeMismatchRows": [
+            "C1",
+            "C2",
+            "C5"
+          ],
+          "afterMismatchRows": [
+            "C2",
+            "C5"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "bug": "bug_07_parse_excel_datetime_unhandled_type",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_2/get_remaining_text",
+          "target": "get_remaining_text",
+          "bug": "bug_11_get_remaining_text_return_order",
+          "before": 2,
+          "after": 2,
+          "beforeMismatchRows": [
+            "C1",
+            "C2"
+          ],
+          "afterMismatchRows": [
+            "C1",
+            "C2"
+          ]
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time",
+          "target": "format_eta_time",
+          "bug": "bug_13_format_eta_time_field_order",
+          "before": 3,
+          "after": 3,
+          "beforeMismatchRows": [
+            "C3",
+            "C7",
+            "C8"
+          ],
+          "afterMismatchRows": [
+            "C3",
+            "C7",
+            "C8"
+          ]
+        }
+      ],
+      "savedVotes": 104,
+      "decisionChanges": {
+        "inconclusive->inconclusive": 88,
+        "observed-preferred->inconclusive": 16
+      },
+      "voteGroups": [
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 9,
+          "rowId": "C11",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 12,
+          "rowId": "C12",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 3,
+          "rowId": "C17",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 4,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 5,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 7,
+          "rowId": "C10",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 8,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 11,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 12,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 18,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 25,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 26,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 27,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 29,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 31,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi",
+          "target": "calculate_bmi",
+          "group": 32,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_2/parse_date",
+          "target": "parse_date",
+          "group": 11,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_2/parse_date",
+          "target": "parse_date",
+          "group": 21,
+          "rowId": "C5",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_4/html_quote",
+          "target": "html_quote",
+          "group": 1,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_4/html_quote",
+          "target": "html_quote",
+          "group": 13,
+          "rowId": "C11",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_4/html_quote",
+          "target": "html_quote",
+          "group": 16,
+          "rowId": "C9",
+          "source": "prediction-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_4/html_quote",
+          "target": "html_quote",
+          "group": 21,
+          "rowId": "C24",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 5,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 6,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 9,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 10,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 12,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 13,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 14,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 16,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth",
+          "target": "parse_auth",
+          "group": 22,
+          "rowId": "C25",
+          "source": "mutant-pairwise",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_7/html_escape",
+          "target": "html_escape",
+          "group": 3,
+          "rowId": "C8",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 1,
+          "rowId": "C7",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 2,
+          "rowId": "C7",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 3,
+          "rowId": "C7",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 4,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 6,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 8,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 10,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 11,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 12,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 13,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 14,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 15,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 16,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 17,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 19,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 20,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 21,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 23,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 24,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "B"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 25,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value",
+          "target": "_char_value",
+          "group": 26,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_2/_mod_check",
+          "target": "_mod_check",
+          "group": 2,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_3/iban",
+          "target": "iban",
+          "group": 3,
+          "rowId": "C11",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_3/iban",
+          "target": "iban",
+          "group": 4,
+          "rowId": "C14",
+          "source": "relation-pairwise",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 1,
+          "rowId": "C7",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 2,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 4,
+          "rowId": "C6",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 5,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 7,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 8,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 9,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 10,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 11,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 12,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 13,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 14,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 15,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 16,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 17,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 18,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "either"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 19,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 20,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 21,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 22,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 23,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 24,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 25,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 26,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 27,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 28,
+          "rowId": "C16",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 29,
+          "rowId": "C17",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value",
+          "target": "_char_value",
+          "group": 31,
+          "rowId": "C4",
+          "source": "scan",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 1,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 2,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 3,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 4,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 5,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 9,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 10,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 11,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 12,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 13,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime",
+          "target": "parse_excel_datetime",
+          "group": 14,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_2/get_remaining_text",
+          "target": "get_remaining_text",
+          "group": 19,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_2/get_remaining_text",
+          "target": "get_remaining_text",
+          "group": 20,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time",
+          "target": "format_eta_time",
+          "group": 3,
+          "rowId": "C3",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "either"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time",
+          "target": "format_eta_time",
+          "group": 10,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time",
+          "target": "format_eta_time",
+          "group": 15,
+          "rowId": "C1",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time",
+          "target": "format_eta_time",
+          "group": 16,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time",
+          "target": "format_eta_time",
+          "group": 17,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time",
+          "target": "format_eta_time",
+          "group": 22,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time",
+          "target": "format_eta_time",
+          "group": 23,
+          "rowId": "C4",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        }
+      ],
+      "alternativeSupportedLost": 0
+    },
+    "hb2": {
+      "before": 7,
+      "after": 3,
+      "downgrades": {
+        "dependencyFailure": 4,
+        "representationOnly": 0
+      },
+      "rows": [
+        {
+          "target": "html_quote",
+          "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils/html_quote",
+          "rowId": "C8",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "'\"test\"'",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "AttributeError"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Escape and quote a string to be used as an HTTP attribute.",
+              "verified": true
+            },
+            {
+              "basis": "Escape and quote a string to be used as an HTTP attribute.",
+              "verified": true
+            },
+            {
+              "basis": "Escape and quote a string to be used as an HTTP attribute.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_4/iban",
+          "rowId": "C7",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "True",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_5/iban",
+          "rowId": "C7",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "True",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 3
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": ">>> iban('DE29100500001061045672')\n    True",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": "Return whether or not given value is a valid IBAN code.",
+              "verified": true
+            }
+          ]
+        },
+        {
+          "target": "iban",
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_5/iban",
+          "rowId": "C8",
+          "reason": "dependency-failure",
+          "expected": {
+            "kind": "return",
+            "value": "True",
+            "source": "spec",
+            "confirmedBySpec": true,
+            "votes": 2
+          },
+          "actual": {
+            "kind": "raise",
+            "value": "Exception"
+          },
+          "category": "dependency-failure",
+          "basis": [],
+          "pairwiseBasis": [
+            {
+              "basis": "Returns:\n    (Literal[True]): If `value` is a valid IBAN code.\n    (ValidationError): If `value` is an invalid IBAN code.",
+              "verified": true
+            },
+            {
+              "basis": ">>> iban('DE29100500001061045672')\n    True",
+              "verified": true
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils/html_quote",
+          "target": "html_quote",
+          "bug": "hist_07_html_quote_newline_entity",
+          "before": 2,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C6",
+            "C8"
+          ],
+          "afterMismatchRows": [
+            "C6"
+          ]
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils_2/touni",
+          "target": "touni",
+          "bug": "hist_09_touni_bytearray",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils_3/tob",
+          "target": "tob",
+          "bug": "hist_10_tob_none_typeerror",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic/mac_address",
+          "target": "mac_address",
+          "bug": "hist_01_mac_address_trailing_newline",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_2/mac_address",
+          "target": "mac_address",
+          "bug": "hist_02_mac_address_mixed_separators",
+          "before": 1,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C5"
+          ],
+          "afterMismatchRows": [
+            "C5"
+          ]
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_3/slug",
+          "target": "slug",
+          "bug": "hist_03_slug_trailing_newline",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_4/iban",
+          "target": "iban",
+          "bug": "hist_04_iban_lowercase_char_value",
+          "before": 2,
+          "after": 1,
+          "beforeMismatchRows": [
+            "C3",
+            "C7"
+          ],
+          "afterMismatchRows": [
+            "C3"
+          ]
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_5/iban",
+          "target": "iban",
+          "bug": "hist_05_iban_non_ascii_case",
+          "before": 2,
+          "after": 0,
+          "beforeMismatchRows": [
+            "C7",
+            "C8"
+          ],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_6/uuid",
+          "target": "uuid",
+          "bug": "hist_08_uuid_object_input",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_utils/validator",
+          "target": "validator",
+          "bug": "hist_06_validator_r_ve_false",
+          "before": 0,
+          "after": 0,
+          "beforeMismatchRows": [],
+          "afterMismatchRows": []
+        }
+      ],
+      "savedVotes": 12,
+      "decisionChanges": {
+        "inconclusive->inconclusive": 4,
+        "observed-preferred->inconclusive": 8
+      },
+      "voteGroups": [
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils/html_quote",
+          "target": "html_quote",
+          "group": 5,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils/html_quote",
+          "target": "html_quote",
+          "group": 6,
+          "rowId": "C2",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils/html_quote",
+          "target": "html_quote",
+          "group": 14,
+          "rowId": "C10",
+          "source": "relation-pairwise",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic/mac_address",
+          "target": "mac_address",
+          "group": 9,
+          "rowId": "C7",
+          "source": "scan",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic/mac_address",
+          "target": "mac_address",
+          "group": 10,
+          "rowId": "C23",
+          "source": "scan",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic/mac_address",
+          "target": "mac_address",
+          "group": 11,
+          "rowId": "C24",
+          "source": "scan",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_2/mac_address",
+          "target": "mac_address",
+          "group": 6,
+          "rowId": "C18",
+          "source": "relation-pairwise",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_3/slug",
+          "target": "slug",
+          "group": 2,
+          "rowId": "C9",
+          "source": "pattern-fix",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_4/iban",
+          "target": "iban",
+          "group": 8,
+          "rowId": "C18",
+          "source": "relation-pairwise",
+          "oldDecision": "inconclusive",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "unspecified"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_5/iban",
+          "target": "iban",
+          "group": 6,
+          "rowId": "C17",
+          "source": "relation-pairwise",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_5/iban",
+          "target": "iban",
+          "group": 8,
+          "rowId": "C2",
+          "source": "scan",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        },
+        {
+          "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_6/uuid",
+          "target": "uuid",
+          "group": 12,
+          "rowId": "C8",
+          "source": "scan",
+          "oldDecision": "observed-preferred",
+          "newDecision": "inconclusive",
+          "firstTwo": [
+            "unspecified",
+            "unspecified"
+          ],
+          "removed": "A"
+        }
+      ],
+      "alternativeSupportedLost": 0
+    }
+  },
+  "auditedRowLevel": {
+    "sb2": {
+      "before": 9,
+      "after": 9,
+      "records": [
+        {
+          "bug": "bug_03_char_value_digit_boundary",
+          "previouslyCaughtRows": [
+            "C2",
+            "C3",
+            "C4"
+          ],
+          "stillMismatchRows": [
+            "C3",
+            "C4"
+          ]
+        },
+        {
+          "bug": "bug_04_bmi_height_unit_scale",
+          "previouslyCaughtRows": [
+            "C1",
+            "C13"
+          ],
+          "stillMismatchRows": [
+            "C1",
+            "C13"
+          ]
+        },
+        {
+          "bug": "bug_05_mod_check_rearrange",
+          "previouslyCaughtRows": [
+            "C14"
+          ],
+          "stillMismatchRows": [
+            "C14"
+          ]
+        },
+        {
+          "bug": "bug_11_get_remaining_text_return_order",
+          "previouslyCaughtRows": [
+            "C1",
+            "C2"
+          ],
+          "stillMismatchRows": [
+            "C1",
+            "C2"
+          ]
+        },
+        {
+          "bug": "bug_12_parse_auth_reversed_user_pwd",
+          "previouslyCaughtRows": [
+            "C1",
+            "C6",
+            "C24"
+          ],
+          "stillMismatchRows": [
+            "C1",
+            "C6",
+            "C24"
+          ]
+        },
+        {
+          "bug": "bug_13_format_eta_time_field_order",
+          "previouslyCaughtRows": [
+            "C7"
+          ],
+          "stillMismatchRows": [
+            "C7"
+          ]
+        },
+        {
+          "bug": "bug_14_html_escape_quote_inversion",
+          "previouslyCaughtRows": [
+            "C9"
+          ],
+          "stillMismatchRows": [
+            "C9"
+          ]
+        },
+        {
+          "bug": "bug_15_iban_empty_string_check",
+          "previouslyCaughtRows": [
+            "C2",
+            "C6",
+            "C7",
+            "C9"
+          ],
+          "stillMismatchRows": [
+            "C2",
+            "C9"
+          ]
+        },
+        {
+          "bug": "bug_16_char_value_digit_condition",
+          "previouslyCaughtRows": [
+            "C1",
+            "C2",
+            "C5"
+          ],
+          "stillMismatchRows": [
+            "C2",
+            "C5"
+          ]
+        }
+      ]
+    },
+    "hb2": {
+      "before": 1,
+      "after": 1,
+      "records": [
+        {
+          "bug": "hist_02_mac_address_mixed_separators",
+          "previouslyCaughtRows": [
+            "C5"
+          ],
+          "stillMismatchRows": [
+            "C5"
+          ]
+        }
+      ]
+    }
+  },
+  "totalSavedVotes": 200,
+  "sourceAndResultFilesUnchanged": true,
+  "inputs": [
+    {
+      "path": "../../lab1118/seeded/bugs/targets.json",
+      "sha256": "8d05f18a78b21ce752e09212a7ea1891c4f43e6c44c33b4e3db43ef33f55d0c8"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_01_bmi_upper_boundary/bmi.py",
+      "sha256": "cf1c1bb999e4f067a1ccbbd06eefb354fbd34c05acac7718ca199f9b895b19a6"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_02_range_non_inclusive/bottle_utils.py",
+      "sha256": "a7ad2e582a4c806ba55034ea132c72f1a072ff09cb8388819004a2d9b3d8052b"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_03_char_value_digit_boundary/validators_basic.py",
+      "sha256": "104d314cdeb4c9406dca3a7f0362fe222b2033920f7c6b947747bf207c5c88c0"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_04_bmi_height_unit_scale/bmi.py",
+      "sha256": "96fc19120961e5cc46f7203c8d38be7172c2343fdd85ca769a71eceb989a222a"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_05_mod_check_rearrange/validators_basic.py",
+      "sha256": "196b7089f8d0d618b7f7f2a00d14dafc3aade8b685692ec9a368238738a3e6f6"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_06_parse_date_overflow/bottle_utils.py",
+      "sha256": "b850461e415c1b7893042a8f0b80042ce589064b6c9cf7d977c6edea58718622"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_07_parse_excel_datetime_unhandled_type/vehicle_time_utils.py",
+      "sha256": "d2ec83a4e5b9a9019dc4126cc9de8ed1909ef4dbe0d84cdb67c9e29c40aadcf2"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_08_parse_range_default_maxlen/bottle_utils.py",
+      "sha256": "6e1c161c71bf3258afc3355f188ccdb7b6fb7867ee109a6c84e72d3b433f8b59"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_09_html_quote_tab_replacement/bottle_utils.py",
+      "sha256": "e39bee21996f3ed03deb8926db63e7267924533e55af0d60f82a4db311b1d260"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_10_path_shift_default_shift/bottle_utils.py",
+      "sha256": "49be8683ada959a391e6298ef733c1924340ac1ffc4bd46429ecba9ecdcfa43f"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_11_get_remaining_text_return_order/vehicle_time_utils.py",
+      "sha256": "647e73284c065c0023121bb08905b9201a6350733777cdf40c80f7eabd820034"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_12_parse_auth_reversed_user_pwd/bottle_utils.py",
+      "sha256": "d29c8f3ada47b35182801d715f7c691f52e65c6ce5eb4433dcaab442da8c5915"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_13_format_eta_time_field_order/vehicle_time_utils.py",
+      "sha256": "7e2dfb7fecaedd6e165a1925c838101e4ab34555778222da8f630b37d8ffd354"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_14_html_escape_quote_inversion/bottle_utils.py",
+      "sha256": "3feedb87acb668c943f4d33224587add1c187a99c9b492af77d2305873ab5acd"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_15_iban_empty_string_check/validators_basic.py",
+      "sha256": "725bd8c92406f6329d087e08a3bdd35ffe4bff6d224fd406335dee73709518e2"
+    },
+    {
+      "path": "../../lab1118/seeded/bugs/bug_16_char_value_digit_condition/validators_basic.py",
+      "sha256": "8cc5a84335517268238614383d9b77c5ab008651f1e4effb0da242996ee909c7"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/targets.json",
+      "sha256": "788eebb17151bc0b009db4e42b7c1a1e85b4794c53c9dc808f01e56b95664998"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_01_mac_address_trailing_newline/validators_basic.py",
+      "sha256": "6cf37907ebcd3053b76b2fd34843a467ca56b97b3f97f742fcac799024954dd6"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_02_mac_address_mixed_separators/validators_basic.py",
+      "sha256": "729e370f00a7df79a9c4333afbb60efffb199e28a7c7f6e471675a230de8e76a"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_03_slug_trailing_newline/validators_basic.py",
+      "sha256": "c2dbfaa2a002535716bc61e3a83a2dac57f96bb79853334697c1be1ae22f898a"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_04_iban_lowercase_char_value/validators_basic.py",
+      "sha256": "e4e941710fd974e6a57abb363ecbf9ef4621b724b6907fab9a4a9730994cdf95"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_05_iban_non_ascii_case/validators_basic.py",
+      "sha256": "46c4393803b1e6356cee7990b19b63a74927440b2d24a3f8d9a8cb92be9cf75b"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_06_validator_r_ve_false/validators_utils.py",
+      "sha256": "457c437f79f491ecd460408e113ca8dac07c063bc44093543accce6b993fbbf2"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_07_html_quote_newline_entity/bottle_utils.py",
+      "sha256": "d778e519a2dd4b0cc0898102202786a75830da8a4ae72501c879ae78a929b301"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_08_uuid_object_input/validators_basic.py",
+      "sha256": "93e1ae88ef595703ba05bd24cbbd56d9ff63475b256990e62765514dce812b6b"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_09_touni_bytearray/bottle_utils.py",
+      "sha256": "4309754dbd842d5eeced8a12bb54968c1b05b844cc68ea3060dcfe28dfbe925a"
+    },
+    {
+      "path": "../../lab1118/hist/bugs/hist_10_tob_none_typeerror/bottle_utils.py",
+      "sha256": "a35c392bcce356b7bc459813399939f1776919f6b02d4b764edc3a8b00c2d2ab"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bmi/calculate_bmi/case_table.json",
+      "sha256": "2de375193c1157ca246e0c6e95a58e350046079c4da98fa2512e40c3eee857a1"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bmi/calculate_bmi/pattern_findings.json",
+      "sha256": "32d0c2ec4d098112667a86399e1942596d8e1a2c3dcc8c786511147fa7ea91de"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bmi/calculate_bmi/run_manifest.json",
+      "sha256": "c7946637afdb945975c0f05ef7b3d391791c3dc70efac39be6edfd0a909bc4af"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_escape/case_table.json",
+      "sha256": "39513a87ead73a48917390b4c014ad44de1e4ebf74fd48f1ef06da18f875ca24"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_escape/pattern_findings.json",
+      "sha256": "5d981950ee372d2829f0ef42e163329bdf1bebaed3beb31161758ca7d352f411"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_escape/run_manifest.json",
+      "sha256": "3f6c1b4539c80cdfbb25cba3099909b56f1e2c823d064cd0206ffe7abefb6df5"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_quote/case_table.json",
+      "sha256": "e0334f13eadc45f3327032dfe35b52ff0f24d8d274def951a449d23d412ca1b5"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_quote/pattern_findings.json",
+      "sha256": "28299b74dca3ae08345e00fee6bdf50c29adcb421ed4d9d3e585e1c12e78c0ca"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/html_quote/run_manifest.json",
+      "sha256": "7f863d1578f1145de0b0dd125ef3c2517a0b7a218f5f8032635c56d3d41538cf"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_auth/case_table.json",
+      "sha256": "71783f3ea71a4cf5fe0af179baa34d55ec6f1113e8e393ff81d777f1d5b097a3"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_auth/pattern_findings.json",
+      "sha256": "81e114153db063253b4594ba0a6c59d12fa5bbdd28bed653debafb435dbf806f"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_auth/run_manifest.json",
+      "sha256": "2a4b7823cb3e7d564a066c77ea5f5882822bf37115b7da1056a04df7fc9f3f95"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date/case_table.json",
+      "sha256": "a5da91541935399eb9a1f21359b50a28cffa32431d19c9a44a7b3ee38668b035"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date/pattern_findings.json",
+      "sha256": "29c2aea7b822eeed8739ccda10772451a78796b9c8f00ef8463bf0b686e603a0"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_date/run_manifest.json",
+      "sha256": "89dd4c83cd8c5f4c0f111104c1b8d24a9b4a2592a2efb9faabb5f2ca3840837f"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_range_header/case_table.json",
+      "sha256": "afca827c27ef3b0e67fb8ccc6c31d5ebd219e4f1d93f859c93998e8609ceae6a"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_range_header/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/parse_range_header/run_manifest.json",
+      "sha256": "8b5c5241898c771bdb3a58240613e6692eec6208f3d17e3f9ed8a79dd0455d50"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/path_shift/case_table.json",
+      "sha256": "642cd38c2922851ec8d9c5f36267d964d93ce166ba36a66f33d0346bd53817eb"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/path_shift/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/bottle_utils/path_shift/run_manifest.json",
+      "sha256": "f087a17b5aed6fd6beddf0cbbf766110bd8eae1f1ab53973a39f3c4530de09ca"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value/case_table.json",
+      "sha256": "024c362ebcb17d6ade1a76c45b6e611be21d7c701613806ddacf35509190b40b"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value/pattern_findings.json",
+      "sha256": "d3e31dec6187bea17196829a8a172a186216b30c37ea6796f251c751a27fbbe5"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_char_value/run_manifest.json",
+      "sha256": "4421e4932937b8fe9a24dbd0e246f4edf5054459c4d549e949f4cc4cedac1958"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_mod_check/case_table.json",
+      "sha256": "d34e450e129872f41cf4a85e281a076375abf780c888d72419ee0ed5c1a4edb6"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_mod_check/pattern_findings.json",
+      "sha256": "d2d54e278cbc32927ff26a9dd5095f7c192dcc9ba21392f6dda94be4b3175b5a"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/_mod_check/run_manifest.json",
+      "sha256": "ea4152ac04f4a96492f4d9ac92612e6253be4a867055eecf382bc8c2022de83e"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/iban/case_table.json",
+      "sha256": "69d21fdb944d4cf90008e4a7a282a3d023d28bde90db32cc9549f0e15aff8145"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/iban/pattern_findings.json",
+      "sha256": "c7738a9639c61e3aa3c79c56db3bb761082925b4b14866a2cf5ada72f8d7d693"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/validators_basic/iban/run_manifest.json",
+      "sha256": "f2973a630823ee0d8fbfcb1e1ee8354327abd356d11d6cef2632b890ae2e1f2c"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/format_eta_time/case_table.json",
+      "sha256": "cec2eae209bc2c8c0a8e09edc3823edcc21f2fee1a9eea89d162b1df02b72c94"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/format_eta_time/pattern_findings.json",
+      "sha256": "5855349547a3a2fd3cccc3c1f441232d33e1b0acc971995b0e560471973c412a"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/format_eta_time/run_manifest.json",
+      "sha256": "2fd5a0da0c2ab49a23295bc23b7eca8313df57ff7690c3f353c789f53b0a9562"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/get_remaining_text/case_table.json",
+      "sha256": "7adfe09c7c24b7b2ed02c070513f939752b324fe90db8cea944cb83c405b2019"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/get_remaining_text/pattern_findings.json",
+      "sha256": "bcb5cf4d81b9979c912ff2f129fd711db549e385881a9a9b25784b4fb56a31e6"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/get_remaining_text/run_manifest.json",
+      "sha256": "e44e1eaefc4fb55b0aa54fe4dc38c0487502e565f9797e4facecce09edec3126"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/parse_excel_datetime/case_table.json",
+      "sha256": "ebb7b340b0ac628017c9092de8521d17cb918f7ccd96806ebfe1d8003e4fe41c"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/parse_excel_datetime/pattern_findings.json",
+      "sha256": "2747bd91f19c83362d1c86f48d4d04b81eb95efdf469dc490cec92e3395c6f02"
+    },
+    {
+      "path": "sc2/lab1118_2026_11_27_03_40/vehicle_time_uti/parse_excel_datetime/run_manifest.json",
+      "sha256": "ccc2cc95a95d3aa83dee8d10070f0d62d057c3aaf67b1c6fd8bb0bc3c9cf98cc"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/html_quote/case_table.json",
+      "sha256": "14ea51de7dea0294f1af960ca0b5456a41f9ead72435582d9d0425d7bca8e7e4"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/html_quote/pattern_findings.json",
+      "sha256": "24a2c5ad612872f027377895b94eded5293157d72fed2a8a3eb37b32ae05fe9d"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/html_quote/run_manifest.json",
+      "sha256": "b583d568e050b253ec9f66ddce2db5a39824ed95f711fd105065b1e71b05fd89"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/tob/case_table.json",
+      "sha256": "0ab831e446f3c3b94e146a36618d8eba101526f6db8453bbc3459e3ef08dd691"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/tob/run_manifest.json",
+      "sha256": "dc93d6de33931da3c31edc2facd7fe19cddf233b7db169beb71fbb8d0d4e9069"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/touni/case_table.json",
+      "sha256": "0e633b7abb40f775c8b8b71108e5cd7f5fc3ca45548614ea5b57e2dd77960ae1"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/bottle_utils/touni/run_manifest.json",
+      "sha256": "d5c7a42c25b6acf60422db60c5d66f6ab50c1508a60ea1155b4a1475051c856f"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/iban/case_table.json",
+      "sha256": "d17210590ecb0fba04e22828ceb80d79468225caa5eaeaf56b9cc757338c4bfa"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/iban/pattern_findings.json",
+      "sha256": "77e7c2732dadfa2b59cd1f4169ad03590a2db5fd7ef941bfa34fa68a4f6db962"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/iban/run_manifest.json",
+      "sha256": "b96564f3ad4d7f4df05dd03f2b05e065643b5a7e8dc6fb8f39e15909839efad9"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/mac_address/case_table.json",
+      "sha256": "9d388206334ad06869a9d82ae4f8b8fbcd995dda01cd16f03d4827b3a539dc00"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/mac_address/pattern_findings.json",
+      "sha256": "cdfda7b1bba0db5bc2d026a1b3aca8834ad27575273c741a31037602e56b1bc9"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/mac_address/run_manifest.json",
+      "sha256": "042e791a539c0dcc4649e990648c441c6eb3359281c3dc497dd3c7cc3c658612"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/slug/case_table.json",
+      "sha256": "f65d0964b21542d8f61b8924e7d47e0f063b48f22d34fd289f34e212605bca52"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/slug/pattern_findings.json",
+      "sha256": "204c68899e6012d17239ca7b8fc5412f9b4bee5102fb14d1d19b9561391b4165"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/slug/run_manifest.json",
+      "sha256": "f16d09ec20cac180f4857722305bc28d65601b1a6ade0b8f6df4a232f68e0bf2"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/uuid/case_table.json",
+      "sha256": "02d55cd1176a007fdc9452fb9ad23a36f799c2fba4e6c0187f4eb47f01884b29"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/uuid/pattern_findings.json",
+      "sha256": "c50fda1889653a0047941f97b88deab655d7627037c563ab2e27cd1574aa5a12"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_basic/uuid/run_manifest.json",
+      "sha256": "c4d5df62fd424a35519c510913e385f24015b33b26524dc8fd8bbc3d0f7f5cb3"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_utils/validator/case_table.json",
+      "sha256": "8abd66f2cb42c9c3caab321de64d4bf69ae9d93c6763dc3f8ff77b0674e73167"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_utils/validator/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "hc2/lab1118_2026_11_27_05_02/validators_utils/validator/run_manifest.json",
+      "sha256": "1e4373f59cc829f581ee2675f2b4cb4a9336de699fabe33fc1ae4875c813e48b"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bmi/calculate_bmi/case_table.json",
+      "sha256": "2ae928fd82881e521450abb63d15ee5fcb9692d32049e08dcd669bbb201c0376"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bmi/calculate_bmi/pattern_findings.json",
+      "sha256": "9c22591c379373890e857a9d25ade5022a1eba789df1667e0384a24bbb2650be"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bmi/calculate_bmi/run_manifest.json",
+      "sha256": "d13e0dd303cc889b27793342cb477e13f05f2eaa02ac7a076df9309e2a1698c8"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_escape/case_table.json",
+      "sha256": "fcaf9278e9ca4462e0bbf77379d7208d4b348f7cf76a1476967eec382abec032"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_escape/pattern_findings.json",
+      "sha256": "542e83bce75df3076829dfe47c57cc79e20ab3795526c65cbfa8623df9ed78b3"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_escape/run_manifest.json",
+      "sha256": "b3e932bad53e1243483e0b1a9eed94bdd720a2a61255aee66ddcf9ab9e48b8df"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_quote/case_table.json",
+      "sha256": "7856f91d9fce02e4d48dd468a240590b3c920ea8d907d374edcb17a581c59b4e"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_quote/pattern_findings.json",
+      "sha256": "57b53037f6918a7fc96bac39320c9d9642657627ea0ab355a5ebd18151e53d74"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/html_quote/run_manifest.json",
+      "sha256": "7480db1334a9f59cd658e6557ed6b35036c00fd4b0171d9280d97f787eccc14f"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_auth/case_table.json",
+      "sha256": "2423f70483f8ae8a0fccec5f26ceec1f455d51b46e16a749a1a8fbd84c33e59a"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_auth/pattern_findings.json",
+      "sha256": "faed21e5b619428b0b9b2af9e9b59f14310509e581d2d823a1cf658d08bf9e9f"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_auth/run_manifest.json",
+      "sha256": "ac482ad7ed51da53b6472ba9347f5fecde0686ed0c7b44f5256c5e099a10a2b7"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_date/case_table.json",
+      "sha256": "cb66b33ae2e0e37a274adf3dbd0b1753177c16789cc7accc42abc46ed593b233"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_date/pattern_findings.json",
+      "sha256": "c3173f0a7765957c520fd9918b6be2abf025aa408784e12df8dd69cc446a6e96"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_date/run_manifest.json",
+      "sha256": "8f11f706a5aa75fc3073744e28df409b9a4f03a394b5b8710d4a723258dfecce"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_range_header/case_table.json",
+      "sha256": "afca827c27ef3b0e67fb8ccc6c31d5ebd219e4f1d93f859c93998e8609ceae6a"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_range_header/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/parse_range_header/run_manifest.json",
+      "sha256": "8a70a918cb1acf56d6d5276fbe6c5e4086a7a9299b93dc19f67abc8525b966a4"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/path_shift/case_table.json",
+      "sha256": "642cd38c2922851ec8d9c5f36267d964d93ce166ba36a66f33d0346bd53817eb"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/path_shift/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/path_shift/run_manifest.json",
+      "sha256": "2fd81dedf64687495ba1f449520221f0032ff12fcfbd6377a7d7cfd1c4eb51b7"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/tob/case_table.json",
+      "sha256": "09938e927a9bf5a30353a575130b9d3abdf85c9372da5ad565d95aac78364e4b"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/tob/run_manifest.json",
+      "sha256": "39b54d582d2a18c19f5323e4b568fb3997a97e49646ae7bf6acb3ea1963671dd"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/touni/case_table.json",
+      "sha256": "2f4f1a9101953642699670e1cef44070787c012e9ff6cab9c3bbbcf7919296b8"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/bottle_utils/touni/run_manifest.json",
+      "sha256": "17d6477fa609b3a95f35dd6fd9c621a5c65576c70491ec93949f097aaa421cd4"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value/case_table.json",
+      "sha256": "03c95a66815a45ece399f258e8721abc02e6a60b8e783086c7087fd350f7ac31"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value/pattern_findings.json",
+      "sha256": "1ef19f7f9904e865951480cfcef7aa6c1fa7cdaf196533c876cfd48c4dc15003"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_char_value/run_manifest.json",
+      "sha256": "0a98b931447d4355ed8ccf55a8a9ba1cf54060370290c0e96435dcf639663494"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_mod_check/case_table.json",
+      "sha256": "a8577cdbc93317b244fad27be2781e0b25c5b31ccf4e01a165dd49c08f83ada8"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_mod_check/pattern_findings.json",
+      "sha256": "a0d18e538bcc7174a402030feb60731d20de700b76d8dbb3e20eeba24dcb6cf1"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/_mod_check/run_manifest.json",
+      "sha256": "b7622f1cdde52a6d83d11abc15dc67e2f202c6c68ce3a9dd49be53f99efaa43e"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/iban/case_table.json",
+      "sha256": "6ffd4cc047a45a34b908f23dc89d72a5f2aee63bcfb8eb6351f0a7fd1fd51985"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/iban/pattern_findings.json",
+      "sha256": "2d0b65d99ad4555d4dab9eb74242344c9e281c726b2d95d6ad212dc5b059ce3c"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/iban/run_manifest.json",
+      "sha256": "4a79eb3ef2f7b9955bf1c99b3d8bf2f085820b4a2cf4358f4a8d542604b228d8"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/mac_address/case_table.json",
+      "sha256": "4d9bd001f714a5239355e379d58eba730affa6f3981260ab5f7d99f4fa56134e"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/mac_address/pattern_findings.json",
+      "sha256": "030bf272fc68d6a6e1672642180cf85538b9b4b977de73259bfe055811de766b"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/mac_address/run_manifest.json",
+      "sha256": "1a554a5071aff110f3a46c52fce0ca408e541c6897275844f6323ad1ce6e867e"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/slug/case_table.json",
+      "sha256": "d347b80f3640ca5455cc812dbb623d478aea3e5a2a2f87d8b0abd7aa72d93a7a"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/slug/pattern_findings.json",
+      "sha256": "ba257e954821504e940153057f66db3ae19672744de46549f0e935e02126bbef"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/slug/run_manifest.json",
+      "sha256": "92f6756d84278571116f19d16a02e6255b0f7c71540b71f0f1147bb64f8f63f5"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/uuid/case_table.json",
+      "sha256": "3f88ab5df69b702f10b4889b9e18b6597eb61911f6e6ed0c62af73e67fa83a0c"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/uuid/pattern_findings.json",
+      "sha256": "bbefa8be531d5bc5841a30859c50a880d33ce990dec804715a399124edf7fc3e"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_basic/uuid/run_manifest.json",
+      "sha256": "f9a963b1d1da79937c66488e05552e5454f987493937dad5bf371b25eb9f7694"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_utils/_func_args_as_dict/case_table.json",
+      "sha256": "2aa8572d1789ea4ecc5f0246a0583b411751237f30eb37033feb606e5efe13d3"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_utils/_func_args_as_dict/pattern_findings.json",
+      "sha256": "c9eb666c25bb9402eb8ad66597dfcb1d3da7c47e08092fc65e57a3cd605b917a"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_utils/_func_args_as_dict/run_manifest.json",
+      "sha256": "883385e5ae60048c08c3c6cb2b78f7d89cfd0bcda2ddbd4ac95a2ef9086ea274"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_utils/validator/case_table.json",
+      "sha256": "c48392c6563b98fc8336cfbccdf8873c3b048ffbc85b8e76ca6e347b13b139fb"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_utils/validator/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/validators_utils/validator/run_manifest.json",
+      "sha256": "e6c8c46e2c32b19c8aa1c7a77b43b7d27353070dd2c9538071f718657ef25afd"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_app_path/get_app_dir/case_table.json",
+      "sha256": "5ecd88a7f5bc09f91b9bc1a73a834e8c556d777c486c08436ae9ef8c77aa343f"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_app_path/get_app_dir/pattern_findings.json",
+      "sha256": "ac2a006f57773150b5f7fef7b95f34f00d33c86fbefed88a5107293049c74b07"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_app_path/get_app_dir/run_manifest.json",
+      "sha256": "6a5dbe82315e27718dbdbb1ee7550af8549a63da4fea5db550dec96c879ccc1c"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/_connect/case_table.json",
+      "sha256": "8e34a4cc5d5c24ad79c772bd4f981e05ffeb3512d4be0745e0ca7b372b780362"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/_connect/run_manifest.json",
+      "sha256": "15a6917975a08aaea4a14088d2fb2aa47d0f375db771a1d7fd6d172c29595e33"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/authenticate_user/case_table.json",
+      "sha256": "15cda4b2d740146dfc260b44cb4323af22ad457e320588b836d29b86a6980855"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/authenticate_user/run_manifest.json",
+      "sha256": "99ea5cd575b302d7bdee9bc19e63fd2f7ae857cf24b3f570ffb9ce8dc2039ed8"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/get_destination_minu/case_table.json",
+      "sha256": "cd1093a8b563730e30bb29b82f6d4cfe0f87796db363b06296781b1fb2f506a4"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/get_destination_minu/run_manifest.json",
+      "sha256": "a828b2b2737a1c67d1f7fb2954fb1239f15001bb18aa543985ac5813e4001e32"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/is_car_allowed_for_d/case_table.json",
+      "sha256": "6b4f4824088f4a64e5d6c3980fea24f3a9246c5bc3f895c0efc5f27ca2c8018a"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/is_car_allowed_for_d/pattern_findings.json",
+      "sha256": "4ef5f9752584d82b0610cbd22050a10249d58c2fc2ae40cb260b6a6d6cc7580c"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_db/is_car_allowed_for_d/run_manifest.json",
+      "sha256": "82b7e0f30d229dd2777e60dcbc7f20e7534b3b92d051971e64ad386b17cc901f"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/format_eta_time/case_table.json",
+      "sha256": "df079afa2b45e80ba2f830cc8e8edafb83b5c72844b7024f43d0499fb2b8d440"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/format_eta_time/run_manifest.json",
+      "sha256": "14699f64478a8f9ab056a954e87294c37779790f0d727ca893f1d956332fce67"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/get_remaining_text/case_table.json",
+      "sha256": "667def16e857807374c8e795c0dcd0a4c8df540d1d2427a84e9142d5c53e9949"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/get_remaining_text/run_manifest.json",
+      "sha256": "dab2ff11e70156c1090cfa59b456cbcd4d96d873f44fcd63d3540e990ee93db5"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_actual_finish_/case_table.json",
+      "sha256": "3b0f82d5eaaee0f4e2f83d5986c6af8c6538fa8780058e271565ce782b8fcc4e"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_actual_finish_/run_manifest.json",
+      "sha256": "99722792418d8360c9c554358e429cfcea68d32283480839b8a1b8ddac0f6248"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime/case_table.json",
+      "sha256": "555016001ca30bdcdef1af0a4e4dabb7cabab0cd13dbd09554add326238ce7f8"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime/pattern_findings.json",
+      "sha256": "7b35ebcf4ece0dad1a17be1e04507a12b0b53e3e4050cddcd8af844f8b2630a8"
+    },
+    {
+      "path": "v2/lab1118_2026_11_27_05_23/vehicle_time_uti/parse_excel_datetime/run_manifest.json",
+      "sha256": "b20ff0da881525c318ed212f71c70eac95b9bab837660ad6111e6040aba2ae5e"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bmi/calculate_bmi/case_table.json",
+      "sha256": "22eaabc70f7b7d3ce93d789a5bca2cb75ac4581baf2a4771f14e3ad975d86e1a"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bmi/calculate_bmi/pattern_findings.json",
+      "sha256": "1a3832e4e09275f2e5258b98b23f692c5d375ece6a306377f6ca9c8b71e83c3d"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bmi/calculate_bmi/run_manifest.json",
+      "sha256": "cc6aeace5f34a234104c5ed19abfd37d76c379867f23994a56e8303ae8ca2ba4"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi/case_table.json",
+      "sha256": "84d87d06493904f0e2e1bf48368a43bba2197d64a20e31f94de3ce91eb8d7208"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi/pattern_findings.json",
+      "sha256": "e8b4745390ed0562a7fbf54dca09adbffd91a45b53b1800d927b2a54da14bed1"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bmi_2/calculate_bmi/run_manifest.json",
+      "sha256": "cc0f18e53e90ab6743ec4dfd7cbdcf4e8a4489b7c1259bb226b27fe0911446de"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils/parse_range_header/case_table.json",
+      "sha256": "03d420f6653c1877141bac6aa39642bfde125f863ae974d1d72335fd7f95a9cb"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils/parse_range_header/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils/parse_range_header/run_manifest.json",
+      "sha256": "ba103e45cb88df78b86604f03f057200c36ee2bf402893dc4a1f3dc90d83ffd7"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_2/parse_date/case_table.json",
+      "sha256": "a4b8a68c7c8343aae8056193fe9ec71a47fb1e80016a8f876bd658f84d589f12"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_2/parse_date/pattern_findings.json",
+      "sha256": "c31bff8f642dfb4d6bd4f8fd9b1cdd6c1f9c18f3c80899ed281dea5a4af16218"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_2/parse_date/run_manifest.json",
+      "sha256": "8349bd4218c47c74e8cd0eb9da17e736c572e7d5c0deee1e9fd10f662f2339b3"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_3/parse_range_header/case_table.json",
+      "sha256": "2897c2e3218ea388e1526cc12d09734402bcce03c3a181b33d560ea160791a23"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_3/parse_range_header/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_3/parse_range_header/run_manifest.json",
+      "sha256": "f1a45918b38d479344ca31e8fa368b433b5955f624049b25f9d5f98a91765c43"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_4/html_quote/case_table.json",
+      "sha256": "fbc1c02b7bb889f15bfd6d1a66440892b7217b21b0a30a516623a618164abd60"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_4/html_quote/pattern_findings.json",
+      "sha256": "15be25b8142afc6eaac8e5e66734218fb78c033209a211f681d08c35ec7b767c"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_4/html_quote/run_manifest.json",
+      "sha256": "4810b5d9f90e586da282482e239b32f5736ec8a0b0b13207431b1fc4da5fced2"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_5/path_shift/case_table.json",
+      "sha256": "4236525e4e0a4a7a00df85783dab77f82b6b0f0291229a182db8f6b7aee14b04"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_5/path_shift/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_5/path_shift/run_manifest.json",
+      "sha256": "1a9acf785845ce844b622cb53fb505ce5e1a6f14d892975c8c4a432b41180131"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth/case_table.json",
+      "sha256": "5f8f7eb766b5b2383ed8156d943f28ef1c05f0b1eee27e74ad734c500538f5eb"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth/pattern_findings.json",
+      "sha256": "49b9540f1238b2c5f644b1a55629027c93f4fb1f7007a8dd99e41634355d1497"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_6/parse_auth/run_manifest.json",
+      "sha256": "87143164a2f1ca4d3d6e5e571a06665299bab974b1358ca2e499e6b601765a9a"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_7/html_escape/case_table.json",
+      "sha256": "9ff00ad3f8026a766cb9c305f87eae88709a897c3ab6555d4edb7e447ace1af8"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_7/html_escape/pattern_findings.json",
+      "sha256": "5d0d7ec37c814609239f54a03216f2c17cd07f94a06fffe81ff75b4a277bb0aa"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/bottle_utils_7/html_escape/run_manifest.json",
+      "sha256": "5906410645335c984a04efe9ed6c2a49578717ed88147192c4685392173f4554"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value/case_table.json",
+      "sha256": "ded33230b5da6fe9cbe0d69917b09bd48e7355e6e1abae5782d78581c8663272"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value/pattern_findings.json",
+      "sha256": "311e2fc42652ad96aedd056e9aab6e2a4d1e0c72836c51b4933f7325211dc92c"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic/_char_value/run_manifest.json",
+      "sha256": "ae4de9dd496ab7b4b3807720099c802f2dce94e8a3f06d9e677dcae5d379d587"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_2/_mod_check/case_table.json",
+      "sha256": "740ea7c9980d98f9178a26afb6d4a6f008004d95e0ab2514008ab3aca6b21cac"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_2/_mod_check/pattern_findings.json",
+      "sha256": "0fad304c91bc08149546ec57e4d3807d6b0b5498427f80907d18a1f398230a9b"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_2/_mod_check/run_manifest.json",
+      "sha256": "ccad0fc1cd1fca1d6ce5fb731fd071b7a596030ae865167987df3392b23be22e"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_3/iban/case_table.json",
+      "sha256": "0e1ef05853a1b3b9e7dbe1ed7677508320fda519592fecfa9a5a63f643bad6c9"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_3/iban/pattern_findings.json",
+      "sha256": "7edf09489d0404a66422751a71dfdf4c431e040919d0ba8b0ac2c0068c08e87e"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_3/iban/run_manifest.json",
+      "sha256": "0f3818757119da288d88b55edd8d6d81ff2757647344b79818b2da4fb743ca38"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value/case_table.json",
+      "sha256": "babd02a3ad1cf55e7d3bd0113d889d44b1b17c0d416587547624035e2f6ac4d7"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value/pattern_findings.json",
+      "sha256": "9c0734862922a62aa54636f3ab46a54577616ace44e500b7aba497032538a7a7"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/validators_basic_4/_char_value/run_manifest.json",
+      "sha256": "3ba2ef0773a185134f6e6b25941b9b3b46e021a183621fdd1a2ed6b3894d7859"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime/case_table.json",
+      "sha256": "e6ee1570072fe238123c62b3a800fbebe9d52c8957f5d8737da2085aefd6150d"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime/pattern_findings.json",
+      "sha256": "e22ca87b401eb3e5e08e135ca38578ee3d3cc7ea09c6479f9bcb8af93931e466"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti/parse_excel_datetime/run_manifest.json",
+      "sha256": "8590a7b13a0986bc29dc1f62b636913a8555b01b83cfac1f0c6bd87962471103"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_2/get_remaining_text/case_table.json",
+      "sha256": "7c0d35607ff6e9f49f7218c6e477ee1a2532f6500549d9d222f50ca22175c691"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_2/get_remaining_text/pattern_findings.json",
+      "sha256": "fd3902759091dfb36b5de4246d7d66144d376864314d7527b2f3fa4d4eb55359"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_2/get_remaining_text/run_manifest.json",
+      "sha256": "45ffaa055c6d73847d9fadd74a0f2014cd48deb5a90a7f2fb3d5e4e19b9d71a4"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time/case_table.json",
+      "sha256": "1bdc64f8abf6c63bb2bd98630d51f5c5e9611333d5db5558eeff679113da7215"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time/pattern_findings.json",
+      "sha256": "fb3429f15d8c2f57351eb2d49365c0d4502eae62f647e0868a533910a0a866f5"
+    },
+    {
+      "path": "sb2/lab1118_2026_11_27_02_31/vehicle_time_uti_3/format_eta_time/run_manifest.json",
+      "sha256": "1326c1d035e53944b7229e97ad5e50bc63e0a4319c1c758e7c3c2af5cfc97393"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils/html_quote/case_table.json",
+      "sha256": "37130f9c03594af07161d30a0c0c4657db7d1da909aeed57976b019c6ac1dae3"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils/html_quote/pattern_findings.json",
+      "sha256": "6f15cd4462226a44082c9786cf7f2dd4c8d6ee6301b1acb774600867bb41fd37"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils/html_quote/run_manifest.json",
+      "sha256": "a98f0392faccae7ae7d725c7cb7fdd09b98b7fc0793d7497794474f4541bdb05"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils_2/touni/case_table.json",
+      "sha256": "f5fa35403d20a4fed70925b50ba0de98748277d3f8a29da80de0b70ad80b6072"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils_2/touni/run_manifest.json",
+      "sha256": "81dd616d134bc03a4de40f487f031b6870261fa708deab2938530715ce3fd5a7"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils_3/tob/case_table.json",
+      "sha256": "c77ce2f7a34b57fd7b8aceea06d7d84713a009159a197d1ef856ca4d84d33bfa"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/bottle_utils_3/tob/run_manifest.json",
+      "sha256": "282051afae4cb29036bc90eadfcb3c90ac1b761d8a0d166dbbbad15d4ec2ddcd"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic/mac_address/case_table.json",
+      "sha256": "20d1bafea201147125dad00a26cadd5acb3b31d6132f709751c7bbcd8c7e69f0"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic/mac_address/pattern_findings.json",
+      "sha256": "eecb82c1e744e78dd2aed9a8444c4bca7aae1bf42b55a619c4399de76a30f763"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic/mac_address/run_manifest.json",
+      "sha256": "7b36b6e77bd5e6df65d3dcf67a497a95495bdfbfc724c1723ce36aab3564239f"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_2/mac_address/case_table.json",
+      "sha256": "033be03bbd917d582d94be211ed2eb08ca5eb4cb26f098da5f786d89b3ca26cc"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_2/mac_address/pattern_findings.json",
+      "sha256": "c631cd14e38df7d3112c6e91a86dffc60a7537c88102a8c4eb39be4cc1050ecd"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_2/mac_address/run_manifest.json",
+      "sha256": "839fd8aabb3c6c1bef561e00742594954805ed6a122845407b09089dfd2e541f"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_3/slug/case_table.json",
+      "sha256": "c94e634fdb2e6d9954fc77a67b198c27642c566432100133b00c6527d89f5df7"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_3/slug/pattern_findings.json",
+      "sha256": "afc76afdde29243140588f54c966a65bc30cc3344dcdc634c74e176be1d58940"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_3/slug/run_manifest.json",
+      "sha256": "a774c5d8ac4823c0a6fdcf4a341bb85556a75450e5e9e6ac24ba7b3da196b8d0"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_4/iban/case_table.json",
+      "sha256": "a56a28f05c07d97bccbfee5e803d7ab994e7e4ddad6b7ece3e7598dbddeb8845"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_4/iban/pattern_findings.json",
+      "sha256": "06377bb6132a354114ecac0682db0d8990619cecf56f34ab93b6572fda5d69b7"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_4/iban/run_manifest.json",
+      "sha256": "a0b66f9a05483d6efb74ab3ec2a2e2ff0eefedfa08787996eef56a4908ccec3c"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_5/iban/case_table.json",
+      "sha256": "e2e4e752214b15720a9c636a67078e46652c72926558f27d4754691c651e9d51"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_5/iban/pattern_findings.json",
+      "sha256": "b96ebd05415be20040731539061fd1a069527e23d8cb274a0bbd21033aabbeb9"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_5/iban/run_manifest.json",
+      "sha256": "596575900e6c5405e2677c2a591cd1e2003b4e5246f21bda0f808c3af868e5f7"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_6/uuid/case_table.json",
+      "sha256": "2c34a20453cec6edbc6291114c8117814e5bee28c582469a9bff007b1e3a0372"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_6/uuid/pattern_findings.json",
+      "sha256": "652a6027c248be3f38edf8e273b22b7da9f99b3dc75688e001907806bdf14563"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_basic_6/uuid/run_manifest.json",
+      "sha256": "8862055253df2b965f6d73b57f2e7cd990c627aa2e5d8718a3307c0bb4a5ddca"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_utils/validator/case_table.json",
+      "sha256": "639f8dfc29a9282705a0ee7d743abbfd0f76c3884c98ee02c250429780fac5f4"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_utils/validator/pattern_findings.json",
+      "sha256": "60385593090e1313b0a2ecc28c2c8bb68c90b3a6c570e288c206897e601245ce"
+    },
+    {
+      "path": "hb2/lab1118_2026_11_27_04_37/validators_utils/validator/run_manifest.json",
+      "sha256": "ad100091be6ff2a2b9294fb1f410d3d252c3e106347433193e03b34cce088bc9"
+    },
+    {
+      "path": "seeded_report/seeded_bug_report.json",
+      "sha256": "f7951145607231104ac63e6f3a0accd6f5cb5c7312c64850f1f32d8da61baaeb"
+    },
+    {
+      "path": "hist_report/seeded_bug_report.json",
+      "sha256": "da6bea5d072fbb96f89b51926d9afc25691a5f692378fa6eba02620881d07cad"
+    }
+  ]
+}

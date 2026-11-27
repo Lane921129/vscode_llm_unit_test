@@ -18,7 +18,7 @@ export const CASE_TABLE_FILE = 'case_table.json';
 const PENDING_FILE = 'case_table.pending.json';
 const ROW_ID = /^C[1-9]\d*$/;
 const ROW_KEYS = new Set(['id', 'origin', 'scenario', 'category', 'call', 'mocks', 'requirementId', 'parentRowId', 'operator', 'predictions',
-    'docstringExpected', 'actual', 'expected', 'oracleStatus', 'oracleSource', 'status', 'reason', 'testMethod', 'normalizations', 'reviewFlags', 'commentBased', 'materialized']);
+    'docstringExpected', 'actual', 'expected', 'oracleStatus', 'oracleSource', 'status', 'reason', 'testMethod', 'normalizations', 'reviewFlags', 'commentBased', 'materialized', 'downgradeReason']);
 
 export class CaseTableFormatError extends Error {
     readonly code = 'case-table-invalid';
@@ -118,6 +118,7 @@ function validateRow(value: unknown, at: string): CaseRow {
     }
     if (row.oracleStatus !== undefined) { result.oracleStatus = oneOf(row.oracleStatus, ORACLE_STATUSES, `${at}.oracleStatus`); }
     if (row.oracleSource !== undefined) { result.oracleSource = oneOf(row.oracleSource, SPEC_MISMATCH_SOURCES, `${at}.oracleSource`); }
+    if (row.downgradeReason !== undefined) { result.downgradeReason = oneOf(row.downgradeReason, ['dependency-failure', 'representation-only'] as const, `${at}.downgradeReason`); }
     if (row.commentBased !== undefined) { result.commentBased = boolean(row.commentBased, `${at}.commentBased`); }
     if (row.reason !== undefined) { result.reason = text(row.reason, `${at}.reason`); }
     if (row.testMethod !== undefined) { result.testMethod = text(row.testMethod, `${at}.testMethod`); }

@@ -12,8 +12,41 @@ import ast
 import json
 import math
 import sys
+from decimal import Decimal, InvalidOperation
 
 _MISSING = object()
+
+
+def representation_only(expected, actual):
+    """Weak mismatch policy only; never changes the ordinary oracle equality."""
+    if not isinstance(expected, dict) or not isinstance(actual, dict):
+        raise ValueError('invalid outcome')
+    if expected.get('kind') != 'return' or actual.get('kind') != 'return':
+        return False
+    def parse(text):
+        try:
+            return ast.literal_eval(text)
+        except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+            return text
+    left, right = parse(expected['value']), parse(actual['value'])
+    if left == right:
+        return False
+    if str(left) == str(right):
+        return True
+    for number, text in ((left, right), (right, left)):
+        if type(number) in (int, float) and isinstance(text, str):
+            try:
+                if Decimal(str(number)) == Decimal(text):
+                    return True
+            except (InvalidOperation, ValueError):
+                pass
+        if type(number) is complex and isinstance(text, str):
+            try:
+                if number == complex(text):
+                    return True
+            except ValueError:
+                pass
+    return False
 
 
 def _parse_validation_error(text):
@@ -104,7 +137,9 @@ def compare(request):
 def main(stdin=None, stdout=None):
     stdin, stdout = stdin or sys.stdin, stdout or sys.stdout
     try:
-        report = compare(json.loads(stdin.read()))
+        request = json.loads(stdin.read())
+        report = {'representationOnly': representation_only(request['expected'], request['actual'])} \
+            if request.get('operation') == 'representation-only' else compare(request)
     except (ValueError, KeyError, TypeError):
         report = {'error': 'invalid-request'}
     stdout.write(json.dumps(report))

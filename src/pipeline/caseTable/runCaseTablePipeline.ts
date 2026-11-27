@@ -1,4 +1,7 @@
 import { currentTargetBudget } from '../targetBudget';
+import { createVerdictPostprocessor, countVerdictDowngrades } from './verdictPostprocess';
+import { pipelineException, PipelineException, safePipelineLines } from './pipelineException';
+import { runWithProcessTiming, processFailureTiming } from '../../utils/processTiming';
 import { REQUIREMENTS_COVERAGE_JSON, REQUIREMENTS_COVERAGE_MD, DESIGN_FINDINGS_MD } from './artifactNames';
 import { NonSuspiciousScan, readNonSuspiciousScan, readPairwiseBudget } from './caseTableSettings';
 /**
@@ -191,12 +194,20 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
     const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, modelRequestsByStep: emptyModelRequestSteps(), specOracleUsed: false };
     try {
         options.onTargetDirectory?.(directory);
-        return await runCaseTableStages(options, directory, state);
+        return await runWithProcessTiming(event => {
+            fs.appendFileSync(path.join(directory, 'tool_timings.jsonl'), JSON.stringify({ ...event,
+                operation: safePipelineLines(event.operation, options.knownSecrets)[0] }) + '\n', 'utf8');
+        }, () => runCaseTableStages(options, directory, state));
     } catch (error) {
+        const exception = pipelineException(error, options.knownSecrets);
         const category = error instanceof AnalysisStageError ? error.category
             : classifyExecutionFailure(error instanceof Error ? error.message : String(error));
-        const failureStage = error instanceof AnalysisStageError ? error.stage : 'case-table';
-        const diagnostic = error instanceof AnalysisStageError ? redactCredentialStrings(error.diagnostic, options.knownSecrets) : undefined;
+        const observedTiming = processFailureTiming(error);
+        const timing = observedTiming ? { ...observedTiming,
+            operation: safePipelineLines(observedTiming.operation, options.knownSecrets)[0] } : undefined;
+        const failureStage = error instanceof AnalysisStageError ? error.stage : timing ? `python-tool:${timing.operation}` : 'case-table';
+        const diagnostic = error instanceof AnalysisStageError ? redactCredentialStrings(error.diagnostic, options.knownSecrets)
+            : timing ? { reasonCode: timing.status === 'timeout' ? 'python-tool-timeout' : 'python-tool-failed', ...timing } : undefined;
         const reason = (diagnostic as { reasonCode?: unknown } | undefined)?.reasonCode;
         const reasonCode = typeof reason === 'string' ? reason : 'v2-pipeline-error';
         const stage: RowStageResult = { terminal: 'failed', reasonCode, rows: state.rows,
@@ -205,14 +216,15 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
             needsReviewCount: state.rows.filter(row => row.oracleStatus === 'needs-review').length, testFile: null };
         const failureTestFocus = options.testFocus ?? 'full';
         writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: state.rows, testFocus: failureTestFocus });
-        writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : undefined,
+        writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : { exception },
             undefined, { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting) });
         fs.appendFileSync(path.join(directory, 'final_report.md'),
             `\n- Failure stage: ${failureStage}\n- Failure category: ${category}\n`
-                + `- Failure: ${(error instanceof Error ? error.message : String(error)).replace(/[\r\n]+/g, " ")}\n`, 'utf8');
+                + `- Failure: ${exception.message}\n- Exception class: ${exception.errorClass}\n`
+                + (exception.stack.length ? `\nException stack (bounded, redacted):\n\n\`\`\`text\n${exception.stack.join('\n')}\n\`\`\`\n` : ''), 'utf8');
         writeBatchRecords(directory, options.filePath, options.funcName, state.roleEvents, {
             terminal: 'failed', reasonCode, specMismatchCount: specMismatch.specMismatchCount,
-            failure: { category, stage: failureStage, message: error instanceof Error ? error.message : String(error), diagnostic },
+            failure: { category, stage: failureStage, message: exception.message, diagnostic, exception },
             caseTableResult: { mutationScore: null, lineCoveragePercent: null, coverageReasonCode: null,
                 testPassedRows: 0, totalRows: state.rows.length, needsReviewCount: specMismatch.needsReviewCount }
         });
@@ -391,8 +403,19 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         const scanCaptures = new Map<string, CapturedCase>();
         const onCapturedRows = (cases: CapturedCase[]) => { for (const captured of cases) { scanCaptures.set(captured.row.id, captured); } };
         const requirementsText = requirements.map(entry => `${entry.id}: ${entry.text}`).join('\n');
+        const postprocessDecision = createVerdictPostprocessor({ findings: () => patternDecider?.report.findings ?? [],
+            representationOnly: async (expected, actual) => {
+                const run = await runTool(pythonToolPath('caseOracleCompare'), [], JSON.stringify({ operation: 'representation-only', expected, actual }));
+                let result: unknown;
+                try { result = JSON.parse(run.stdout); } catch { result = undefined; }
+                if (run.code !== 0 || !result || typeof (result as { representationOnly?: unknown }).representationOnly !== 'boolean') {
+                    throw new AnalysisStageError('tool', 'oracle-postprocess', 'Representation comparison did not return a boolean.',
+                        { reasonCode: 'representation-comparison-malformed' });
+                }
+                return (result as { representationOnly: boolean }).representationOnly;
+            } });
         stage = await runRowStage({
-            runtime, facts, rows: preparedRows, ask, log: options.log,
+            runtime, facts, rows: preparedRows, ask, log: options.log, postprocessDecision,
             mutation: options.mutation ?? { engine: 'builtin', workers: 2, stageSeconds: 120 },
             qualityAnalyst: qualityAnalystEnabled,
             testFocus,
@@ -451,7 +474,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                         if (validSuppRows.length > 0) {
                             const combinedRows = [...finalRows, ...suppOutcome.rows];
                             stage = await runRowStage({
-                                runtime, facts, rows: combinedRows, ask, log: options.log,
+                                runtime, facts, rows: combinedRows, ask, log: options.log, postprocessDecision,
                                 mutation: options.mutation ?? { engine: 'builtin', workers: 2, stageSeconds: 120 },
                                 qualityAnalyst: qualityAnalystEnabled,
                                 testFocus,
@@ -479,11 +502,19 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             }
         }
         if (patternDecider && 'scan' in patternDecider) {
+            const scan = patternDecider.scan;
             stage = await finalizeRowStageScan({ runtime, facts, mutation: options.mutation ?? { engine: 'builtin', workers: 2, stageSeconds: 120 } },
                 { ...stage, rows: finalRows }, finalRows.flatMap(row => {
                     const captured = scanCaptures.get(row.id);
                     return captured ? [{ ...captured, row }] : [];
-                }), patternDecider.scan);
+                }), async cases => {
+                    const decisions = await scan(cases);
+                    for (const captured of cases) {
+                        const decision = decisions.get(captured.row.id);
+                        if (decision) { decisions.set(captured.row.id, await postprocessDecision(decision, captured)); }
+                    }
+                    return decisions;
+                });
             finalRows = stage.rows;
             state.rows = finalRows;
         }
@@ -561,6 +592,13 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         + (findings ? `\n## 設計疑點 / Design findings\n\n${findings.length} possible redundant conditions or dead-code findings; see ${DESIGN_FINDINGS_MD}.\n` : '')
         + (staticFindings ? `\n${formatStaticFindingsMarkdown(staticFindings)}` : ''), 'utf8');
     if (options.caseTableReview !== 'off') { appendCaseTableReviewReport(directory, finalRows); }
+    const partialDifferentials = patternDecider?.report.differentialExecutions?.filter(item => item.status === 'partial') ?? [];
+    if (partialDifferentials.length) {
+        fs.appendFileSync(path.join(directory, 'final_report.md'), '\n## 假說差分未完成 / Incomplete hypothesis comparisons\n\n'
+            + 'Executable test and mutation measurements remain independent. Unchecked hypotheses are not evidence of absence of bugs.\n\n'
+            + partialDifferentials.map(item => `- ${item.reasonCode}: ${item.completedCandidates ?? 'unknown'}/${item.totalCandidates} complete candidates; `
+                + `${item.evaluatedPairs ?? 'unknown'}/${item.totalPairs} evaluated pairs.`).join('\n') + '\n', 'utf8');
+    }
     const valid = validBeforeRows;
     options.log(`[v2] case_table.json: ${valid} valid rows, ${reviewedRows.length - valid} invalid rows, `
         + `${rejected.filter(item => item.source === 'scenario' && !item.corrected).length} rejected lines, `
@@ -611,7 +649,7 @@ interface BatchRecord {
     reasonCode: string;
     specMismatchCount: number;
     diagnostic?: unknown;
-    failure?: { category: ExecutionFailureCategory; stage: string; message: string; diagnostic?: unknown };
+    failure?: { category: ExecutionFailureCategory; stage: string; message: string; diagnostic?: unknown; exception?: PipelineException };
     /** Nested so the batch tier classifier keeps treating v2 knowledge as a terminal-status-only record. */
     caseTableResult: { mutationScore: number | null; lineCoveragePercent: number | null; coverageReasonCode: string | null;
         testPassedRows: number; totalRows: number; needsReviewCount: number };
@@ -632,7 +670,8 @@ function writeBatchRecords(directory: string, file: string, target: string,
         specMismatchCount: record.specMismatchCount, caseTableResult: record.caseTableResult }, null, 2) + '\n', 'utf8');
     const time = new Date().toISOString();
     const diagnostic = record.failure?.diagnostic ?? record.diagnostic;
-    const detail = { ...(isRunnerDiagnostic(diagnostic) ? diagnostic : diagnostic ? { diagnostic } : {}), reasonCode: record.reasonCode };
+    const detail = { ...(isRunnerDiagnostic(diagnostic) ? diagnostic : diagnostic ? { diagnostic } : {}), reasonCode: record.reasonCode,
+        ...(record.failure?.exception ? { exception: record.failure.exception } : {}) };
     const events = [...roleEvents, { stage: 'v2-case-table', status: record.terminal, detail }]
         .map((event, index) => ({ sequence: index + 1, runId, sourceHash, time, loop: 1, ...event }));
     fs.writeFileSync(path.join(directory, 'role_events.jsonl'), events.map(event => JSON.stringify(event)).join('\n') + '\n', 'utf8');
@@ -664,7 +703,8 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             // Rows whose spec requests failed for a model reason: no spec judgment, observed value kept (observed-unconfirmed).
             requestFailures: { count: specFailures.count, reasonCodes: specFailures.reasonCodes, rowIds: specFailures.rows.map(item => item.rowId) } },
         optionalModelFailures: optionalFailures,
-        modelRequests, modelRequestsByStep: { ...requests.byStep }, oracleRouting: requests.routing
+        modelRequests, modelRequestsByStep: { ...requests.byStep }, oracleRouting: requests.routing,
+        downgrades: countVerdictDowngrades(rows)
     };
     fs.writeFileSync(path.join(directory, CASE_TABLE_RESULT_FILE), JSON.stringify(summary, null, 2) + '\n', 'utf8');
     const lines = [
