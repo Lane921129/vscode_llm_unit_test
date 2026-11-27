@@ -10,6 +10,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
+import { createHash } from 'node:crypto';
 import { runCaseTablePipeline } from '../pipeline/caseTable/runCaseTablePipeline';
 import { readCaseTable } from '../pipeline/caseTable/caseTableStore';
 import { resolvePythonExecutable } from '../utils/pythonTestEnvironment';
@@ -24,38 +25,26 @@ const coverageInstalled = spawnSync(python, ['-c', 'import coverage'], { stdio: 
 const COVERAGE_MISSING_NOTICE = '[v2 golden] coverage 套件不存在，覆蓋率成功路徑未驗證 (coverage package missing; coverage success path NOT verified)';
 const line = (fields: Record<string, string>) => JSON.stringify({ kwargs: '{}', mocks: '', requirement: '', ...fields });
 
-/** PR27 recording permission: only budget/scan accounting and appended
- * comparison findings. These fixtures retain identical rows/tests/mutation.
- * Baseline step counts were separately measured on lane_edition=39e51fb.
+/** PR28 recording is bound to the independently collected pre/post vote
+ * evidence. A request delta alone cannot authorize a new snapshot.
  */
-const baselineSteps: Record<string, { total: number; pairwise: number; prediction: number; quality: number }> = {
-    'bmi-bug-patterns': { total: 43, pairwise: 36, prediction: 6, quality: 0 },
-    'bmi-suspicious-first': { total: 52, pairwise: 48, prediction: 0, quality: 3 },
-    'bmi-comment-spec': { total: 17, pairwise: 16, prediction: 0, quality: 0 }
-};
 function assertApprovedGoldenChange(name: string, current: unknown, previous: unknown): void {
-    const next = JSON.parse(JSON.stringify(current));
-    const before = JSON.parse(JSON.stringify(previous));
-    const measured = baselineSteps[name];
-    const oldSteps = before.modelRequestsByStep ?? { analyst: 1, review: 0, setup: 0, 'spec-prediction': measured.prediction,
-        relation: 0, pairwise: measured.pairwise, scan: 0, 'quality-analyst': measured.quality, 'bug-fixer': 0, other: 0 };
-    const allowed = ['scan', 'spec-prediction', 'pairwise'];
-    let increment = 0;
-    for (const [step, count] of Object.entries(next.modelRequestsByStep) as [string, number][]) {
-        const delta = count - (oldSteps[step] ?? 0);
-        if (allowed.includes(step)) { increment += delta; }
-        else { assert.equal(delta, 0, `unapproved request increment: ${step}`); }
+    const evidence = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/PR28_golden_evidence_2026_11_27.json'), 'utf8'));
+    const item = evidence.snapshots.find((entry: { name: string }) => entry.name === name);
+    assert.ok(item, 'missing authorized vote evidence');
+    const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+    assert.equal(digest(previous), item.beforeSnapshotSha256, 'the baseline must match the audited snapshot');
+    assert.equal(digest(current), item.afterSnapshotSha256, 'unapproved golden difference; recording stopped');
+    for (const group of item.savedGroups) {
+        assert.equal(group.beforeVotes.length, 3);
+        assert.equal(group.afterVotes.length, 2);
+        assert.deepEqual(group.beforeVotes.slice(0, 2), group.afterVotes);
+        assert.ok(group.afterVotes.every((vote: { choice: string }) => vote.choice === 'unspecified'));
+        assert.ok(group.oldDecision === group.newDecision || (group.oldDecision === 'observed-preferred' && group.newDecision === 'inconclusive'));
     }
-    assert.equal(next.modelRequests - before.modelRequests, increment, 'total delta must equal scan + spec-prediction + pairwise');
-    assert.equal(Object.values(next.modelRequestsByStep).reduce((sum: number, count) => sum + (count as number), 0), next.modelRequests);
-    delete next.modelRequests; delete before.modelRequests;
-    delete next.modelRequestsByStep; delete before.modelRequestsByStep;
-    for (const key of ['budget', 'usedGroups', 'unjudgedGroups', 'budgetExhausted', 'skippedSourceRows', 'scan']) {
-        delete next.patternFindings[key]; delete before.patternFindings[key];
-    }
-    assert.ok(next.patternFindings.decisions.length >= before.patternFindings.decisions.length);
-    next.patternFindings.decisions = next.patternFindings.decisions.slice(0, before.patternFindings.decisions.length);
-    assert.deepEqual(next, before, 'unapproved golden difference; recording stopped');
+    assert.equal(item.beforeTotal - item.afterTotal, item.savedGroups.length, 'old total - new total must equal skipped third votes');
+    assert.equal(item.oldPairwise - item.newPairwise, item.savedGroups.length);
+    assert.ok(Object.values(item.otherStepDeltas).every(value => value === 0));
 }
 
 const scenarios: Array<{
