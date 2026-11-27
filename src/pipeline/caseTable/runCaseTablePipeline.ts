@@ -1,5 +1,6 @@
 import { currentTargetBudget } from '../targetBudget';
 import { createVerdictPostprocessor, countVerdictDowngrades } from './verdictPostprocess';
+import { pipelineException, PipelineException } from './pipelineException';
 import { REQUIREMENTS_COVERAGE_JSON, REQUIREMENTS_COVERAGE_MD, DESIGN_FINDINGS_MD } from './artifactNames';
 import { NonSuspiciousScan, readNonSuspiciousScan, readPairwiseBudget } from './caseTableSettings';
 /**
@@ -194,6 +195,7 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
         options.onTargetDirectory?.(directory);
         return await runCaseTableStages(options, directory, state);
     } catch (error) {
+        const exception = pipelineException(error, options.knownSecrets);
         const category = error instanceof AnalysisStageError ? error.category
             : classifyExecutionFailure(error instanceof Error ? error.message : String(error));
         const failureStage = error instanceof AnalysisStageError ? error.stage : 'case-table';
@@ -206,14 +208,15 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
             needsReviewCount: state.rows.filter(row => row.oracleStatus === 'needs-review').length, testFile: null };
         const failureTestFocus = options.testFocus ?? 'full';
         writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: state.rows, testFocus: failureTestFocus });
-        writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : undefined,
+        writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : { exception },
             undefined, { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting) });
         fs.appendFileSync(path.join(directory, 'final_report.md'),
             `\n- Failure stage: ${failureStage}\n- Failure category: ${category}\n`
-                + `- Failure: ${(error instanceof Error ? error.message : String(error)).replace(/[\r\n]+/g, " ")}\n`, 'utf8');
+                + `- Failure: ${exception.message}\n- Exception class: ${exception.errorClass}\n`
+                + (exception.stack.length ? `\nException stack (bounded, redacted):\n\n\`\`\`text\n${exception.stack.join('\n')}\n\`\`\`\n` : ''), 'utf8');
         writeBatchRecords(directory, options.filePath, options.funcName, state.roleEvents, {
             terminal: 'failed', reasonCode, specMismatchCount: specMismatch.specMismatchCount,
-            failure: { category, stage: failureStage, message: error instanceof Error ? error.message : String(error), diagnostic },
+            failure: { category, stage: failureStage, message: exception.message, diagnostic, exception },
             caseTableResult: { mutationScore: null, lineCoveragePercent: null, coverageReasonCode: null,
                 testPassedRows: 0, totalRows: state.rows.length, needsReviewCount: specMismatch.needsReviewCount }
         });
@@ -631,7 +634,7 @@ interface BatchRecord {
     reasonCode: string;
     specMismatchCount: number;
     diagnostic?: unknown;
-    failure?: { category: ExecutionFailureCategory; stage: string; message: string; diagnostic?: unknown };
+    failure?: { category: ExecutionFailureCategory; stage: string; message: string; diagnostic?: unknown; exception?: PipelineException };
     /** Nested so the batch tier classifier keeps treating v2 knowledge as a terminal-status-only record. */
     caseTableResult: { mutationScore: number | null; lineCoveragePercent: number | null; coverageReasonCode: string | null;
         testPassedRows: number; totalRows: number; needsReviewCount: number };
@@ -652,7 +655,8 @@ function writeBatchRecords(directory: string, file: string, target: string,
         specMismatchCount: record.specMismatchCount, caseTableResult: record.caseTableResult }, null, 2) + '\n', 'utf8');
     const time = new Date().toISOString();
     const diagnostic = record.failure?.diagnostic ?? record.diagnostic;
-    const detail = { ...(isRunnerDiagnostic(diagnostic) ? diagnostic : diagnostic ? { diagnostic } : {}), reasonCode: record.reasonCode };
+    const detail = { ...(isRunnerDiagnostic(diagnostic) ? diagnostic : diagnostic ? { diagnostic } : {}), reasonCode: record.reasonCode,
+        ...(record.failure?.exception ? { exception: record.failure.exception } : {}) };
     const events = [...roleEvents, { stage: 'v2-case-table', status: record.terminal, detail }]
         .map((event, index) => ({ sequence: index + 1, runId, sourceHash, time, loop: 1, ...event }));
     fs.writeFileSync(path.join(directory, 'role_events.jsonl'), events.map(event => JSON.stringify(event)).join('\n') + '\n', 'utf8');
