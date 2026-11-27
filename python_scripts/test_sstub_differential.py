@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,6 +14,56 @@ from sstub_differential import REPORT_VERSION, REQUEST_VERSION, run_differential
 
 
 class TestSstubDifferential(unittest.TestCase):
+    def test_phase_deadline_discards_incomplete_candidate_but_keeps_completed_candidate(self):
+        import sstub_differential as differential
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'phase.py'
+            source = 'def f(x):\n    return x\n'
+            file.write_text(source, encoding='utf-8')
+            clock = [0.0]
+            execute = differential._execute_row_on_module
+            def timed(*args, **kwargs):
+                result = execute(*args, **kwargs)
+                clock[0] += 1
+                return result
+            request = {'version': REQUEST_VERSION, 'file': str(file), 'target': 'f', 'phaseTimeoutSeconds': 2.5,
+                'rows': [{'id': f'C{x}', 'args': f'({x},)', 'mocks': [], 'actual': {'kind': 'return', 'value': str(x)}} for x in (1, 2)],
+                'candidates': [{'id': f'P{x}', 'rank': x, 'source': source.replace('return x', f'return x + {x}')} for x in (1, 2)]}
+            with patch.object(differential, '_execute_row_on_module', side_effect=timed):
+                report = run_differential(request, now=lambda: clock[0])
+            self.assertEqual({row['candidateId'] for row in report['differences']}, {'P1'})
+            self.assertEqual(len(report['differences']), 2)
+            self.assertEqual(report['execution']['completedCandidates'], 1)
+            self.assertEqual(report['execution']['evaluatedPairs'], 3)
+            self.assertEqual(report['execution']['notRunPairs'], 1)
+            self.assertEqual(report['execution']['status'], 'partial')
+            self.assertEqual(file.read_text(encoding='utf-8'), source)
+
+    def test_phase_limits_are_bounded_and_compiled_code_is_reused_without_reusing_globals(self):
+        import sstub_differential as differential
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'cache.py'
+            source = 'COUNT = 0\ndef f():\n    global COUNT\n    COUNT += 1\n    return COUNT\n'
+            file.write_text(source, encoding='utf-8')
+            request = {'version': REQUEST_VERSION, 'file': str(file), 'target': 'f',
+                'rows': [{'id': f'C{x}', 'args': '()', 'actual': {'kind': 'return', 'value': '1'}} for x in (1, 2)],
+                'candidates': [{'id': 'P1', 'rank': 1, 'source': source.replace('return COUNT', 'return COUNT + 1')}]}
+            for value in (0, -1, 121, float('inf'), float('nan')):
+                self.assertEqual(run_differential({**request, 'phaseTimeoutSeconds': value})['error'], 'invalid-limits')
+            load = differential._load_candidate_module
+            compiled, namespaces = [], []
+            def inspect_load(*args):
+                compiled.append(args[3])
+                module = load(*args)
+                namespaces.append(module.__dict__)
+                return module
+            with patch.object(differential, '_load_candidate_module', side_effect=inspect_load):
+                report = run_differential(request)
+            self.assertEqual(report['execution']['status'], 'complete')
+            self.assertIs(compiled[0], compiled[1])
+            self.assertIsNot(namespaces[0], namespaces[1])
+            self.assertEqual([row['candidateActual']['value'] for row in report['differences']], ['2', '2'])
+
     def test_generator_differences_use_materialized_values_and_ignore_oversized_candidates(self):
         with tempfile.TemporaryDirectory() as directory:
             file = Path(directory) / 'sample.py'

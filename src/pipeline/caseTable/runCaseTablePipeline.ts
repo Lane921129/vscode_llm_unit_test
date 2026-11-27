@@ -1,6 +1,7 @@
 import { currentTargetBudget } from '../targetBudget';
 import { createVerdictPostprocessor, countVerdictDowngrades } from './verdictPostprocess';
-import { pipelineException, PipelineException } from './pipelineException';
+import { pipelineException, PipelineException, safePipelineLines } from './pipelineException';
+import { runWithProcessTiming, processFailureTiming } from '../../utils/processTiming';
 import { REQUIREMENTS_COVERAGE_JSON, REQUIREMENTS_COVERAGE_MD, DESIGN_FINDINGS_MD } from './artifactNames';
 import { NonSuspiciousScan, readNonSuspiciousScan, readPairwiseBudget } from './caseTableSettings';
 /**
@@ -193,13 +194,20 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
     const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, modelRequestsByStep: emptyModelRequestSteps(), specOracleUsed: false };
     try {
         options.onTargetDirectory?.(directory);
-        return await runCaseTableStages(options, directory, state);
+        return await runWithProcessTiming(event => {
+            fs.appendFileSync(path.join(directory, 'tool_timings.jsonl'), JSON.stringify({ ...event,
+                operation: safePipelineLines(event.operation, options.knownSecrets)[0] }) + '\n', 'utf8');
+        }, () => runCaseTableStages(options, directory, state));
     } catch (error) {
         const exception = pipelineException(error, options.knownSecrets);
         const category = error instanceof AnalysisStageError ? error.category
             : classifyExecutionFailure(error instanceof Error ? error.message : String(error));
-        const failureStage = error instanceof AnalysisStageError ? error.stage : 'case-table';
-        const diagnostic = error instanceof AnalysisStageError ? redactCredentialStrings(error.diagnostic, options.knownSecrets) : undefined;
+        const observedTiming = processFailureTiming(error);
+        const timing = observedTiming ? { ...observedTiming,
+            operation: safePipelineLines(observedTiming.operation, options.knownSecrets)[0] } : undefined;
+        const failureStage = error instanceof AnalysisStageError ? error.stage : timing ? `python-tool:${timing.operation}` : 'case-table';
+        const diagnostic = error instanceof AnalysisStageError ? redactCredentialStrings(error.diagnostic, options.knownSecrets)
+            : timing ? { reasonCode: timing.status === 'timeout' ? 'python-tool-timeout' : 'python-tool-failed', ...timing } : undefined;
         const reason = (diagnostic as { reasonCode?: unknown } | undefined)?.reasonCode;
         const reasonCode = typeof reason === 'string' ? reason : 'v2-pipeline-error';
         const stage: RowStageResult = { terminal: 'failed', reasonCode, rows: state.rows,
@@ -584,6 +592,13 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         + (findings ? `\n## 設計疑點 / Design findings\n\n${findings.length} possible redundant conditions or dead-code findings; see ${DESIGN_FINDINGS_MD}.\n` : '')
         + (staticFindings ? `\n${formatStaticFindingsMarkdown(staticFindings)}` : ''), 'utf8');
     if (options.caseTableReview !== 'off') { appendCaseTableReviewReport(directory, finalRows); }
+    const partialDifferentials = patternDecider?.report.differentialExecutions?.filter(item => item.status === 'partial') ?? [];
+    if (partialDifferentials.length) {
+        fs.appendFileSync(path.join(directory, 'final_report.md'), '\n## 假說差分未完成 / Incomplete hypothesis comparisons\n\n'
+            + 'Executable test and mutation measurements remain independent. Unchecked hypotheses are not evidence of absence of bugs.\n\n'
+            + partialDifferentials.map(item => `- ${item.reasonCode}: ${item.completedCandidates ?? 'unknown'}/${item.totalCandidates} complete candidates; `
+                + `${item.evaluatedPairs ?? 'unknown'}/${item.totalPairs} evaluated pairs.`).join('\n') + '\n', 'utf8');
+    }
     const valid = validBeforeRows;
     options.log(`[v2] case_table.json: ${valid} valid rows, ${reviewedRows.length - valid} invalid rows, `
         + `${rejected.filter(item => item.source === 'scenario' && !item.corrected).length} rejected lines, `

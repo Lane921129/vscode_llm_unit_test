@@ -54,11 +54,11 @@ def _run_with_timeout(function, seconds):
         _SET_TRACE(previous)
 
 
-def _load_candidate_module(module_name, source_code, file_path):
+def _load_candidate_module(module_name, source_code, file_path, compiled_code=None):
     spec = importlib.util.spec_from_file_location(module_name, file_path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
-    exec(compile(source_code, file_path, 'exec'), module.__dict__)
+    exec(compiled_code if compiled_code is not None else compile(source_code, file_path, 'exec'), module.__dict__)
     return module
 
 
@@ -125,12 +125,21 @@ def _body_only(source, candidate, target):
         return False
 
 
-def run_differential(request):
+def run_differential(request, *, now=None):
     if not isinstance(request, dict) or request.get('version') != REQUEST_VERSION:
         return {'version': REPORT_VERSION, 'error': 'invalid-request'}
     file_path = os.path.abspath(request['file'])
     target, rows, candidates = request['target'], request.get('rows', []), request.get('candidates', [])
     timeout_seconds = float(request.get('timeoutSeconds', DEFAULT_TIMEOUT_SECONDS))
+    phase_seconds = request.get('phaseTimeoutSeconds')
+    if phase_seconds is not None:
+        phase_seconds = float(phase_seconds)
+        if not math.isfinite(phase_seconds) or not 0 < phase_seconds <= 120:
+            return {'version': REPORT_VERSION, 'error': 'invalid-limits'}
+    phase_clock = now or time.monotonic
+    phase_started = phase_clock()
+    phase_deadline = phase_started + phase_seconds if phase_seconds is not None else None
+    expired = lambda: phase_deadline is not None and phase_clock() >= phase_deadline
     if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 2 or len(candidates) > 1000 or len(rows) > 128:
         return {'version': REPORT_VERSION, 'error': 'invalid-limits'}
     source_bytes = Path(file_path).read_bytes()
@@ -144,36 +153,61 @@ def run_differential(request):
     import_paths = request.get('importPaths', []) or [os.path.dirname(file_path)]
     dependencies = request.get('dependencies', [])
     merged, distinguishable, rejected = {}, set(), 0
+    eligible_rows = [row for row in rows if row.get('actual')]
+    evaluated_pairs = completed_candidates = compiled_candidates = timed_out_pairs = 0
+    partial = False
     for order, candidate in enumerate(candidates):
+        if expired():
+            partial = True
+            break
         if not _body_only(source, candidate['source'], target):
             rejected += 1
             continue
         rank = int(candidate.get('rank', 999))
-        for row in rows:
-            if not row.get('actual'):
-                continue
+        # Reuse immutable code only. Every row still executes the complete
+        # module in fresh globals, with the same guard, mocks and module reset.
+        node = _find_target_node(ast.parse(candidate['source']), target)
+        is_async = isinstance(node, ast.AsyncFunctionDef)
+        compiled_code = compile(candidate['source'], file_path, 'exec')
+        compiled_candidates += 1
+        completed_outcomes = []
+        for row in eligible_rows:
+            if expired():
+                partial = True
+                break
             previous_modules = dict(sys.modules)
             # Windows asyncio creates an internal socketpair. Prepare only this
             # runner-owned loop before the guard; application networking stays blocked.
-            node = _find_target_node(ast.parse(candidate['source']), target)
-            event_loop = asyncio.new_event_loop() if isinstance(node, ast.AsyncFunctionDef) else None
+            event_loop = asyncio.new_event_loop() if is_async else None
+            allowance = min(timeout_seconds, max(0.000001, phase_deadline - phase_clock())) if phase_deadline is not None else timeout_seconds
             try:
                 def execute():
-                    module = _load_candidate_module(module_name, candidate['source'], file_path)
-                    return _execute_row_on_module(module, target, row, dependencies, timeout_seconds, event_loop)
+                    module = _load_candidate_module(module_name, candidate['source'], file_path, compiled_code)
+                    return _execute_row_on_module(module, target, row, dependencies, allowance, event_loop)
                 with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                     with guarded_runtime(import_paths=import_paths):
-                        status, actual = _run_with_timeout(execute, timeout_seconds)
+                        status, actual = _run_with_timeout(execute, allowance)
+                if status == 'timeout':
+                    timed_out_pairs += 1
                 if status != 'ok' or actual is None or actual == row['actual']:
                     continue
+                completed_outcomes.append((row, actual))
             except BaseException:
                 continue
             finally:
+                evaluated_pairs += 1
                 if event_loop is not None:
                     event_loop.close()
                 for name in set(sys.modules) - previous_modules.keys():
                     sys.modules.pop(name, None)
                 sys.modules.update(previous_modules)
+        if partial or expired():
+            # A candidate observed on only part of the row set cannot supply
+            # a sparse-priority count or merge representative. Discard it.
+            partial = True
+            break
+        completed_candidates += 1
+        for row, actual in completed_outcomes:
             distinguishable.add(candidate['id'])
             key = (row['id'], actual['kind'], actual['value'])
             if key not in merged:
@@ -190,7 +224,14 @@ def run_differential(request):
     if Path(file_path).read_bytes() != source_bytes:
         return {'version': REPORT_VERSION, 'error': 'source-changed'}
     return {'version': REPORT_VERSION, 'sourceSha256': digest, 'distinguishableCandidates': len(distinguishable),
-            'rejectedCandidates': rejected, 'differences': differences}
+            'rejectedCandidates': rejected, 'differences': differences,
+            'execution': {'status': 'partial' if partial else 'complete',
+                'reasonCode': 'phase-timeout' if partial else None,
+                'completedCandidates': completed_candidates, 'compiledCandidates': compiled_candidates,
+                'totalCandidates': len(candidates), 'evaluatedPairs': evaluated_pairs,
+                'totalPairs': len(candidates) * len(eligible_rows),
+                'notRunPairs': max(0, (len(candidates) - rejected) * len(eligible_rows) - evaluated_pairs),
+                'timedOutPairs': timed_out_pairs, 'elapsedSeconds': phase_clock() - phase_started}}
 
 
 def main(stdin=None, stdout=None):
