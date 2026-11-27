@@ -3,6 +3,13 @@ import { CaseOutcome, CaseRow } from './caseTable';
 import type { PairwiseVote, PatternOptions } from './bugPatterns';
 import { basisSource } from './specSources';
 
+/** Two unknown choices cannot reach the alternative >=2 threshold in one
+ * remaining vote. `either` deliberately does not satisfy this condition.
+ */
+export function canSkipThirdPairwiseVote(votes: readonly Pick<PairwiseVote, 'choice'>[]): boolean {
+    return votes.length >= 2 && votes[0].choice === 'unspecified' && votes[1].choice === 'unspecified';
+}
+
 /** Keep partial votes with the caller if a later optional request fails. */
 export async function collectPairwiseVotes(options: Pick<PatternOptions, 'spec' | 'target' | 'ask'>,
     row: CaseRow, observed: CaseOutcome, alternative: CaseOutcome, votes: PairwiseVote[], earlyStop = false): Promise<void> {
@@ -20,5 +27,6 @@ export async function collectPairwiseVotes(options: Pick<PatternOptions, 'spec' 
         const supports = choice === 'either' || choice === 'unspecified' ? 'neither' : choice === observedPosition ? 'observed' : 'alternative';
         votes.push({ choice, basis, basisVerified: verified, observedPosition, supports, ...(source ? { basisSource: source } : {}) });
         if (earlyStop && supports === 'observed') { return; }
+        if (earlyStop && canSkipThirdPairwiseVote(votes)) { return; }
     }
 }
