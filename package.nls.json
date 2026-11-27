@@ -82,5 +82,7 @@
   "contributes.configuration.properties.llmUnitTest.specDrafts.enumDescriptions.1": "Do not generate specification drafts.",
   "contributes.configuration.properties.llmUnitTest.confirmationQueue.description": "v2 only: collect mismatches, needs-review rows, and drafts into confirmation_queue.json.",
   "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.0": "Populate confirmation_queue.json for sidebar review (default).",
-  "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.1": "Do not write confirmation_queue.json."
+  "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.1": "Do not write confirmation_queue.json.",
+  "contributes.configuration.properties.llmUnitTest.specFirst.description": "Use specification-only independent reference implementations before per-row judging (off by default).",
+  "contributes.configuration.properties.llmUnitTest.specFirstSamples.description": "Number of independent specification reference samples (1–5; default 3)."
 }

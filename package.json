@@ -215,6 +215,19 @@
           "default": "auto",
           "description": "%contributes.configuration.properties.llmUnitTest.bugPatterns.description%"
         },
+        "llmUnitTest.specFirst": {
+          "type": "string",
+          "enum": ["off", "auto"],
+          "default": "off",
+          "description": "%contributes.configuration.properties.llmUnitTest.specFirst.description%"
+        },
+        "llmUnitTest.specFirstSamples": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 5,
+          "description": "%contributes.configuration.properties.llmUnitTest.specFirstSamples.description%"
+        },
         "llmUnitTest.nonSuspiciousScan": {
           "type": "string",
           "enum": ["auto", "off"],

@@ -82,5 +82,7 @@
   "contributes.configuration.properties.llmUnitTest.specDrafts.enumDescriptions.1": "不產生規格草稿。",
   "contributes.configuration.properties.llmUnitTest.confirmationQueue.description": "僅 v2：將規格不一致列、待人工確認列與規格草稿彙整至 confirmation_queue.json。",
   "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.0": "產生待確認清單供側邊欄回覆（預設）。",
-  "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.1": "不產生待確認清單。"
+  "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.1": "不產生待確認清單。",
+  "contributes.configuration.properties.llmUnitTest.specFirst.description": "先依獨立規格參考實作判定，再做逐列確認；預設關閉。",
+  "contributes.configuration.properties.llmUnitTest.specFirstSamples.description": "規格參考實作的獨立樣本數，1～5，預設3。"
 }

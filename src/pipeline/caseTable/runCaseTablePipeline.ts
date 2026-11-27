@@ -1,4 +1,5 @@
 import { currentTargetBudget } from '../targetBudget';
+import { SpecFirstSetting } from './specFirstSettings';
 import { createVerdictPostprocessor, countVerdictDowngrades } from './verdictPostprocess';
 import { pipelineException, PipelineException, safePipelineLines } from './pipelineException';
 import { runWithProcessTiming, processFailureTiming } from '../../utils/processTiming';
@@ -132,6 +133,8 @@ export interface CaseTablePipelineOptions {
     oracleRouting?: OracleRouting;
     pairwiseBudget?: number;
     nonSuspiciousScan?: NonSuspiciousScan;
+    specFirst?: SpecFirstSetting;
+    specFirstSamples?: number;
     commentSpec?: 'auto' | 'off';
     /** PR #26: draft a human-reviewable specification when target has no docstring/requirements/comments (default 'auto'). */
     specDrafts?: SpecDraftsSetting;
