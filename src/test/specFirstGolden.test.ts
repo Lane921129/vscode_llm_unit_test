@@ -1,4 +1,5 @@
 import * as assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -7,6 +8,8 @@ import { runCaseTablePipeline } from '../pipeline/caseTable/runCaseTablePipeline
 import { readCaseTable } from '../pipeline/caseTable/caseTableStore';
 import { resolvePythonExecutable } from '../utils/pythonTestEnvironment';
 import { CLASS_RULE, bmiRows, referenceReply } from './specFirstFixtures';
+
+const COVERAGE_MISSING_NOTICE = '[spec-first] coverage 套件不存在，覆蓋率成功路徑未驗證 (coverage package missing; coverage success path NOT verified)';
 
 test('v2 golden: bmi-spec-first delivers matched rows, confirms C3 and retains ambiguity', async t => {
     const root = path.resolve(__dirname, '../..');
@@ -34,8 +37,11 @@ test('v2 golden: bmi-spec-first delivers matched rows, confirms C3 and retains a
         } });
     assert.equal(references, 3);
     assert.equal(result.stage?.terminal, 'usable');
-    assert.equal(result.stage?.coverage?.available, true);
-    assert.equal(result.stage?.coverage?.linePercent, 100);
+    // Same convention as caseTableGolden: the coverage success path is asserted only when the package is installed.
+    if (spawnSync(resolvePythonExecutable(undefined, root), ['-c', 'import coverage'], { stdio: 'ignore' }).status === 0) {
+        assert.equal(result.stage?.coverage?.available, true);
+        assert.equal(result.stage?.coverage?.linePercent, 100);
+    } else { console.log(COVERAGE_MISSING_NOTICE); t.diagnostic(COVERAGE_MISSING_NOTICE); }
     const rows = readCaseTable(result.directory).rows;
     assert.equal(rows.find(row => row.id === 'C3')?.oracleStatus, 'spec-mismatch');
     assert.equal(rows.find(row => row.id === 'C5')?.specFirst?.status, 'spec-ambiguous');
