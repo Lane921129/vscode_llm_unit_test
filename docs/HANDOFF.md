@@ -7,7 +7,7 @@
 
 ## 0. 固定資訊
 
-**PR29 進行中（2026-11-28）**：新worktree `D:\read\專題\test\pr29-spec-first`、分支pr/29-spec-first，從監督已合併PR28的lane_edition=1c19ba3開出。設定54e84c2、盲規格角色06093b5、隔離工具79a8b0d；已接上兩條路由，相關Node56/56、Python20/20及完整固定回覆管線2/2通過。specFirst預設off，不能改15份既有golden；只新增bmi-spec-first。參考角色看不到受測本體或actual，一致相符免重問，不同走原確認，不明確列保留待確認。接續新golden／離線示範及完整逐案驗證。不得合併或push，不改既有提示詞／計畫／.aoci／.codex，AOCI待監督對齊。
+**PR29 已完成（2026-11-28）**：新worktree `D:\read\專題\test\pr29-spec-first`、分支pr/29-spec-first，從監督已合併PR28的lane_edition=1c19ba3開出。設定54e84c2、盲規格角色06093b5、隔離工具79a8b0d、雙路由整合fd15390、新golden／離線證據03d18c5；最後提交另補驗證清單與完整結報。Node完整2142案原始40fail，其中2個清單73→74固定斷言已修、該檔16/16補跑；最終未解決38案皆同基線，新增未解決失敗0，沒有第二次fresh full。Python1070案原2個Git error／6skip，新失敗0；原Git案例單獨2/2。15份舊golden零差異，新1份也通過，共22個golden測試標記。型別／lint／建置／Webview／密鑰掃描／diff通過。指定舊BMI28列離線14相符／13待確認／1無capture；精確24交界bug由新golden C3確認，實測行覆蓋100%、突變58/78=74.36%，usable不是80%品質通過。詳docs/PR29_結報_2026_11_28.md及validation/PR29_full_verification_2026_11_28.json。specFirst預設off，實驗設定auto與samples3；不自行合併、不push、不改既有提示詞／計畫／.aoci／.codex。真模型與VS Code/Mocha待實驗室，AOCI依禁寫待監督對齊。
 
 **PR28 最新進度（2026-11-27）**：worktree `D:\read\專題\test\pr28-precision-and-fixes`、分支 `pr/28-precision-and-fixes`，基底lane_edition=d95c8be與52dfffd同tree。第1弱證據降級a77811a、第2兩票unknown停f8e8900、受限golden ab5ffe9、第3例外／重現a7e5d84、第4有界差分與工具耗時ee042ab、離線精度／省票75a2f75。五個screening／seeded重播均24/24正式測試、100%行覆蓋、builtin突變有量測，terminal=usable；假說差分partial誠實標示。bug_10首次突變120秒未完成仍保留failed證據，診斷重跑明確給240秒後完成148個變異體、82.43%，整個函式243.93秒，原900秒不續期。離線clean三批14→6、5→2、19→8；省200票，原列級抓到seeded9／historical1全保留。Python完整1059案，新增失敗0；同兩個Git環境錯誤，允許的相同權限補跑2/2。Node完整／golden正在進行，最終逐案比較見PR28結報與validation JSON，尚不能宣稱全套通過。保留不合併、不push、不改提示詞／計畫文件／.aoci／.codex；CodeGraph工作樹未索引未init，AOCI依禁寫待監督對齊。PR27收尾文件仍在67f47dd，未由本agent合併。
 
