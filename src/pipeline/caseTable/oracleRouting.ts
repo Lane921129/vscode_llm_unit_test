@@ -12,6 +12,7 @@ import { OracleComparison } from './oracleDecision';
 import { OptionalModelFailureRecord, optionalModelRequestFailure } from './optionalModelFailure';
 import { basisSource, hasSpecSource } from './specSources';
 import { NonSuspiciousScan, readNonSuspiciousScan, readPairwiseBudget } from './caseTableSettings';
+import { seedReferenceDecisions, reuseReferenceFinding } from './specFirstRouting';
 
 export type OracleRouting = 'suspicious-first' | 'all-rows';
 export const readOracleRouting = (value: unknown): OracleRouting => value === 'all-rows' ? 'all-rows' : 'suspicious-first';
@@ -92,6 +93,7 @@ export function createSuspiciousDecider(options: Options) {
     const publish = () => {
         report.budgetExhausted = report.usedGroups >= report.budget;
         if (source?.executions.length) { report.differentialExecutions = source.executions; }
+        if (options.specFirst) { report.specFirst = options.specFirst.report; }
         fs.writeFileSync(path.join(options.directory, 'pattern_findings.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
     };
     publish();
@@ -114,6 +116,10 @@ export function createSuspiciousDecider(options: Options) {
     async function judge(decisions: Map<string, RowDecision>, item: CapturedCase, alternative: CaseOutcome, origin: Source,
         metadata: Partial<PatternFinding> = {}) {
         alternative = { kind: alternative.kind, value: alternative.value };
+        const current = decisions.get(item.row.id)!;
+        if (origin !== 'spec-first' && reuseReferenceFinding(options.specFirst, current, item, alternative, report.findings, origin, metadata)) {
+            publish(); return;
+        }
         const key = JSON.stringify([item.row.id, alternative]);
         if (seenPairs.has(key)) { return; }
         seenPairs.add(key);
@@ -128,7 +134,10 @@ export function createSuspiciousDecider(options: Options) {
             originalActual: item.capture.actual!, candidateActual: alternative, votes: [], observedVotes: 0,
             alternativeVotes: 0, decision: 'inconclusive', priorStatus: prior.row.oracleStatus };
         try {
-            await collectPairwiseVotes(options, item.row, item.capture.actual!, alternative, finding.votes, true);
+            const voting = origin === 'spec-first' && options.specFirst ? { ...options,
+                ask: (system: string, user: string, request: { role: 'analyst-spec-pairwise'; temperature: number }) =>
+                    options.ask(system, options.specFirst!.privateText(user), request) } : options;
+            await collectPairwiseVotes(voting, item.row, item.capture.actual!, alternative, finding.votes, true);
             const counts = countPairwiseVotes(finding.votes);
             finding.observedVotes = counts.observed;
             finding.alternativeVotes = counts.alternative;
@@ -150,13 +159,13 @@ export function createSuspiciousDecider(options: Options) {
     }
     async function decide(cases: CapturedCase[], mutants: readonly MutantAlternative[] = []): Promise<Map<string, RowDecision>> {
         const decisions = new Map<string, RowDecision>();
-        for (const item of cases) {
-            captures.set(item.row.id, item);
+        for (const item of cases) { captures.set(item.row.id, item); }
+        await seedReferenceDecisions(options.specFirst, cases, decisions, async item => {
             if (item.row.origin === 'docstring-example' && item.row.docstringExpected) { judgedRows.add(item.row.id); }
-            decisions.set(item.row.id, item.row.origin === 'docstring-example' && item.row.docstringExpected
-                ? await options.decideExpected(item.row, item.capture) : observedExpectation(item.row, item.capture));
-        }
-        if (!hasSpecSource(options.spec)) { publish(); return decisions; }
+            return item.row.origin === 'docstring-example' && item.row.docstringExpected
+                ? await options.decideExpected(item.row, item.capture) : observedExpectation(item.row, item.capture);
+        }, (item, alternative) => judge(decisions, item, alternative, 'spec-first'), id => judgedRows.add(id));
+        if (!hasSpecSource(options.spec) || options.fallbackSpec === false) { publish(); return decisions; }
         const mutantRows = new Set(mutants.map(mutant => mutant.rowId));
         const candidateRows = new Set<string>(mutantRows);
         for (const mutant of mutants) {
@@ -181,7 +190,8 @@ export function createSuspiciousDecider(options: Options) {
         // Generated variants retain the generator's operator-priority order.
         for (const item of cases) {
             const row = item.row;
-            if (row.origin !== 'variant' || !row.parentRowId || candidateRows.has(row.id) || relationRows.has(row.id)) { continue; }
+            if (row.origin !== 'variant' || !row.parentRowId || candidateRows.has(row.id) || relationRows.has(row.id)
+                || (row.specFirst && row.specFirst.status !== 'spec-ambiguous')) { continue; }
             const parent = captures.get(row.parentRowId);
             if (!parent || report.relationCheckedRows! >= 12) { continue; }
             if (report.usedGroups >= report.budget) { report.skippedSourceRows!.relation++; continue; }
@@ -214,7 +224,8 @@ export function createSuspiciousDecider(options: Options) {
         }
         for (const item of cases) {
             const row = item.row;
-            if (['analyst', 'variant', 'docstring-example'].includes(row.origin) || candidateRows.has(row.id)) { continue; }
+            if (['analyst', 'variant', 'docstring-example'].includes(row.origin) || candidateRows.has(row.id)
+                || (row.specFirst && row.specFirst.status !== 'spec-ambiguous')) { continue; }
             if (report.usedGroups >= report.budget) { report.skippedSourceRows!.prediction++; continue; }
             judgedRows.add(row.id);
             try {
@@ -248,7 +259,7 @@ export function createSuspiciousDecider(options: Options) {
             expectation: item.row.oracleStatus === 'spec-mismatch' || item.row.oracleStatus === 'needs-review'
                 ? null : { ...item.capture.actual!, exceptionReference: item.capture.exception?.reference ?? null }
         } as RowDecision]));
-        if (scanSetting === 'off' || !hasSpecSource(options.spec)) { return decisions; }
+        if (scanSetting === 'off' || !hasSpecSource(options.spec) || options.fallbackSpec === false) { return decisions; }
         const priority = (item: CapturedCase) => ({ analyst: 0, reviewer: 1, 'quality-analyst': 2, variant: 3, 'docstring-example': 4 })[item.row.origin];
         const eligible = cases.filter(item => item.capture.actual && !judgedRows.has(item.row.id) && !scannedRows.has(item.row.id)
             && item.row.oracleSource !== 'user' && !['spec-mismatch', 'needs-review'].includes(item.row.oracleStatus ?? ''))

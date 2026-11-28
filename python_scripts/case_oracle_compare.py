@@ -134,12 +134,39 @@ def compare(request):
     return {'parsed': parsed, 'consistent': consistent, 'matchesActual': matches, 'actualLiteral': actual_literal}
 
 
+def reference_consensus(request):
+    """Reuse capture equality and PR28 representation rules; no second evaluator."""
+    results, actual = request['results'], request['actual']
+    if len(results) < 2 or any(result.get('status') not in ('return', 'raise') for result in results):
+        return {'classification': 'spec-ambiguous', 'representationOnly': False}
+    outcomes = [{'kind': result['status'], 'value': result['value']} for result in results]
+    representation = False
+    def equal(left, right, mro=None):
+        nonlocal representation
+        ordinary = compare({'actual': right, 'actualMro': mro, 'predictions': [left]})
+        if ordinary['parsed'] and ordinary['actualLiteral'] and ordinary['matchesActual']:
+            return True
+        weak = representation_only(left, right)
+        representation |= weak
+        return weak
+    if any(not equal(left, right) for index, left in enumerate(outcomes) for right in outcomes[index + 1:]):
+        return {'classification': 'spec-ambiguous', 'representationOnly': representation}
+    matches = all(equal(outcome, actual, request.get('actualMro')) for outcome in outcomes)
+    return {'classification': 'spec-matched' if matches else 'escalate',
+        'representationOnly': representation, 'expected': outcomes[0]}
+
+
 def main(stdin=None, stdout=None):
     stdin, stdout = stdin or sys.stdin, stdout or sys.stdout
     try:
         request = json.loads(stdin.read())
-        report = {'representationOnly': representation_only(request['expected'], request['actual'])} \
-            if request.get('operation') == 'representation-only' else compare(request)
+        operation = request.get('operation')
+        if operation == 'representation-only':
+            report = {'representationOnly': representation_only(request['expected'], request['actual'])}
+        elif operation == 'reference-consensus':
+            report = {'rows': [{'rowId': row['rowId'], **reference_consensus(row)} for row in request['rows']]}
+        else:
+            report = compare(request)
     except (ValueError, KeyError, TypeError):
         report = {'error': 'invalid-request'}
     stdout.write(json.dumps(report))

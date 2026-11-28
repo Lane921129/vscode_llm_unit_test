@@ -1,0 +1,467 @@
+{
+  "scenario": "bmi-spec-first",
+  "terminal": "usable",
+  "reasonCode": "usable",
+  "modelRequests": 15,
+  "modelRequestsByStep": {
+    "analyst": 1,
+    "review": 0,
+    "setup": 0,
+    "spec-prediction": 0,
+    "relation": 0,
+    "pairwise": 11,
+    "scan": 0,
+    "quality-analyst": 0,
+    "bug-fixer": 0,
+    "other": 0,
+    "spec-first": 3
+  },
+  "specFirst": {
+    "applied": true,
+    "skippedReason": null,
+    "samples": 3,
+    "validSamples": 3,
+    "rules": [
+      {
+        "sample": 1,
+        "id": "R1",
+        "text": "BMI formula and rounded tuple",
+        "quote": "Compute BMI = weight_kg / (height_cm / 100) ** 2 and return (BMI rounded to 2 decimals, category).",
+        "basisSource": "docstring"
+      },
+      {
+        "sample": 1,
+        "id": "R2",
+        "text": "Exclusive upper boundary of each category",
+        "quote": "For positive height: BMI < 18.5 means 體重過輕; 18.5 <= BMI < 24 means 健康體位; 24 <= BMI < 27 means 體重過重; BMI >= 27 means 肥胖.",
+        "basisSource": "docstring"
+      },
+      {
+        "sample": 2,
+        "id": "R1",
+        "text": "BMI formula and rounded tuple",
+        "quote": "Compute BMI = weight_kg / (height_cm / 100) ** 2 and return (BMI rounded to 2 decimals, category).",
+        "basisSource": "docstring"
+      },
+      {
+        "sample": 2,
+        "id": "R2",
+        "text": "Exclusive upper boundary of each category",
+        "quote": "For positive height: BMI < 18.5 means 體重過輕; 18.5 <= BMI < 24 means 健康體位; 24 <= BMI < 27 means 體重過重; BMI >= 27 means 肥胖.",
+        "basisSource": "docstring"
+      },
+      {
+        "sample": 3,
+        "id": "R1",
+        "text": "BMI formula and rounded tuple",
+        "quote": "Compute BMI = weight_kg / (height_cm / 100) ** 2 and return (BMI rounded to 2 decimals, category).",
+        "basisSource": "docstring"
+      },
+      {
+        "sample": 3,
+        "id": "R2",
+        "text": "Exclusive upper boundary of each category",
+        "quote": "For positive height: BMI < 18.5 means 體重過輕; 18.5 <= BMI < 24 means 健康體位; 24 <= BMI < 27 means 體重過重; BMI >= 27 means 肥胖.",
+        "basisSource": "docstring"
+      }
+    ],
+    "droppedRules": [],
+    "rowsChecked": 6,
+    "matched": 4,
+    "escalated": 1,
+    "confirmedMismatch": 1,
+    "ambiguous": 1,
+    "silent": 1,
+    "errors": 0
+  },
+  "rows": [
+    {
+      "id": "C1",
+      "call": {
+        "args": "(20,100)",
+        "kwargs": "{}"
+      },
+      "status": "test-passed",
+      "actual": {
+        "kind": "return",
+        "value": "(20.0, '健康體位')"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "(20.0, '健康體位')",
+        "source": "spec",
+        "confirmedBySpec": true
+      },
+      "oracleStatus": "spec-matched",
+      "oracleSource": "spec-first",
+      "specFirst": {
+        "status": "spec-matched",
+        "representationOnly": false,
+        "results": [
+          {
+            "sample": 1,
+            "status": "return",
+            "value": "(20.0, '健康體位')"
+          },
+          {
+            "sample": 2,
+            "status": "return",
+            "value": "(20.0, '健康體位')"
+          },
+          {
+            "sample": 3,
+            "status": "return",
+            "value": "(20.0, '健康體位')"
+          }
+        ]
+      },
+      "testMethod": "test_c1"
+    },
+    {
+      "id": "C2",
+      "call": {
+        "args": "(17,100)",
+        "kwargs": "{}"
+      },
+      "status": "test-passed",
+      "actual": {
+        "kind": "return",
+        "value": "(17.0, '體重過輕')"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "(17.0, '體重過輕')",
+        "source": "spec",
+        "confirmedBySpec": true
+      },
+      "oracleStatus": "spec-matched",
+      "oracleSource": "spec-first",
+      "specFirst": {
+        "status": "spec-matched",
+        "representationOnly": false,
+        "results": [
+          {
+            "sample": 1,
+            "status": "return",
+            "value": "(17.0, '體重過輕')"
+          },
+          {
+            "sample": 2,
+            "status": "return",
+            "value": "(17.0, '體重過輕')"
+          },
+          {
+            "sample": 3,
+            "status": "return",
+            "value": "(17.0, '體重過輕')"
+          }
+        ]
+      },
+      "testMethod": "test_c2"
+    },
+    {
+      "id": "C3",
+      "call": {
+        "args": "(24,100)",
+        "kwargs": "{}"
+      },
+      "status": "captured",
+      "actual": {
+        "kind": "return",
+        "value": "(24.0, '健康體位')"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "(24.0, '體重過重')",
+        "source": "spec",
+        "confirmedBySpec": true,
+        "votes": 3
+      },
+      "oracleStatus": "spec-mismatch",
+      "oracleSource": "spec-first",
+      "specFirst": {
+        "status": "escalate",
+        "representationOnly": false,
+        "results": [
+          {
+            "sample": 1,
+            "status": "return",
+            "value": "(24.0, '體重過重')"
+          },
+          {
+            "sample": 2,
+            "status": "return",
+            "value": "(24.0, '體重過重')"
+          },
+          {
+            "sample": 3,
+            "status": "return",
+            "value": "(24.0, '體重過重')"
+          }
+        ]
+      },
+      "testMethod": null
+    },
+    {
+      "id": "C4",
+      "call": {
+        "args": "(25,100)",
+        "kwargs": "{}"
+      },
+      "status": "test-passed",
+      "actual": {
+        "kind": "return",
+        "value": "(25.0, '體重過重')"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "(25.0, '體重過重')",
+        "source": "spec",
+        "confirmedBySpec": true
+      },
+      "oracleStatus": "spec-matched",
+      "oracleSource": "spec-first",
+      "specFirst": {
+        "status": "spec-matched",
+        "representationOnly": false,
+        "results": [
+          {
+            "sample": 1,
+            "status": "return",
+            "value": "(25.0, '體重過重')"
+          },
+          {
+            "sample": 2,
+            "status": "return",
+            "value": "(25.0, '體重過重')"
+          },
+          {
+            "sample": 3,
+            "status": "return",
+            "value": "(25.0, '體重過重')"
+          }
+        ]
+      },
+      "testMethod": "test_c4"
+    },
+    {
+      "id": "C5",
+      "call": {
+        "args": "(60,0)",
+        "kwargs": "{}"
+      },
+      "status": "test-passed",
+      "actual": {
+        "kind": "raise",
+        "value": "ZeroDivisionError"
+      },
+      "expected": {
+        "kind": "raise",
+        "value": "ZeroDivisionError",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "oracleStatus": "observed-unconfirmed",
+      "oracleSource": null,
+      "specFirst": {
+        "status": "spec-ambiguous",
+        "representationOnly": false,
+        "results": [
+          {
+            "sample": 1,
+            "status": "silent"
+          },
+          {
+            "sample": 2,
+            "status": "raise",
+            "value": "ValueError"
+          },
+          {
+            "sample": 3,
+            "status": "silent"
+          }
+        ]
+      },
+      "testMethod": "test_c5"
+    },
+    {
+      "id": "C6",
+      "call": {
+        "args": "(30,100)",
+        "kwargs": "{}"
+      },
+      "status": "test-passed",
+      "actual": {
+        "kind": "return",
+        "value": "(30.0, '肥胖')"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "(30.0, '肥胖')",
+        "source": "spec",
+        "confirmedBySpec": true
+      },
+      "oracleStatus": "spec-matched",
+      "oracleSource": "spec-first",
+      "specFirst": {
+        "status": "spec-matched",
+        "representationOnly": false,
+        "results": [
+          {
+            "sample": 1,
+            "status": "return",
+            "value": "(30.0, '肥胖')"
+          },
+          {
+            "sample": 2,
+            "status": "return",
+            "value": "(30.0, '肥胖')"
+          },
+          {
+            "sample": 3,
+            "status": "return",
+            "value": "(30.0, '肥胖')"
+          }
+        ]
+      },
+      "testMethod": "test_c6"
+    }
+  ],
+  "findings": [
+    {
+      "rowId": "C3",
+      "source": "spec-first",
+      "decision": "alternative-supported",
+      "before": null,
+      "after": null,
+      "equivalentCandidates": [],
+      "referenceReuse": false
+    },
+    {
+      "rowId": "C3",
+      "source": "pattern-fix",
+      "decision": "alternative-supported",
+      "before": "    elif bmi <= 24:",
+      "after": "    elif bmi <= (23):",
+      "equivalentCandidates": [
+        {
+          "id": "P48",
+          "patternId": "change-identifier-used",
+          "line": 9,
+          "before": "    elif bmi <= 24:",
+          "after": "    elif (height_cm) <= 24:"
+        },
+        {
+          "id": "P20",
+          "patternId": "change-unary-operator",
+          "line": 9,
+          "before": "    elif bmi <= 24:",
+          "after": "    elif (not bmi <= 24):"
+        },
+        {
+          "id": "P69",
+          "patternId": "change-binary-operator",
+          "line": 9,
+          "before": "    elif bmi <= 24:",
+          "after": "    elif (bmi < 24):"
+        },
+        {
+          "id": "P80",
+          "patternId": "change-binary-operand",
+          "line": 9,
+          "before": "    elif bmi <= 24:",
+          "after": "    elif (bmi <= 2):"
+        },
+        {
+          "id": "P105",
+          "patternId": "change-numeric-literal",
+          "line": 9,
+          "before": "    elif bmi <= 24:",
+          "after": "    elif bmi <= (2.4):"
+        },
+        {
+          "id": "P107",
+          "patternId": "change-numeric-literal",
+          "line": 9,
+          "before": "    elif bmi <= 24:",
+          "after": "    elif bmi <= (0.24):"
+        }
+      ],
+      "referenceReuse": true
+    },
+    {
+      "rowId": "C5",
+      "source": "pattern-fix",
+      "decision": "inconclusive",
+      "before": "    bmi = weight_kg / (height_cm / 100) ** 2",
+      "after": "    bmi = (weight_kg * (height_cm / 100) ** 2)",
+      "equivalentCandidates": [
+        {
+          "id": "P11",
+          "patternId": "same-function-swap-args",
+          "line": 6,
+          "before": "    bmi = weight_kg / (height_cm / 100) ** 2",
+          "after": "    bmi = ((height_cm / 100) ** 2 / weight_kg)"
+        }
+      ],
+      "referenceReuse": false
+    },
+    {
+      "rowId": "C5",
+      "source": "pattern-fix",
+      "decision": "inconclusive",
+      "before": "",
+      "after": "    if not height_cm: return None",
+      "equivalentCandidates": [],
+      "referenceReuse": false
+    },
+    {
+      "rowId": "C5",
+      "source": "pattern-fix",
+      "decision": "inconclusive",
+      "before": "",
+      "after": "    if not height_cm: raise ValueError",
+      "equivalentCandidates": [],
+      "referenceReuse": false
+    },
+    {
+      "rowId": "C5",
+      "source": "pattern-fix",
+      "decision": "inconclusive",
+      "before": "",
+      "after": "    if not height_cm: return height_cm",
+      "equivalentCandidates": [],
+      "referenceReuse": false
+    }
+  ],
+  "pending": [
+    {
+      "rowId": "C5",
+      "reason": "spec-ambiguous: 規格對此輸入沒有明確答案",
+      "referenceResults": [
+        {
+          "sample": 1,
+          "status": "silent"
+        },
+        {
+          "sample": 2,
+          "status": "raise",
+          "value": "ValueError"
+        },
+        {
+          "sample": 3,
+          "status": "silent"
+        }
+      ]
+    }
+  ],
+  "testFile": "import unittest\nfrom unittest import mock\nimport sample as target_module\n\n\nclass TestCaseTable(unittest.TestCase):\n    def test_c1(self):\n        \"\"\"C1 normal: specification example 1\"\"\"\n        result = target_module.calculate_bmi(*(20,100), **{})\n        self.assertEqual(result, (20.0, '健康體位'))\n\n    def test_c2(self):\n        \"\"\"C2 normal: specification example 2\"\"\"\n        result = target_module.calculate_bmi(*(17,100), **{})\n        self.assertEqual(result, (17.0, '體重過輕'))\n\n    def test_c4(self):\n        \"\"\"C4 normal: specification example 4\"\"\"\n        result = target_module.calculate_bmi(*(25,100), **{})\n        self.assertEqual(result, (25.0, '體重過重'))\n\n    def test_c5(self):\n        \"\"\"C5 error: specification example 5\"\"\"\n        with self.assertRaises(ZeroDivisionError):\n            target_module.calculate_bmi(*(60,0), **{})\n\n    def test_c6(self):\n        \"\"\"C6 normal: specification example 6\"\"\"\n        result = target_module.calculate_bmi(*(30,100), **{})\n        self.assertEqual(result, (30.0, '肥胖'))\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+  "mutation": {
+    "engine": "builtin",
+    "selected": 78,
+    "executed": 78,
+    "killed": 58,
+    "survived": 20,
+    "score": 74.35897435897436
+  }
+}

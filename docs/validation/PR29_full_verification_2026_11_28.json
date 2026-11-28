@@ -1,0 +1,1122 @@
+{
+  "version": "pr29-full-verification-v1",
+  "baselineCommit": "1c19ba3",
+  "baselineTree": "67f69331aee34c84bab87785b11ce3a44acce6fe",
+  "baselineEvidenceCommit": "2058b98",
+  "testedProductCommit": "fd15390",
+  "testsAndOfflineCommit": "03d18c5",
+  "baselineIdentity": "1c19ba3 and c94b76d have identical trees; reuse completed PR28 full tests, no baseline rerun.",
+  "liveModelRequests": 0,
+  "node": {
+    "baseline": {
+      "tests": 2125,
+      "suites": 0,
+      "pass": 2085,
+      "fail": 38,
+      "cancelled": 0,
+      "skipped": 2,
+      "todo": 0
+    },
+    "baselineFailures": [
+      {
+        "case": "historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+        "parent": false,
+        "line": 19
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > the real mutatest engine measures a preserved seed plus independently reviewed additions",
+        "parent": false,
+        "line": 142
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > a modified passing seed is rejected before a second execution, review or mutation",
+        "parent": false,
+        "line": 145
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation",
+        "parent": true,
+        "line": 148
+      },
+      {
+        "case": "real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+        "parent": false,
+        "line": 149
+      },
+      {
+        "case": "source comparison is inactive without a real specification or when either setting is off",
+        "parent": false,
+        "line": 187
+      },
+      {
+        "case": "instance methods get one Writer setup per row and then run as host-written tests",
+        "parent": false,
+        "line": 203
+      },
+      {
+        "case": "a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+        "parent": false,
+        "line": 204
+      },
+      {
+        "case": "an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+        "parent": false,
+        "line": 205
+      },
+      {
+        "case": "a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+        "parent": false,
+        "line": 208
+      },
+      {
+        "case": "a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+        "parent": false,
+        "line": 210
+      },
+      {
+        "case": "forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+        "parent": false,
+        "line": 228
+      },
+      {
+        "case": "a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+        "parent": false,
+        "line": 229
+      },
+      {
+        "case": "a real capture timeout is finalized as failed and the next target reports",
+        "parent": false,
+        "line": 230
+      },
+      {
+        "case": "errors before capture retain role diagnostics and a verifiable failed report",
+        "parent": false,
+        "line": 231
+      },
+      {
+        "case": "PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+        "parent": false,
+        "line": 294
+      },
+      {
+        "case": "PR #13b: full test focus preserves default order and records testFocus full",
+        "parent": false,
+        "line": 295
+      },
+      {
+        "case": "PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+        "parent": false,
+        "line": 298
+      },
+      {
+        "case": "AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+        "parent": false,
+        "line": 776
+      },
+      {
+        "case": "numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+        "parent": false,
+        "line": 854
+      },
+      {
+        "case": "a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+        "parent": false,
+        "line": 1007
+      },
+      {
+        "case": "full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+        "parent": false,
+        "line": 1367
+      },
+      {
+        "case": "orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+        "parent": false,
+        "line": 1413
+      },
+      {
+        "case": "short artifacts cannot shadow the real target module tf.py",
+        "parent": false,
+        "line": 1590
+      },
+      {
+        "case": "HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+        "parent": false,
+        "line": 1751
+      },
+      {
+        "case": "pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+        "parent": false,
+        "line": 1779
+      },
+      {
+        "case": "distinguishable survivor row improves mutation score and is merged",
+        "parent": false,
+        "line": 1780
+      },
+      {
+        "case": "a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+        "parent": false,
+        "line": 1782
+      },
+      {
+        "case": "a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+        "parent": false,
+        "line": 1783
+      },
+      {
+        "case": "a survivor row that fails case_row_validator is recorded invalid and never captured",
+        "parent": false,
+        "line": 1784
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > repeat-length",
+        "parent": false,
+        "line": 2077
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > measured-too-slow",
+        "parent": false,
+        "line": 2079
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > qualification-consumed-retry",
+        "parent": false,
+        "line": 2080
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership",
+        "parent": true,
+        "line": 2081
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > stop",
+        "parent": false,
+        "line": 2132
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > length",
+        "parent": false,
+        "line": 2133
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > multi-finding",
+        "parent": false,
+        "line": 2134
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap",
+        "parent": true,
+        "line": 2135
+      }
+    ],
+    "resolvedOrNotReached": [],
+    "finished": true,
+    "rawFullRun": {
+      "tests": 2142,
+      "suites": 0,
+      "pass": 2100,
+      "fail": 40,
+      "cancelled": 0,
+      "skipped": 2,
+      "todo": 0
+    },
+    "rawFullFailures": [
+      {
+        "case": "historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+        "parent": false,
+        "line": 19
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > the real mutatest engine measures a preserved seed plus independently reviewed additions",
+        "parent": false,
+        "line": 142
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > a modified passing seed is rejected before a second execution, review or mutation",
+        "parent": false,
+        "line": 145
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation",
+        "parent": true,
+        "line": 148
+      },
+      {
+        "case": "real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+        "parent": false,
+        "line": 149
+      },
+      {
+        "case": "source comparison is inactive without a real specification or when either setting is off",
+        "parent": false,
+        "line": 187
+      },
+      {
+        "case": "instance methods get one Writer setup per row and then run as host-written tests",
+        "parent": false,
+        "line": 203
+      },
+      {
+        "case": "a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+        "parent": false,
+        "line": 204
+      },
+      {
+        "case": "an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+        "parent": false,
+        "line": 205
+      },
+      {
+        "case": "a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+        "parent": false,
+        "line": 208
+      },
+      {
+        "case": "a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+        "parent": false,
+        "line": 210
+      },
+      {
+        "case": "forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+        "parent": false,
+        "line": 228
+      },
+      {
+        "case": "a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+        "parent": false,
+        "line": 229
+      },
+      {
+        "case": "a real capture timeout is finalized as failed and the next target reports",
+        "parent": false,
+        "line": 230
+      },
+      {
+        "case": "errors before capture retain role diagnostics and a verifiable failed report",
+        "parent": false,
+        "line": 231
+      },
+      {
+        "case": "PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+        "parent": false,
+        "line": 294
+      },
+      {
+        "case": "PR #13b: full test focus preserves default order and records testFocus full",
+        "parent": false,
+        "line": 295
+      },
+      {
+        "case": "PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+        "parent": false,
+        "line": 298
+      },
+      {
+        "case": "AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+        "parent": false,
+        "line": 776
+      },
+      {
+        "case": "numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+        "parent": false,
+        "line": 854
+      },
+      {
+        "case": "a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+        "parent": false,
+        "line": 1007
+      },
+      {
+        "case": "full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+        "parent": false,
+        "line": 1367
+      },
+      {
+        "case": "orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+        "parent": false,
+        "line": 1413
+      },
+      {
+        "case": "short artifacts cannot shadow the real target module tf.py",
+        "parent": false,
+        "line": 1590
+      },
+      {
+        "case": "HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+        "parent": false,
+        "line": 1768
+      },
+      {
+        "case": "pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+        "parent": false,
+        "line": 1796
+      },
+      {
+        "case": "distinguishable survivor row improves mutation score and is merged",
+        "parent": false,
+        "line": 1797
+      },
+      {
+        "case": "a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+        "parent": false,
+        "line": 1799
+      },
+      {
+        "case": "a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+        "parent": false,
+        "line": 1800
+      },
+      {
+        "case": "a survivor row that fails case_row_validator is recorded invalid and never captured",
+        "parent": false,
+        "line": 1801
+      },
+      {
+        "case": "fast and integration partition every current Node and original Python test without overlap",
+        "parent": false,
+        "line": 1995
+      },
+      {
+        "case": "legacy Python entry retains the complete original list and scans history only after success",
+        "parent": false,
+        "line": 2007
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > repeat-length",
+        "parent": false,
+        "line": 2094
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > measured-too-slow",
+        "parent": false,
+        "line": 2096
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > qualification-consumed-retry",
+        "parent": false,
+        "line": 2097
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership",
+        "parent": true,
+        "line": 2098
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > stop",
+        "parent": false,
+        "line": 2149
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > length",
+        "parent": false,
+        "line": 2150
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > multi-finding",
+        "parent": false,
+        "line": 2151
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap",
+        "parent": true,
+        "line": 2152
+      }
+    ],
+    "rawNewFailures": [
+      {
+        "case": "fast and integration partition every current Node and original Python test without overlap",
+        "parent": false,
+        "line": 1995
+      },
+      {
+        "case": "legacy Python entry retains the complete original list and scans history only after success",
+        "parent": false,
+        "line": 2007
+      }
+    ],
+    "resolvedByTargetedRerun": [
+      {
+        "case": "fast and integration partition every current Node and original Python test without overlap",
+        "file": "src/test/verificationRunner.test.ts",
+        "result": "pass",
+        "reason": "Expected inventory changes from 73 to 74 with the added reference runner test; original ordered 49-module hash, complete-list, no-overlap and stop-on-failure assertions preserved."
+      },
+      {
+        "case": "legacy Python entry retains the complete original list and scans history only after success",
+        "file": "src/test/verificationRunner.test.ts",
+        "result": "pass",
+        "reason": "Expected inventory changes from 73 to 74 with the added reference runner test; original ordered 49-module hash, complete-list, no-overlap and stop-on-failure assertions preserved."
+      }
+    ],
+    "selectiveRerun": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "command": "npm run test:related -- --node verificationRunner"
+    },
+    "unresolvedFailures": [
+      {
+        "case": "historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+        "parent": false,
+        "line": 19
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > the real mutatest engine measures a preserved seed plus independently reviewed additions",
+        "parent": false,
+        "line": 142
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > a modified passing seed is rejected before a second execution, review or mutation",
+        "parent": false,
+        "line": 145
+      },
+      {
+        "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation",
+        "parent": true,
+        "line": 148
+      },
+      {
+        "case": "real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+        "parent": false,
+        "line": 149
+      },
+      {
+        "case": "source comparison is inactive without a real specification or when either setting is off",
+        "parent": false,
+        "line": 187
+      },
+      {
+        "case": "instance methods get one Writer setup per row and then run as host-written tests",
+        "parent": false,
+        "line": 203
+      },
+      {
+        "case": "a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+        "parent": false,
+        "line": 204
+      },
+      {
+        "case": "an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+        "parent": false,
+        "line": 205
+      },
+      {
+        "case": "a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+        "parent": false,
+        "line": 208
+      },
+      {
+        "case": "a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+        "parent": false,
+        "line": 210
+      },
+      {
+        "case": "forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+        "parent": false,
+        "line": 228
+      },
+      {
+        "case": "a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+        "parent": false,
+        "line": 229
+      },
+      {
+        "case": "a real capture timeout is finalized as failed and the next target reports",
+        "parent": false,
+        "line": 230
+      },
+      {
+        "case": "errors before capture retain role diagnostics and a verifiable failed report",
+        "parent": false,
+        "line": 231
+      },
+      {
+        "case": "PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+        "parent": false,
+        "line": 294
+      },
+      {
+        "case": "PR #13b: full test focus preserves default order and records testFocus full",
+        "parent": false,
+        "line": 295
+      },
+      {
+        "case": "PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+        "parent": false,
+        "line": 298
+      },
+      {
+        "case": "AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+        "parent": false,
+        "line": 776
+      },
+      {
+        "case": "numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+        "parent": false,
+        "line": 854
+      },
+      {
+        "case": "a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+        "parent": false,
+        "line": 1007
+      },
+      {
+        "case": "full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+        "parent": false,
+        "line": 1367
+      },
+      {
+        "case": "orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+        "parent": false,
+        "line": 1413
+      },
+      {
+        "case": "short artifacts cannot shadow the real target module tf.py",
+        "parent": false,
+        "line": 1590
+      },
+      {
+        "case": "HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+        "parent": false,
+        "line": 1768
+      },
+      {
+        "case": "pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+        "parent": false,
+        "line": 1796
+      },
+      {
+        "case": "distinguishable survivor row improves mutation score and is merged",
+        "parent": false,
+        "line": 1797
+      },
+      {
+        "case": "a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+        "parent": false,
+        "line": 1799
+      },
+      {
+        "case": "a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+        "parent": false,
+        "line": 1800
+      },
+      {
+        "case": "a survivor row that fails case_row_validator is recorded invalid and never captured",
+        "parent": false,
+        "line": 1801
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > repeat-length",
+        "parent": false,
+        "line": 2094
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > measured-too-slow",
+        "parent": false,
+        "line": 2096
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > qualification-consumed-retry",
+        "parent": false,
+        "line": 2097
+      },
+      {
+        "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership",
+        "parent": true,
+        "line": 2098
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > stop",
+        "parent": false,
+        "line": 2149
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > length",
+        "parent": false,
+        "line": 2150
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > multi-finding",
+        "parent": false,
+        "line": 2151
+      },
+      {
+        "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap",
+        "parent": true,
+        "line": 2152
+      }
+    ],
+    "newUnresolvedFailures": [],
+    "finalAggregate": {
+      "tests": 2142,
+      "suites": 0,
+      "pass": 2102,
+      "fail": 38,
+      "cancelled": 0,
+      "skipped": 2,
+      "todo": 0
+    },
+    "aggregateMethod": "All 2142 cases executed in the full run. Only verificationRunner.test.ts changed afterward; all 16 cases in that file recompiled and reran successfully. No second fresh full run, no runtime or Python source change.",
+    "diagnosticReview": {
+      "baselineLeaves": 35,
+      "rawCurrentLeaves": 37,
+      "remainingLeaves": 35,
+      "identicalLeaves": 33,
+      "normalizedCases": [
+        {
+          "case": "mutationImprovementIntegration.test.ts :: AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+          "changedFields": [
+            "temporary-directory suffix",
+            "batch timestamp",
+            "Python test duration"
+          ],
+          "normalizedEqual": true,
+          "proof": "Only the embedded diagnostic path and timing differ; expected/actual assertion values and failure stage are identical.",
+          "baselineErrorSha256": "d68aee688ebcb919882f3bf9463c88ebc63376ae772f22ae3922299b697889ba",
+          "currentErrorSha256": "a9d0afdc14edc4535aab37b1c85e92a5349eb77c8c5c289cda1e78cf86d79da0"
+        },
+        {
+          "case": "writerOutputRecoveryIntegration.test.ts :: repeat-length",
+          "changedFields": [
+            "runId",
+            "time",
+            "deadlineAt",
+            "stageDeadlineAt",
+            "elapsedMs",
+            "responseHash"
+          ],
+          "normalizedEqual": true,
+          "proof": "Unchanged fixture constructs incomplete from random markerFile and asserts evidenceHash(incomplete) at lines 152-153 before its existing later failure; sourceHash and every other structural value remain identical.",
+          "baselineErrorSha256": "124cc3d5d24c40b0a2dbcde2561d13dd1d6d0300a42e721df64bf470e05d4337",
+          "currentErrorSha256": "d759510422fc0107f6ffcd94168216a643f87eb275383a1eeb048269f3ab73b8"
+        }
+      ],
+      "perCase": [
+        {
+          "case": "analysisOutput.test.ts :: historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "aca468cff33697f67160e0b81032cb79400f3456495d0a2599e1791ae498e960",
+          "currentMessageSha256": "aca468cff33697f67160e0b81032cb79400f3456495d0a2599e1791ae498e960"
+        },
+        {
+          "case": "bmiFocusedExpansionIntegration.test.ts :: the real mutatest engine measures a preserved seed plus independently reviewed additions",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "dabdf1d19bc3cc0c71a72539c64af67e23e6b453858519a97a5c28d83640d393",
+          "currentMessageSha256": "dabdf1d19bc3cc0c71a72539c64af67e23e6b453858519a97a5c28d83640d393"
+        },
+        {
+          "case": "bmiFocusedExpansionIntegration.test.ts :: a modified passing seed is rejected before a second execution, review or mutation",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "c2168f2b9b9be10a592f1ec67635b9731c2279f19ed8a853a40e0292f30ba8e9",
+          "currentMessageSha256": "c2168f2b9b9be10a592f1ec67635b9731c2279f19ed8a853a40e0292f30ba8e9"
+        },
+        {
+          "case": "bmiPreservationIntegration.test.ts :: real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "951cd716e9109f3bfa5b92dc5a0b809d4bdd4dc81bfee005f092b5a8671a4f27",
+          "currentMessageSha256": "951cd716e9109f3bfa5b92dc5a0b809d4bdd4dc81bfee005f092b5a8671a4f27"
+        },
+        {
+          "case": "caseBugPatternsIntegration.test.ts :: source comparison is inactive without a real specification or when either setting is off",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549",
+          "currentMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549"
+        },
+        {
+          "case": "caseRowStageIntegration.test.ts :: instance methods get one Writer setup per row and then run as host-written tests",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "caseRowStageIntegration.test.ts :: a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "caseRowStageIntegration.test.ts :: an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "caseRowStageIntegration.test.ts :: a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "caseRowStageIntegration.test.ts :: a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "caseSetupGuardIntegration.test.ts :: forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "87787c6626878e4de10b27d20c8082032eb4951663d1b266ce5fbc9b1716609b",
+          "currentMessageSha256": "87787c6626878e4de10b27d20c8082032eb4951663d1b266ce5fbc9b1716609b"
+        },
+        {
+          "case": "caseSetupGuardIntegration.test.ts :: a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "87787c6626878e4de10b27d20c8082032eb4951663d1b266ce5fbc9b1716609b",
+          "currentMessageSha256": "87787c6626878e4de10b27d20c8082032eb4951663d1b266ce5fbc9b1716609b"
+        },
+        {
+          "case": "caseSetupGuardIntegration.test.ts :: a real capture timeout is finalized as failed and the next target reports",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "87787c6626878e4de10b27d20c8082032eb4951663d1b266ce5fbc9b1716609b",
+          "currentMessageSha256": "87787c6626878e4de10b27d20c8082032eb4951663d1b266ce5fbc9b1716609b"
+        },
+        {
+          "case": "caseSetupGuardIntegration.test.ts :: errors before capture retain role diagnostics and a verifiable failed report",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "87787c6626878e4de10b27d20c8082032eb4951663d1b266ce5fbc9b1716609b",
+          "currentMessageSha256": "87787c6626878e4de10b27d20c8082032eb4951663d1b266ce5fbc9b1716609b"
+        },
+        {
+          "case": "caseTableTestFocus.test.ts :: PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+          "errorClass": "TypeError",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "2edb07508fc1e735c992d2668265f4f536172fc203dced32c249782460a77e91",
+          "currentMessageSha256": "2edb07508fc1e735c992d2668265f4f536172fc203dced32c249782460a77e91"
+        },
+        {
+          "case": "caseTableTestFocus.test.ts :: PR #13b: full test focus preserves default order and records testFocus full",
+          "errorClass": "TypeError",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "2edb07508fc1e735c992d2668265f4f536172fc203dced32c249782460a77e91",
+          "currentMessageSha256": "2edb07508fc1e735c992d2668265f4f536172fc203dced32c249782460a77e91"
+        },
+        {
+          "case": "caseVariants.test.ts :: PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4232b5eb4a0cd08fcc218d672eb520ad76d5ca2617ac629bdabbbb9e99c30298",
+          "currentMessageSha256": "4232b5eb4a0cd08fcc218d672eb520ad76d5ca2617ac629bdabbbb9e99c30298"
+        },
+        {
+          "case": "mutationImprovementIntegration.test.ts :: AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": false,
+          "baselineMessageSha256": "d68aee688ebcb919882f3bf9463c88ebc63376ae772f22ae3922299b697889ba",
+          "currentMessageSha256": "a9d0afdc14edc4535aab37b1c85e92a5349eb77c8c5c289cda1e78cf86d79da0"
+        },
+        {
+          "case": "numericSkillIntegration.test.ts :: numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "885da85d8e2df291e1eff11471760e08b05dca141c24866c5c85fe4ac76cbeaa",
+          "currentMessageSha256": "885da85d8e2df291e1eff11471760e08b05dca141c24866c5c85fe4ac76cbeaa"
+        },
+        {
+          "case": "parameterFixturePipelineIntegration.test.ts :: a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "c5ef045aac7f9d4390bacb73aefc1dc771372f79942e6607c078c1c46c4ff94e",
+          "currentMessageSha256": "c5ef045aac7f9d4390bacb73aefc1dc771372f79942e6607c078c1c46c4ff94e"
+        },
+        {
+          "case": "reviewerDemoIntegration.test.ts :: full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "5d2d942916c08773f2ad479f71ad70965ee5b3da0495404681c8bea8fcc437ac",
+          "currentMessageSha256": "5d2d942916c08773f2ad479f71ad70965ee5b3da0495404681c8bea8fcc437ac"
+        },
+        {
+          "case": "roleOrchestratorIntegration.test.ts :: orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "50c1f7a5468dc4c0945ca4f7f7dbe1be42cb342e150fb3c6c9a479010e2711dd",
+          "currentMessageSha256": "50c1f7a5468dc4c0945ca4f7f7dbe1be42cb342e150fb3c6c9a479010e2711dd"
+        },
+        {
+          "case": "shortOutputPaths.test.ts :: short artifacts cannot shadow the real target module tf.py",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "e6f7c93a67ef968288622d6f4750c11ce0dc49d5996e461998219498eac35c3f",
+          "currentMessageSha256": "e6f7c93a67ef968288622d6f4750c11ce0dc49d5996e461998219498eac35c3f"
+        },
+        {
+          "case": "stopPolicy.test.ts :: HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549",
+          "currentMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549"
+        },
+        {
+          "case": "survivorRow.test.ts :: pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "survivorRow.test.ts :: distinguishable survivor row improves mutation score and is merged",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "survivorRow.test.ts :: a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "survivorRow.test.ts :: a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "survivorRow.test.ts :: a survivor row that fails case_row_validator is recorded invalid and never captured",
+          "errorClass": "Error",
+          "code": null,
+          "operator": null,
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2",
+          "currentMessageSha256": "4feee045a80fbb5c9baf132dc4d79bdbdd68a1d2f7e8e397e945717dc3cd41d2"
+        },
+        {
+          "case": "writerOutputRecoveryIntegration.test.ts :: repeat-length",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": false,
+          "baselineMessageSha256": "124cc3d5d24c40b0a2dbcde2561d13dd1d6d0300a42e721df64bf470e05d4337",
+          "currentMessageSha256": "d759510422fc0107f6ffcd94168216a643f87eb275383a1eeb048269f3ab73b8"
+        },
+        {
+          "case": "writerOutputRecoveryIntegration.test.ts :: measured-too-slow",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'=='",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "dddef8107f89217513a0b68cb775446c3fb8f11bcffd2b40c715bbf80bfcb8ba",
+          "currentMessageSha256": "dddef8107f89217513a0b68cb775446c3fb8f11bcffd2b40c715bbf80bfcb8ba"
+        },
+        {
+          "case": "writerOutputRecoveryIntegration.test.ts :: qualification-consumed-retry",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'=='",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "dddef8107f89217513a0b68cb775446c3fb8f11bcffd2b40c715bbf80bfcb8ba",
+          "currentMessageSha256": "dddef8107f89217513a0b68cb775446c3fb8f11bcffd2b40c715bbf80bfcb8ba"
+        },
+        {
+          "case": "writerRevisionOutputIntegration.test.ts :: stop",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549",
+          "currentMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549"
+        },
+        {
+          "case": "writerRevisionOutputIntegration.test.ts :: length",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549",
+          "currentMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549"
+        },
+        {
+          "case": "writerRevisionOutputIntegration.test.ts :: multi-finding",
+          "errorClass": "AssertionError [ERR_ASSERTION]",
+          "code": "'ERR_ASSERTION'",
+          "operator": "'strictEqual'",
+          "nonMessageFieldsIdentical": true,
+          "messageIdentical": true,
+          "baselineMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549",
+          "currentMessageSha256": "335287bf20ad70f438d361c8f6b9f394974ceccfaceea65b1a0425edd8f5e549"
+        }
+      ]
+    }
+  },
+  "python": {
+    "current": {
+      "total": 1070,
+      "failures": [
+        "test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy (python_scripts.test_secret_scan.SecretScanTests.test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy)\r",
+        "test_real_git_history_filters_messages_files_format_and_optimization (python_scripts.test_mine_bug_fix_commits.HistoricalBugMiningTests.test_real_git_history_filters_messages_files_format_and_optimization)\r"
+      ],
+      "result": [
+        "FAILED (errors=2, skipped=6)\r"
+      ]
+    },
+    "baseline": {
+      "total": 1059,
+      "failures": [
+        "test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy (python_scripts.test_secret_scan.SecretScanTests.test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy)\r",
+        "test_real_git_history_filters_messages_files_format_and_optimization (python_scripts.test_mine_bug_fix_commits.HistoricalBugMiningTests.test_real_git_history_filters_messages_files_format_and_optimization)\r"
+      ],
+      "result": [
+        "FAILED (errors=2, skipped=6)\r"
+      ]
+    },
+    "newFailures": [],
+    "finished": true,
+    "standaloneControls": {
+      "tests": 2,
+      "pass": 2,
+      "globalGitPolicyModified": false
+    }
+  },
+  "golden": {
+    "existingSnapshotFiles": 15,
+    "existingSnapshotBlobsUnchanged": true,
+    "newSnapshotFiles": 1,
+    "v2GoldenPasses": 11,
+    "v1ScenarioPasses": 5,
+    "normalizationPasses": 5,
+    "parentPasses": 1,
+    "totalGoldenTestMarkers": 22,
+    "identityEvidence": "PR29_golden_identity_2026_11_28.json"
+  },
+  "verificationScope": {
+    "nodeFiles": 339,
+    "pythonFiles": 74,
+    "liveModelRequests": 0,
+    "separateMochaOrVSCodeSuiteRun": false,
+    "postFullSourceChanges": [
+      "src/test/verificationRunner.test.ts"
+    ],
+    "runtimeSourceChangedAfterFull": false
+  },
+  "checks": {
+    "webview": 0,
+    "production": 0,
+    "secretScan": 0,
+    "fullInitialTypes": 0,
+    "fullInitialLint": 0,
+    "fullInitialTestCompilation": 0,
+    "targetedRecompile": 0,
+    "targetedLint": 0
+  },
+  "rawLogSha256": {
+    "currentNodeFull": "c9c21c51a6553eb071d76528f07abe8e93c53ff3e26500858cbf60f8b32859eb",
+    "currentPythonFull": "527f5e3fced3886d426b527f0b3804bfe34d4f78931b10cf60aeeb483fcc4be3",
+    "inventoryRerun": "339f41bea8a8b54363e6d3df382bb6daa57f83bbbb6af811f5698c8368a3e8ce",
+    "baselineNodeFull": "f9e552f371ed25f6756632860c2bcb46cccca4a94b1bf056f33a80ecb6224647",
+    "baselinePythonFull": "063434ebe11d51525379a906479b575297a8397670f192cb210380aead248ea5"
+  },
+  "baselineIdentityProof": {
+    "mainCommit": "1c19ba3",
+    "completedVerificationCommit": "c94b76d",
+    "identicalTrees": true,
+    "testedProductCommit": "ee042ab",
+    "noRuntimeOrTestChangeBetweenTestedProductAndCompletedVerification": true
+  }
+}

@@ -8,6 +8,8 @@ import { BasisSource, SpecSources } from './specSources';
 import { optionalModelRequestFailure, OptionalModelFailureRecord } from './optionalModelFailure';
 import { createPatternSource, DifferentialExecution } from './patternSource';
 import { collectPairwiseVotes } from './pairwiseVoting';
+import type { SpecFirst, SpecFirstReport } from './specFirst';
+import { seedReferenceDecisions, reuseReferenceFinding } from './specFirstRouting';
 
 export type BugPatternsSetting = 'auto' | 'off';
 export interface SourceEdit { start: number; end: number; replacement: string; sourceSha256: string }
@@ -31,7 +33,8 @@ export interface PairwiseVote {
 export interface PatternFinding {
     rowId: string; candidateId?: string; patternId?: string; rank?: number; line?: number; before?: string; after?: string;
     edit?: SourceEdit; originalActual: CaseOutcome; candidateActual: CaseOutcome; mergedCandidateIds?: string[];
-    source?: 'pattern-fix' | 'relation-pairwise' | 'prediction-pairwise' | 'mutant-pairwise' | 'scan';
+    source?: 'pattern-fix' | 'relation-pairwise' | 'prediction-pairwise' | 'mutant-pairwise' | 'scan' | 'spec-first';
+    referenceReuse?: boolean;
     votes: PairwiseVote[]; observedVotes: number; alternativeVotes: number;
     decision: 'alternative-supported' | 'observed-supported' | 'observed-preferred' | 'inconclusive' | 'request-failed';
     priorStatus?: CaseRow['oracleStatus']; resultStatus?: CaseRow['oracleStatus']; reasonCode?: string;
@@ -47,6 +50,7 @@ export interface PatternFindingsReport {
     relationCheckedRows?: number;
     mutantGroups?: number;
     differentialExecutions?: DifferentialExecution[];
+    specFirst?: SpecFirstReport;
     scan?: { checkedRows: number; disagreements: number; unverifiedDisagreements: number; escalated: number; skippedForBudget: number };
 }
 export interface PatternOptions {
@@ -55,6 +59,9 @@ export interface PatternOptions {
     runTool: (script: string, args: string[], input?: string) => Promise<{ code: number | null; stdout: string; stderr: string }>;
     ask: (system: string, user: string, options: { role: 'analyst-spec-pairwise'; temperature: number }) => Promise<string>;
     decideExpected: (row: CaseRow, capture: CapturedCase['capture']) => Promise<RowDecision>;
+    specFirst?: SpecFirst;
+    patterns?: boolean;
+    fallbackSpec?: boolean;
 }
 
 export function sourceEdit(source: string, alternative: string): SourceEdit {
@@ -99,34 +106,53 @@ export function createPatternDecider(options: PatternOptions) {
         budget: 12, usedGroups: 0, budgetExhausted: false, unjudgedGroups: 0, findings: [] };
     const publish = () => {
         if (source.executions.length) { report.differentialExecutions = source.executions; }
+        if (options.specFirst) { report.specFirst = options.specFirst.report; }
         fs.writeFileSync(path.join(options.directory, 'pattern_findings.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
     };
     publish();
     async function decide(cases: CapturedCase[]): Promise<Map<string, RowDecision>> {
         const decisions = new Map<string, RowDecision>();
-        for (const item of cases) { decisions.set(item.row.id, await options.decideExpected(item.row, item.capture)); }
+        await seedReferenceDecisions(options.specFirst, cases, decisions,
+            item => options.decideExpected(item.row, item.capture), async (item, alternative) => {
+                await judge(decisions, item, alternative, { source: 'spec-first' });
+            });
         if (!cases.length) { return decisions; }
-        const groups = await source.differences(cases);
+        const groups = options.patterns === false ? [] : await source.differences(cases);
         report.candidateCount = source.candidateCount;
         for (const { candidate, candidates, difference: diff, item } of groups) {
-            const key = JSON.stringify([diff.rowId, diff.candidateActual]);
-            if (seen.has(key)) { continue; }
-            seen.add(key);
-            if (report.usedGroups >= report.budget) { report.unjudgedGroups++; continue; }
-            report.usedGroups++;
-            const prior = decisions.get(diff.rowId) ?? observedExpectation(item.row, item.capture);
-            const finding: PatternFinding = { ...diff, patternId: candidate.patternId, rank: candidate.rank,
+            await judge(decisions, item, diff.candidateActual, { ...diff, patternId: candidate.patternId, rank: candidate.rank,
                 line: candidate.line, before: candidate.before, after: candidate.after, edit: sourceEdit(options.source, candidate.source),
-                equivalentCandidates: otherEquivalentCandidates(candidates, candidate.id),
+                equivalentCandidates: otherEquivalentCandidates(candidates, candidate.id) });
+        }
+        report.distinguishableCandidates = source.distinguishableCandidates;
+        report.budgetExhausted = report.usedGroups >= report.budget;
+        publish();
+        return decisions;
+    }
+    async function judge(decisions: Map<string, RowDecision>, item: CapturedCase, alternative: CaseOutcome, metadata: Partial<PatternFinding>) {
+            const diff = { rowId: item.row.id, originalActual: item.capture.actual!, candidateActual: alternative };
+            const prior = decisions.get(diff.rowId) ?? observedExpectation(item.row, item.capture);
+            if (metadata.source !== 'spec-first' && reuseReferenceFinding(options.specFirst, prior, item, alternative, report.findings,
+                metadata.source ?? 'pattern-fix', metadata)) { publish(); return; }
+            const key = JSON.stringify([diff.rowId, diff.candidateActual]);
+            if (seen.has(key)) { return; }
+            seen.add(key);
+            if (report.usedGroups >= report.budget) { report.unjudgedGroups++; return; }
+            report.usedGroups++;
+            const finding: PatternFinding = { ...diff, ...metadata,
                 votes: [], observedVotes: 0, alternativeVotes: 0, decision: 'inconclusive', priorStatus: prior.row.oracleStatus };
             try {
-                await collectPairwiseVotes(options, item.row, diff.originalActual, diff.candidateActual, finding.votes);
+                const voting = metadata.source === 'spec-first' && options.specFirst ? { ...options,
+                    ask: (system: string, user: string, request: { role: 'analyst-spec-pairwise'; temperature: number }) =>
+                        options.ask(system, options.specFirst!.privateText(user), request) } : options;
+                await collectPairwiseVotes(voting, item.row, diff.originalActual, diff.candidateActual, finding.votes);
                 const counts = countPairwiseVotes(finding.votes);
                 finding.observedVotes = counts.observed;
                 finding.alternativeVotes = counts.alternative;
                 finding.decision = counts.alternative >= 2 && counts.observed === 0 ? 'alternative-supported'
                     : counts.observed >= 2 && counts.alternative === 0 ? 'observed-supported' : 'inconclusive';
-                const next = applyPairwiseDecision(prior, diff.candidateActual, finding.votes);
+                let next = applyPairwiseDecision(prior, diff.candidateActual, finding.votes);
+                if (metadata.source === 'spec-first') { next = { ...next, row: { ...next.row, oracleSource: 'spec-first' } }; }
                 decisions.set(item.row.id, next);
                 finding.resultStatus = next.row.oracleStatus;
             } catch (error) {
@@ -147,11 +173,6 @@ export function createPatternDecider(options: PatternOptions) {
             report.distinguishableCandidates = source.distinguishableCandidates;
             report.budgetExhausted = report.usedGroups >= report.budget;
             publish();
-        }
-        report.distinguishableCandidates = source.distinguishableCandidates;
-        report.budgetExhausted = report.usedGroups >= report.budget;
-        publish();
-        return decisions;
     }
     return Object.assign(decide, { report, requestFailures });
 }
