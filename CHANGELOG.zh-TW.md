@@ -2,6 +2,11 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## PR30 Windows 政策快照（2026-11-30）
+
+- 型別、lint、建置、Webview通過；標準v1錄製的full 8處／stub 6處恰為已核准政策欄位，分數、終態及其餘三份快照零差異，僅保存通過白名單的兩份實際輸出；完整回歸接續。
+
+
 ## 2026-11-29 PR #30（突變計分 mutation-score-v2 與超過 64 檔批次）
 - 突變分數統一為 (killed＋timeout)/(killed＋survived＋timeout)，error／notRun 另計並標 incomplete；v1、v2、純 LLM、兩種引擎同一函式（TS／Python 共用測資），分母 0 判 usable（不適用）、平均排除並註明題數。
 - v1 依監督核准新增 `contracts/quality-policy-v2.json`（逾時算被殺），v1 契約保留可讀；舊 v1 證據標示需重新量測。golden 只差政策欄位與雜湊。

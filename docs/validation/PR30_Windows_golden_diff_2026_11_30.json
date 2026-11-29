@@ -1,0 +1,115 @@
+{
+  "version": "pr30-windows-golden-v1",
+  "authorization": "Supervisor 2026-11-29 23:50; user handoff 2026-11-30",
+  "recording": "Actual normalized output from npm run test:golden; only the two recursively verified snapshots copied; no other snapshot recorded.",
+  "snapshots": [
+    {
+      "scenario": "full",
+      "count": 8,
+      "differences": [
+        {
+          "path": "/artifacts/bmi_<SESSION_TIME>/bmi/calculate_bmi/loop/_run/function_knowledge.json/qualityAssessment/evidenceIdentity/policyHash",
+          "kind": "value",
+          "before": "18ede6ab07ce96bdb14e35651c82c3bec56f9a53619a5db441489b1a419019c3",
+          "after": "0d626db0a61ee230d37584d088da91f863d92f1ee2df83100fdc028912f75c64"
+        },
+        {
+          "path": "/artifacts/bmi_<SESSION_TIME>/bmi/calculate_bmi/loop/_run/function_knowledge.json/qualityAssessment/policyHash",
+          "kind": "value",
+          "before": "18ede6ab07ce96bdb14e35651c82c3bec56f9a53619a5db441489b1a419019c3",
+          "after": "0d626db0a61ee230d37584d088da91f863d92f1ee2df83100fdc028912f75c64"
+        },
+        {
+          "path": "/artifacts/bmi_<SESSION_TIME>/bmi/calculate_bmi/loop/_run/function_knowledge.json/qualityPolicy/mutationPolicy",
+          "kind": "value",
+          "before": "complete-universe-no-timeout-or-error",
+          "after": "complete-universe-mutation-score-v2"
+        },
+        {
+          "path": "/artifacts/bmi_<SESSION_TIME>/bmi/calculate_bmi/loop/_run/function_knowledge.json/qualityPolicy/policyHash",
+          "kind": "value",
+          "before": "18ede6ab07ce96bdb14e35651c82c3bec56f9a53619a5db441489b1a419019c3",
+          "after": "0d626db0a61ee230d37584d088da91f863d92f1ee2df83100fdc028912f75c64"
+        },
+        {
+          "path": "/artifacts/bmi_<SESSION_TIME>/bmi/calculate_bmi/loop/_run/function_knowledge.json/qualityPolicy/timeoutPolicy",
+          "kind": "value",
+          "before": "unscored",
+          "after": "counted-as-killed"
+        },
+        {
+          "path": "/artifacts/bmi_<SESSION_TIME>/bmi/calculate_bmi/loop/_run/run_manifest.json/qualityPolicy/mutationPolicy",
+          "kind": "value",
+          "before": "complete-universe-no-timeout-or-error",
+          "after": "complete-universe-mutation-score-v2"
+        },
+        {
+          "path": "/artifacts/bmi_<SESSION_TIME>/bmi/calculate_bmi/loop/_run/run_manifest.json/qualityPolicy/policyHash",
+          "kind": "value",
+          "before": "18ede6ab07ce96bdb14e35651c82c3bec56f9a53619a5db441489b1a419019c3",
+          "after": "0d626db0a61ee230d37584d088da91f863d92f1ee2df83100fdc028912f75c64"
+        },
+        {
+          "path": "/artifacts/bmi_<SESSION_TIME>/bmi/calculate_bmi/loop/_run/run_manifest.json/qualityPolicy/timeoutPolicy",
+          "kind": "value",
+          "before": "unscored",
+          "after": "counted-as-killed"
+        }
+      ],
+      "beforeFileSha256": "7f62de8456a1f2dd522ae3d16aa49f2462e27e7e6073ba3e08234f85225f1809",
+      "afterFileSha256": "7d9457517433eb5bbe51443c46b2fbeb5dc1869be008a0b3c97b12179c085bc2"
+    },
+    {
+      "scenario": "stub",
+      "count": 6,
+      "differences": [
+        {
+          "path": "/artifacts/sample_<SESSION_TIME>/sample/target/loop/_run/function_knowledge.json/qualityPolicy/mutationPolicy",
+          "kind": "value",
+          "before": "complete-universe-no-timeout-or-error",
+          "after": "complete-universe-mutation-score-v2"
+        },
+        {
+          "path": "/artifacts/sample_<SESSION_TIME>/sample/target/loop/_run/function_knowledge.json/qualityPolicy/policyHash",
+          "kind": "value",
+          "before": "18ede6ab07ce96bdb14e35651c82c3bec56f9a53619a5db441489b1a419019c3",
+          "after": "0d626db0a61ee230d37584d088da91f863d92f1ee2df83100fdc028912f75c64"
+        },
+        {
+          "path": "/artifacts/sample_<SESSION_TIME>/sample/target/loop/_run/function_knowledge.json/qualityPolicy/timeoutPolicy",
+          "kind": "value",
+          "before": "unscored",
+          "after": "counted-as-killed"
+        },
+        {
+          "path": "/artifacts/sample_<SESSION_TIME>/sample/target/loop/_run/run_manifest.json/qualityPolicy/mutationPolicy",
+          "kind": "value",
+          "before": "complete-universe-no-timeout-or-error",
+          "after": "complete-universe-mutation-score-v2"
+        },
+        {
+          "path": "/artifacts/sample_<SESSION_TIME>/sample/target/loop/_run/run_manifest.json/qualityPolicy/policyHash",
+          "kind": "value",
+          "before": "18ede6ab07ce96bdb14e35651c82c3bec56f9a53619a5db441489b1a419019c3",
+          "after": "0d626db0a61ee230d37584d088da91f863d92f1ee2df83100fdc028912f75c64"
+        },
+        {
+          "path": "/artifacts/sample_<SESSION_TIME>/sample/target/loop/_run/run_manifest.json/qualityPolicy/timeoutPolicy",
+          "kind": "value",
+          "before": "unscored",
+          "after": "counted-as-killed"
+        }
+      ],
+      "beforeFileSha256": "9be5772e182f563651e1bec29efb7bf5ad20775720aec2fd82d5d6513e810871",
+      "afterFileSha256": "66125d9d8f3e0403a146f57c163480d2de2db7c369e5ae607785428f26ab356e"
+    }
+  ],
+  "otherV1Scenarios": [
+    "execution",
+    "writer-failure",
+    "batch"
+  ],
+  "otherV1Differences": 0,
+  "scoreAndTerminalDifferences": 0,
+  "v2": "readonly validation in progress"
+}

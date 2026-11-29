@@ -504,18 +504,18 @@
           "numerator": 100
         },
         "mode": "standard",
-        "mutationPolicy": "complete-universe-no-timeout-or-error",
+        "mutationPolicy": "complete-universe-mutation-score-v2",
         "mutationThreshold": {
           "denominator": 100,
           "numerator": 80
         },
         "noCandidatePolicy": "not-applicable-unpassed",
-        "policyHash": "18ede6ab07ce96bdb14e35651c82c3bec56f9a53619a5db441489b1a419019c3",
+        "policyHash": "0d626db0a61ee230d37584d088da91f863d92f1ee2df83100fdc028912f75c64",
         "policyId": "standard80-v1",
         "reviewPolicy": "completed-or-verified-deterministic-fallback",
         "schemaVersion": "quality-policy-v1",
         "scopeVersion": "selected-function-body-v1",
-        "timeoutPolicy": "unscored"
+        "timeoutPolicy": "counted-as-killed"
       },
       "reviewStatus": "not-required",
       "roleQualification": null,
@@ -1219,18 +1219,18 @@
           "numerator": 100
         },
         "mode": "standard",
-        "mutationPolicy": "complete-universe-no-timeout-or-error",
+        "mutationPolicy": "complete-universe-mutation-score-v2",
         "mutationThreshold": {
           "denominator": 100,
           "numerator": 80
         },
         "noCandidatePolicy": "not-applicable-unpassed",
-        "policyHash": "18ede6ab07ce96bdb14e35651c82c3bec56f9a53619a5db441489b1a419019c3",
+        "policyHash": "0d626db0a61ee230d37584d088da91f863d92f1ee2df83100fdc028912f75c64",
         "policyId": "standard80-v1",
         "reviewPolicy": "completed-or-verified-deterministic-fallback",
         "schemaVersion": "quality-policy-v1",
         "scopeVersion": "selected-function-body-v1",
-        "timeoutPolicy": "unscored"
+        "timeoutPolicy": "counted-as-killed"
       },
       "repairDiagnosticsVersion": "repair-diagnostics-v1",
       "report": {
