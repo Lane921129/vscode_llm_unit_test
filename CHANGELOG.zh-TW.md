@@ -2,6 +2,12 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-29 PR #30（突變計分 mutation-score-v2 與超過 64 檔批次）
+- 突變分數統一為 (killed＋timeout)/(killed＋survived＋timeout)，error／notRun 另計並標 incomplete；v1、v2、純 LLM、兩種引擎同一函式（TS／Python 共用測資），分母 0 判 usable（不適用）、平均排除並註明題數。
+- v1 依監督核准新增 `contracts/quality-policy-v2.json`（逾時算被殺），v1 契約保留可讀；舊 v1 證據標示需重新量測。golden 只差政策欄位與雜湊。
+- 新增 `recompute_mutation_scores.py` 離線重算（舊 v2 結果給保守值與上限），x28 修正版結果在 `docs/PR30_x28_mutation_recompute.md`。
+- 初始化與 SQLite 規劃超過 64 檔時依路徑分組合併；分組後仍超過上限時批次報告寫白話原因。詳 `docs/PR30_結報_2026_11_29.md`。
+
 ## PR #29 最終驗證與入口清單補修
 
 - 完整Node2142案原始結果2100 pass／40 fail／2 skip；兩個新增失敗是Python清單73→74檔的固定斷言未同步，已保留原49檔順序hash及完整性檢查、補上新模組並重跑該檔16/16。產品未再變動，結算未解決38案全部同基線，新增未解決失敗0；沒有改寫原始full結果或再跑第二輪全套。
