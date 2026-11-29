@@ -84,6 +84,7 @@ test('a batch stopped by the file limit says why in the manifest and summary ins
         assert.match(manifest.terminalFailureReason.message, /66/);
         const summary = fs.readFileSync(path.join(directory, 'batch_summary.md'), 'utf8');
         assert.ok(summary.includes(manifest.terminalFailureReason.message), 'the summary carries the same plain reason');
+        assert.match(fs.readFileSync(path.join(directory, '報告.md'), 'utf8'), /^# 批次報告\n\n## 總結/, 'finish writes the readable batch report (PR #31)');
         batch.fail('initialization-plan', { reasonCode: 'something-else' as typeof INITIALIZATION_FILE_LIMIT, fileCount: 1, maxFiles: 64 });
     } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

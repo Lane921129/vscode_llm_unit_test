@@ -30,6 +30,7 @@ import { getSpecDraftPrompt, parseSpecDraftResponse, shouldDraftSpec, SpecDraftI
 import { buildTargetConfirmationItems, ConfirmationQueueSetting, upsertConfirmationQueue } from './confirmationQueue';
 import { readUserDecisions } from './userDecisions';
 import { writeDesignFindings } from './designFindings';
+import { appendReadableTail, readTiming, renderReadableHead } from './readableReport';
 import { OptionalModelFailureRecord, optionalModelRequestFailure, summarizeOptionalModelFailures } from './optionalModelFailure';
 import { CaseTableQualityAssessment, writeCaseTableQuality } from './caseTableQuality';
 import { reviewCaseTable, appendCaseTableReviewReport } from './reviewCaseTable';
@@ -191,13 +192,16 @@ interface CaseTableExecutionState {
     modelRequestsByStep: ModelRequestsByStep;
     specOracleUsed: boolean;
     specFirst?: SpecFirstReport;
+    /** PR #31: total time shown in the readable report. */
+    startedAt?: number;
 }
 
 /** A v2 failure must leave the same terminal/provenance artifacts the batch verifies. */
 export async function runCaseTablePipeline(options: CaseTablePipelineOptions): Promise<CaseTablePipelineResult> {
     const directory = createAnalysisDirectory(options.outputPath || path.dirname(options.filePath), options.sessionDate,
         options.filePath, options.funcName, options.projectName, options.projectRoot, options.batchDirectory);
-    const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, modelRequestsByStep: emptyModelRequestSteps(), specOracleUsed: false };
+    const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, modelRequestsByStep: emptyModelRequestSteps(), specOracleUsed: false,
+        startedAt: Date.now() };
     try {
         options.onTargetDirectory?.(directory);
         return await runWithProcessTiming(event => {
@@ -224,7 +228,7 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
         writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: state.rows, testFocus: failureTestFocus });
         writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : { exception },
             undefined, { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting),
-                ...(state.specFirst ? { specFirst: state.specFirst } : {}) });
+                ...(state.specFirst ? { specFirst: state.specFirst } : {}) }, { roleEvents: state.roleEvents, startedAt: state.startedAt });
         fs.appendFileSync(path.join(directory, 'final_report.md'),
             `\n- Failure stage: ${failureStage}\n- Failure category: ${category}\n`
                 + `- Failure: ${exception.message}\n- Exception class: ${exception.errorClass}\n`
@@ -235,6 +239,7 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
             caseTableResult: { mutationScore: null, lineCoveragePercent: null, coverageReasonCode: null,
                 testPassedRows: 0, totalRows: state.rows.length, needsReviewCount: specMismatch.needsReviewCount }
         });
+        appendReadableTail(directory);
         postResultCard(options, directory, state.rows, stage, specMismatch.specMismatchCount);
         throw error;
     }
@@ -575,7 +580,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         postResultCard(options, directory, finalRows, stage, specMismatch!.specMismatchCount);
         writeStageResult(directory, options.funcName, finalRows, stage, modelRequests, specOracleUsed, specMismatch!, testFocus, undefined,
             { spec: specDecider?.requestFailures ?? [], optional: [...optionalFailures, ...(patternDecider?.requestFailures ?? [])] },
-            { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting), ...(specFirst ? { specFirst: specFirst.report } : {}) });
+            { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting), ...(specFirst ? { specFirst: specFirst.report } : {}) },
+            { roleEvents, startedAt: state.startedAt });
         writeBatchRecords(directory, options.filePath, options.funcName, roleEvents, { terminal: stage.terminal, reasonCode: stage.reasonCode,
             specMismatchCount: specMismatch!.specMismatchCount, qualityAssessment: stage.qualityAssessment, diagnostic: stage.mutation?.diagnostic, caseTableResult: {
                 mutationScore: stage.mutation?.score ?? null, lineCoveragePercent: stage.coverage?.available ? stage.coverage.linePercent : null,
@@ -641,6 +647,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         throw new AnalysisStageError('model-format', 'case-scenario', 'No usable case row was produced.',
             { reasonCode: 'no-valid-case-rows', directory });
     }
+    appendReadableTail(directory);
     return { directory, rows: finalRows, rejected, overLimit: parsed.overLimit, decorated: outcome.decorated, modelRequests,
         specOracleUsed, modelRequestsByStep: { ...state.modelRequestsByStep }, ...(stage ? { stage } : {}), ...(specMismatch ? { specMismatch } : {}) };
 }
@@ -721,7 +728,8 @@ function writeBatchRecords(directory: string, file: string, target: string,
 function writeStageResult(directory: string, target: string, rows: CaseRow[], stage: RowStageResult, modelRequests: number,
     specOracleUsed: boolean, specMismatch: SpecMismatchSummary, testFocus: TestFocus = 'full', diagnostic?: unknown,
     failures: { spec: OptionalModelFailureRecord[]; optional: OptionalModelFailureRecord[] } = { spec: [], optional: [] },
-    requests: { byStep: ModelRequestsByStep; routing: OracleRouting; specFirst?: SpecFirstReport } = { byStep: emptyModelRequestSteps(), routing: 'suspicious-first' }): void {
+    requests: { byStep: ModelRequestsByStep; routing: OracleRouting; specFirst?: SpecFirstReport } = { byStep: emptyModelRequestSteps(), routing: 'suspicious-first' },
+    readable: { roleEvents?: CaseTableExecutionState['roleEvents']; startedAt?: number } = {}): void {
     const specFailures = summarizeOptionalModelFailures(failures.spec);
     const optionalFailures = summarizeOptionalModelFailures(failures.optional);
     const codes = (summary: ReturnType<typeof summarizeOptionalModelFailures>) =>
@@ -753,8 +761,15 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
         ...(requests.specFirst ? { specFirst: requests.specFirst } : {})
     };
     fs.writeFileSync(path.join(directory, CASE_TABLE_RESULT_FILE), JSON.stringify(summary, null, 2) + '\n', 'utf8');
+    const timing = readTiming(directory, readable.roleEvents);
     const lines = [
-        `# v2 case table: ${target}`, '',
+        // PR #31: readable Chinese sections first; the original measurement lines follow unchanged.
+        ...renderReadableHead({ target, rows, terminal: stage.terminal, reasonCode: stage.reasonCode,
+            coveragePercent: stage.coverage?.available ? stage.coverage.linePercent : null, mutationScore: stage.mutation?.score ?? null,
+            mutationNotApplicable: stage.mutation?.scoring?.reasonCode === 'no-scorable-mutants',
+            timing: { ...timing, ...(readable.startedAt ? { totalMs: Date.now() - readable.startedAt } : {}) },
+            requestsByStep: { ...requests.byStep }, modelRequests }),
+        '## 量測紀錄（原始欄位）', '',
         `- Terminal: **${stage.terminal}** (${stage.reasonCode})`,
         `- Oracle routing: ${requests.routing}; model requests: ${modelRequests}`,
         '', '| Model step | Requests |', '| --- | --- |',

@@ -10,6 +10,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { evidenceHash } from './analysisJournal';
 import { ROLE_CONTRACT_VERSIONS } from '../roles/roleContracts';
 import { evaluateQuality, validateQualityPolicy } from './qualityPolicy';
+import { READABLE_BATCH_REPORT, summarizeCaseTableTarget, writeReadableBatchReport } from './readableBatchReport';
 import { describeImportIssue } from '../environment/importDiagnostics';
 import { verifyExecutionEvidence } from './executionEvidence';
 import { VerificationMode } from './verificationMode';
@@ -436,7 +437,9 @@ export class BatchJournal {
                     mutationScore,
                     roleStats: summarizeRoleEvents(events)
                 });
-                this.reportSummaries.set(id, summarizeTarget(directory, knowledge, {
+                // PR #31: v2 targets are summarized from v2_result.json; the v1 summary has no v2 evidence (showed N/A).
+                const caseTableSummary = knowledge.pipelineVersion === 'v2-case-table' ? summarizeCaseTableTarget(directory, target.target) : undefined;
+                this.reportSummaries.set(id, caseTableSummary ?? summarizeTarget(directory, knowledge, {
                     schemaVersion: 'target-report-v1', sourcePath: path.resolve(this.sourceRoot, target.file),
                     sourceFile: target.file, target: target.target, modelIdentity: this.identity.model, requestedTier: ''
                 }, knowledge.sourceHash));
@@ -477,6 +480,12 @@ export class BatchJournal {
                         ? blocked.every(target => target.category === 'tool') ? 'tool-blocked' : 'environment-blocked'
                         : 'partial' : status;
         this.finishedAt = new Date().toISOString(); this.save();
+        // PR #31: readable Chinese batch report; Markdown only. A failure here never changes the batch result.
+        try { writeReadableBatchReport(this.directory); } catch (error) {
+            fs.writeFileSync(path.join(this.directory, READABLE_BATCH_REPORT),
+                `# 批次報告\n\n報告產生失敗：${String(error instanceof Error ? error.message : error).replace(/[\r\n]+/g, ' ').slice(0, 300)}\n`
+                + '請改看 batch_summary.md 與各函式的 final_report.md。\n', 'utf8');
+        }
     }
     summary(): string {
         const passed = this.targets.filter(t => t.terminalStatus === 'passed'
