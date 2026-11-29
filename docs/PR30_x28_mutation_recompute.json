@@ -1,0 +1,5035 @@
+{
+  "scoreVersion": "mutation-score-v2",
+  "batches": [
+    {
+      "manifest": "x28_condef/ast/condef_c/lab1128_2026_11_28_07_52/batch_manifest.json",
+      "methods": [
+        "v1"
+      ],
+      "functions": [
+        {
+          "file": "condef/clean/cd_abc225_a.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 62.745098039215684,
+          "basis": "exact",
+          "counts": {
+            "killed": 32,
+            "survived": 19,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 62.745098039215684,
+          "upper": 62.745098039215684,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc234_b.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 71.42857142857143,
+          "basis": "exact",
+          "counts": {
+            "killed": 10,
+            "survived": 4,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 71.42857142857143,
+          "upper": 71.42857142857143,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc236_e.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc243_d.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 22.727272727272727,
+          "basis": "exact",
+          "counts": {
+            "killed": 15,
+            "survived": 51,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 22.727272727272727,
+          "upper": 22.727272727272727,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc245_f.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 74.07407407407408,
+          "basis": "exact",
+          "counts": {
+            "killed": 40,
+            "survived": 14,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 74.07407407407408,
+          "upper": 74.07407407407408,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc246_a.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 94.44444444444444,
+          "basis": "exact",
+          "counts": {
+            "killed": 17,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 94.44444444444444,
+          "upper": 94.44444444444444,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc250_b.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 31.95876288659794,
+          "basis": "exact",
+          "counts": {
+            "killed": 31,
+            "survived": 66,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 31.95876288659794,
+          "upper": 31.95876288659794,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc251_g.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc261_a.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc266_g.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc267_d.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc274_e.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc275_f.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc277_a.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc286_a.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 94.23076923076923,
+          "basis": "exact",
+          "counts": {
+            "killed": 49,
+            "survived": 3,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 94.23076923076923,
+          "upper": 94.23076923076923,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc300_e.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc302_e.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 70.83333333333333,
+          "basis": "exact",
+          "counts": {
+            "killed": 51,
+            "survived": 21,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 70.83333333333333,
+          "upper": 70.83333333333333,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc307_g.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc308_a.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 81.9672131147541,
+          "basis": "exact",
+          "counts": {
+            "killed": 50,
+            "survived": 11,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 81.9672131147541,
+          "upper": 81.9672131147541,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc314_e.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 71.95121951219512,
+          "basis": "exact",
+          "counts": {
+            "killed": 59,
+            "survived": 23,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 71.95121951219512,
+          "upper": 71.95121951219512,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc315_f.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 63.265306122448976,
+          "basis": "exact",
+          "counts": {
+            "killed": 62,
+            "survived": 36,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 63.265306122448976,
+          "upper": 63.265306122448976,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc321_d.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc323_a.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 87.5,
+          "basis": "exact",
+          "counts": {
+            "killed": 7,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 87.5,
+          "upper": 87.5,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc323_b.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 85.71428571428571,
+          "basis": "exact",
+          "counts": {
+            "killed": 36,
+            "survived": 6,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 85.71428571428571,
+          "upper": 85.71428571428571,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc333_g.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 41.666666666666664,
+          "basis": "exact",
+          "counts": {
+            "killed": 5,
+            "survived": 7,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 41.666666666666664,
+          "upper": 41.666666666666664,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc338_f.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 72.36842105263158,
+          "basis": "exact",
+          "counts": {
+            "killed": 55,
+            "survived": 21,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 72.36842105263158,
+          "upper": 72.36842105263158,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc341_d.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc349_d.py",
+          "target": "solve",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc355_c.py",
+          "target": "solve",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 82.52427184466019,
+          "basis": "exact",
+          "counts": {
+            "killed": 85,
+            "survived": 18,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 82.52427184466019,
+          "upper": 82.52427184466019,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 29,
+      "old": {
+        "average": 45.15171414454902,
+        "scored": 18,
+        "functions": 29
+      },
+      "conservative": {
+        "average": 45.15171414454902,
+        "functions": 29,
+        "excluded": 0,
+        "scored": 18
+      },
+      "upper": {
+        "average": 45.15171414454902,
+        "functions": 29,
+        "excluded": 0,
+        "scored": 18
+      },
+      "bounded": false
+    },
+    {
+      "manifest": "x28_condef/ours/condef_c/lab1128_2026_11_28_04_46/batch_manifest.json",
+      "methods": [
+        "v2"
+      ],
+      "functions": [
+        {
+          "file": "condef/clean/cd_abc225_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 82.3529411764706,
+          "basis": "bounded",
+          "counts": {
+            "killed": 42,
+            "survived": 9,
+            "executed": 51,
+            "unknown": 0
+          },
+          "conservative": 82.3529411764706,
+          "upper": 82.3529411764706,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc234_b.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 85.71428571428571,
+          "basis": "bounded",
+          "counts": {
+            "killed": 12,
+            "survived": 2,
+            "executed": 14,
+            "unknown": 0
+          },
+          "conservative": 85.71428571428571,
+          "upper": 85.71428571428571,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc236_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc243_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 44,
+            "survived": 21,
+            "executed": 66,
+            "unknown": 1
+          },
+          "conservative": 66.66666666666667,
+          "upper": 68.18181818181819,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc245_f.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 85.18518518518519,
+          "basis": "bounded",
+          "counts": {
+            "killed": 46,
+            "survived": 8,
+            "executed": 54,
+            "unknown": 0
+          },
+          "conservative": 85.18518518518519,
+          "upper": 85.18518518518519,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc246_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 94.44444444444444,
+          "basis": "bounded",
+          "counts": {
+            "killed": 17,
+            "survived": 1,
+            "executed": 18,
+            "unknown": 0
+          },
+          "conservative": 94.44444444444444,
+          "upper": 94.44444444444444,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc250_b.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc251_g.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc261_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "executed": 6,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc266_g.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc267_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 94,
+            "survived": 10,
+            "executed": 104,
+            "unknown": 0
+          },
+          "conservative": 90.38461538461539,
+          "upper": 90.38461538461539,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc274_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 47,
+            "survived": 3,
+            "executed": 54,
+            "unknown": 4
+          },
+          "conservative": 87.03703703703704,
+          "upper": 94.44444444444444,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc275_f.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc277_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "executed": 6,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc286_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 52,
+            "survived": 0,
+            "executed": 52,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc300_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 77,
+            "survived": 1,
+            "executed": 80,
+            "unknown": 2
+          },
+          "conservative": 96.25,
+          "upper": 98.75,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc302_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc307_g.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 82,
+            "survived": 14,
+            "executed": 96,
+            "unknown": 0
+          },
+          "conservative": 85.41666666666667,
+          "upper": 85.41666666666667,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc308_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 85.24590163934427,
+          "basis": "bounded",
+          "counts": {
+            "killed": 52,
+            "survived": 9,
+            "executed": 61,
+            "unknown": 0
+          },
+          "conservative": 85.24590163934427,
+          "upper": 85.24590163934427,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc314_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc315_f.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 65.3061224489796,
+          "basis": "bounded",
+          "counts": {
+            "killed": 64,
+            "survived": 34,
+            "executed": 98,
+            "unknown": 0
+          },
+          "conservative": 65.3061224489796,
+          "upper": 65.3061224489796,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc321_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 39,
+            "survived": 6,
+            "executed": 58,
+            "unknown": 13
+          },
+          "conservative": 67.24137931034483,
+          "upper": 89.65517241379311,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc323_a.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc323_b.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 69.04761904761905,
+          "basis": "bounded",
+          "counts": {
+            "killed": 29,
+            "survived": 13,
+            "executed": 42,
+            "unknown": 0
+          },
+          "conservative": 69.04761904761905,
+          "upper": 69.04761904761905,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc333_g.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc338_f.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 80.26315789473684,
+          "basis": "bounded",
+          "counts": {
+            "killed": 61,
+            "survived": 15,
+            "executed": 76,
+            "unknown": 0
+          },
+          "conservative": 80.26315789473684,
+          "upper": 80.26315789473684,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc341_d.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 0,
+          "basis": "bounded",
+          "counts": {
+            "killed": 0,
+            "survived": 72,
+            "executed": 72,
+            "unknown": 0
+          },
+          "conservative": 0.0,
+          "upper": 0.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc349_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "condef/clean/cd_abc355_c.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 68.93203883495146,
+          "basis": "bounded",
+          "counts": {
+            "killed": 71,
+            "survived": 32,
+            "executed": 103,
+            "unknown": 0
+          },
+          "conservative": 68.93203883495146,
+          "upper": 68.93203883495146,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 29,
+      "old": {
+        "average": 35.051437806414384,
+        "scored": 13,
+        "functions": 29
+      },
+      "conservative": {
+        "average": 52.05131246383958,
+        "functions": 29,
+        "excluded": 0,
+        "scored": 19
+      },
+      "upper": {
+        "average": 53.21808322335707,
+        "functions": 29,
+        "excluded": 0,
+        "scored": 19
+      },
+      "bounded": true
+    },
+    {
+      "manifest": "x28_condef/plain/condef_c/batch_manifest.json",
+      "methods": [
+        "plain"
+      ],
+      "functions": [
+        {
+          "file": "cd_abc225_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 88.23529411764706,
+          "basis": "exact",
+          "counts": {
+            "killed": 45,
+            "survived": 6,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 88.23529411764706,
+          "upper": 88.23529411764706,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc234_b.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 85.71428571428571,
+          "basis": "exact",
+          "counts": {
+            "killed": 12,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 85.71428571428571,
+          "upper": 85.71428571428571,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc236_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc243_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc245_f.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc246_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 72.22222222222223,
+          "basis": "exact",
+          "counts": {
+            "killed": 13,
+            "survived": 5,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 72.22222222222223,
+          "upper": 72.22222222222223,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc250_b.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc251_g.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc261_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 100.0,
+          "basis": "exact",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc266_g.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc267_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc274_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc275_f.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc277_a.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc286_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 100.0,
+          "basis": "exact",
+          "counts": {
+            "killed": 52,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc300_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc302_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc307_g.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc308_a.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 96.72131147540983,
+          "basis": "exact",
+          "counts": {
+            "killed": 59,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 96.72131147540983,
+          "upper": 96.72131147540983,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc314_e.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc315_f.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc321_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 47,
+            "survived": 2,
+            "timeout": 14,
+            "error": 0,
+            "notRun": 25
+          },
+          "incomplete": true,
+          "conservative": 96.82539682539682,
+          "upper": 96.82539682539682,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc323_a.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc323_b.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc333_g.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc338_f.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc341_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc349_d.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "cd_abc355_c.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 29,
+      "old": {
+        "average": 18.72045219067465,
+        "scored": 6,
+        "functions": 29
+      },
+      "conservative": {
+        "average": 22.059258977757302,
+        "functions": 29,
+        "excluded": 0,
+        "scored": 7
+      },
+      "upper": {
+        "average": 22.059258977757302,
+        "functions": 29,
+        "excluded": 0,
+        "scored": 7
+      },
+      "bounded": false
+    },
+    {
+      "manifest": "x28_hefix/ast/hefix_c/lab1128_2026_11_28_20_18/batch_manifest.json",
+      "methods": [
+        "v1"
+      ],
+      "functions": [
+        {
+          "file": "hefix/clean/he_003_below_zero.py",
+          "target": "below_zero",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 92.85714285714286,
+          "basis": "exact",
+          "counts": {
+            "killed": 13,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 92.85714285714286,
+          "upper": 92.85714285714286,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_007_filter_by_substring.py",
+          "target": "filter_by_substring",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 1,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_011_string_xor.py",
+          "target": "string_xor",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": true,
+          "excludedUpper": true
+        },
+        {
+          "file": "hefix/clean/he_014_all_prefixes.py",
+          "target": "all_prefixes",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 8,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_022_filter_integers.py",
+          "target": "filter_integers",
+          "terminalStatus": "no-mutation-candidates",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": true,
+          "excludedUpper": true
+        },
+        {
+          "file": "hefix/clean/he_024_largest_divisor.py",
+          "target": "largest_divisor",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 92.3076923076923,
+          "basis": "exact",
+          "counts": {
+            "killed": 12,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 92.3076923076923,
+          "upper": 92.3076923076923,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_029_filter_by_prefix.py",
+          "target": "filter_by_prefix",
+          "terminalStatus": "no-mutation-candidates",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": true,
+          "excludedUpper": true
+        },
+        {
+          "file": "hefix/clean/he_031_is_prime.py",
+          "target": "is_prime",
+          "terminalStatus": "execution-passed-review-incomplete",
+          "method": "v1",
+          "oldScore": 75,
+          "basis": "exact",
+          "counts": {
+            "killed": 24,
+            "survived": 8,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 75.0,
+          "upper": 75.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_033_sort_third.py",
+          "target": "sort_third",
+          "terminalStatus": "no-mutation-candidates",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": true,
+          "excludedUpper": true
+        },
+        {
+          "file": "hefix/clean/he_036_fizz_buzz.py",
+          "target": "fizz_buzz",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 90.9090909090909,
+          "basis": "exact",
+          "counts": {
+            "killed": 30,
+            "survived": 3,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 90.9090909090909,
+          "upper": 90.9090909090909,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_039_prime_fib.py",
+          "target": "prime_fib",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_042_incr_list.py",
+          "target": "incr_list",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_046_fib4.py",
+          "target": "fib4",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 90.2439024390244,
+          "basis": "exact",
+          "counts": {
+            "killed": 37,
+            "survived": 4,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 90.2439024390244,
+          "upper": 90.2439024390244,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_048_is_palindrome.py",
+          "target": "is_palindrome",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 82.6086956521739,
+          "basis": "exact",
+          "counts": {
+            "killed": 19,
+            "survived": 4,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 82.6086956521739,
+          "upper": 82.6086956521739,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_049_modp.py",
+          "target": "modp",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 91.66666666666667,
+          "basis": "exact",
+          "counts": {
+            "killed": 11,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 91.66666666666667,
+          "upper": 91.66666666666667,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_057_monotonic.py",
+          "target": "monotonic",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 84.21052631578948,
+          "basis": "exact",
+          "counts": {
+            "killed": 16,
+            "survived": 3,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 84.21052631578948,
+          "upper": 84.21052631578948,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_058_common.py",
+          "target": "common",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 85.71428571428571,
+          "basis": "exact",
+          "counts": {
+            "killed": 6,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 85.71428571428571,
+          "upper": 85.71428571428571,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_059_largest_prime_factor.py",
+          "target": "largest_prime_factor",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 5,
+          "basis": "exact",
+          "counts": {
+            "killed": 1,
+            "survived": 19,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 5.0,
+          "upper": 5.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_068_pluck.py",
+          "target": "pluck",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 71.42857142857143,
+          "basis": "exact",
+          "counts": {
+            "killed": 10,
+            "survived": 4,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 71.42857142857143,
+          "upper": 71.42857142857143,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_080_is_happy.py",
+          "target": "is_happy",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 72.1311475409836,
+          "basis": "exact",
+          "counts": {
+            "killed": 44,
+            "survived": 17,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 72.1311475409836,
+          "upper": 72.1311475409836,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_085_add.py",
+          "target": "add",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 81.81818181818181,
+          "basis": "exact",
+          "counts": {
+            "killed": 9,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 81.81818181818181,
+          "upper": 81.81818181818181,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_086_anti_shuffle.py",
+          "target": "anti_shuffle",
+          "terminalStatus": "no-mutation-candidates",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": true,
+          "excludedUpper": true
+        },
+        {
+          "file": "hefix/clean/he_091_is_bored.py",
+          "target": "is_bored",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 80,
+          "basis": "exact",
+          "counts": {
+            "killed": 4,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 80.0,
+          "upper": 80.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_092_any_int.py",
+          "target": "any_int",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 55.55555555555556,
+          "basis": "exact",
+          "counts": {
+            "killed": 25,
+            "survived": 20,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 55.55555555555556,
+          "upper": 55.55555555555556,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_096_count_up_to.py",
+          "target": "count_up_to",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 89.47368421052632,
+          "basis": "exact",
+          "counts": {
+            "killed": 17,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 89.47368421052632,
+          "upper": 89.47368421052632,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_099_closest_integer.py",
+          "target": "closest_integer",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 51.282051282051285,
+          "basis": "exact",
+          "counts": {
+            "killed": 20,
+            "survived": 19,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 51.282051282051285,
+          "upper": 51.282051282051285,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_100_make_a_pile.py",
+          "target": "make_a_pile",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 12,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_105_by_length.py",
+          "target": "by_length",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 2,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_107_even_odd_palindrome.py",
+          "target": "even_odd_palindrome",
+          "terminalStatus": "execution-passed-review-incomplete",
+          "method": "v1",
+          "oldScore": 92.5,
+          "basis": "exact",
+          "counts": {
+            "killed": 37,
+            "survived": 3,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 92.5,
+          "upper": 92.5,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_108_count_nums.py",
+          "target": "count_nums",
+          "terminalStatus": "no-mutation-candidates",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": true,
+          "excludedUpper": true
+        },
+        {
+          "file": "hefix/clean/he_116_sort_array.py",
+          "target": "sort_array",
+          "terminalStatus": "no-mutation-candidates",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": true,
+          "excludedUpper": true
+        },
+        {
+          "file": "hefix/clean/he_118_get_closest_vowel.py",
+          "target": "get_closest_vowel",
+          "terminalStatus": "execution-passed-review-incomplete",
+          "method": "v1",
+          "oldScore": 75.75757575757575,
+          "basis": "exact",
+          "counts": {
+            "killed": 25,
+            "survived": 8,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 75.75757575757575,
+          "upper": 75.75757575757575,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_124_valid_date.py",
+          "target": "valid_date",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 51.351351351351354,
+          "basis": "exact",
+          "counts": {
+            "killed": 38,
+            "survived": 36,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 51.351351351351354,
+          "upper": 51.351351351351354,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_127_intersection.py",
+          "target": "intersection",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 81.81818181818181,
+          "basis": "exact",
+          "counts": {
+            "killed": 18,
+            "survived": 4,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 81.81818181818181,
+          "upper": 81.81818181818181,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_129_minpath.py",
+          "target": "minPath",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 53.125,
+          "basis": "exact",
+          "counts": {
+            "killed": 51,
+            "survived": 45,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 53.125,
+          "upper": 53.125,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_136_largest_smallest_integers.py",
+          "target": "largest_smallest_integers",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 4,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_141_file_name_check.py",
+          "target": "file_name_check",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 72.22222222222223,
+          "basis": "exact",
+          "counts": {
+            "killed": 26,
+            "survived": 10,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 72.22222222222223,
+          "upper": 72.22222222222223,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_156_int_to_mini_roman.py",
+          "target": "int_to_mini_roman",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_157_right_angle_triangle.py",
+          "target": "right_angle_triangle",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 77.27272727272727,
+          "basis": "exact",
+          "counts": {
+            "killed": 68,
+            "survived": 20,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 77.27272727272727,
+          "upper": 77.27272727272727,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_161_solve.py",
+          "target": "solve",
+          "terminalStatus": "execution-passed-review-incomplete",
+          "method": "v1",
+          "oldScore": 88.23529411764706,
+          "basis": "exact",
+          "counts": {
+            "killed": 15,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 88.23529411764706,
+          "upper": 88.23529411764706,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 40,
+      "old": {
+        "average": 62.112238680936045,
+        "scored": 31,
+        "functions": 33
+      },
+      "conservative": {
+        "average": 75.28756203749823,
+        "functions": 33,
+        "excluded": 7,
+        "scored": 31
+      },
+      "upper": {
+        "average": 75.28756203749823,
+        "functions": 33,
+        "excluded": 7,
+        "scored": 31
+      },
+      "bounded": false
+    },
+    {
+      "manifest": "x28_hefix/ours/hefix_c/lab1128_2026_11_28_17_05/batch_manifest.json",
+      "methods": [
+        "v2"
+      ],
+      "functions": [
+        {
+          "file": "hefix/clean/he_003_below_zero.py",
+          "target": "below_zero",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 14,
+            "survived": 0,
+            "executed": 14,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_007_filter_by_substring.py",
+          "target": "filter_by_substring",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 1,
+            "survived": 0,
+            "executed": 1,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_011_string_xor.py",
+          "target": "string_xor",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "executed": 0,
+            "unknown": 0
+          }
+        },
+        {
+          "file": "hefix/clean/he_014_all_prefixes.py",
+          "target": "all_prefixes",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 8,
+            "survived": 0,
+            "executed": 8,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_022_filter_integers.py",
+          "target": "filter_integers",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "executed": 0,
+            "unknown": 0
+          }
+        },
+        {
+          "file": "hefix/clean/he_024_largest_divisor.py",
+          "target": "largest_divisor",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 92.3076923076923,
+          "basis": "bounded",
+          "counts": {
+            "killed": 12,
+            "survived": 1,
+            "executed": 13,
+            "unknown": 0
+          },
+          "conservative": 92.3076923076923,
+          "upper": 92.3076923076923,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_029_filter_by_prefix.py",
+          "target": "filter_by_prefix",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "executed": 0,
+            "unknown": 0
+          }
+        },
+        {
+          "file": "hefix/clean/he_031_is_prime.py",
+          "target": "is_prime",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 27,
+            "survived": 4,
+            "executed": 32,
+            "unknown": 1
+          },
+          "conservative": 84.375,
+          "upper": 87.5,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_033_sort_third.py",
+          "target": "sort_third",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "executed": 0,
+            "unknown": 0
+          }
+        },
+        {
+          "file": "hefix/clean/he_036_fizz_buzz.py",
+          "target": "fizz_buzz",
+          "terminalStatus": "quality-passed",
+          "method": "v2",
+          "oldScore": 93.93939393939394,
+          "basis": "bounded",
+          "counts": {
+            "killed": 31,
+            "survived": 2,
+            "executed": 33,
+            "unknown": 0
+          },
+          "conservative": 93.93939393939394,
+          "upper": 93.93939393939394,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_039_prime_fib.py",
+          "target": "prime_fib",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_042_incr_list.py",
+          "target": "incr_list",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "executed": 6,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_046_fib4.py",
+          "target": "fib4",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 36,
+            "survived": 2,
+            "executed": 41,
+            "unknown": 3
+          },
+          "conservative": 87.8048780487805,
+          "upper": 95.1219512195122,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_048_is_palindrome.py",
+          "target": "is_palindrome",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 91.30434782608695,
+          "basis": "bounded",
+          "counts": {
+            "killed": 21,
+            "survived": 2,
+            "executed": 23,
+            "unknown": 0
+          },
+          "conservative": 91.30434782608695,
+          "upper": 91.30434782608695,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_049_modp.py",
+          "target": "modp",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 8,
+            "survived": 0,
+            "executed": 12,
+            "unknown": 4
+          },
+          "conservative": 66.66666666666667,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_057_monotonic.py",
+          "target": "monotonic",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 19,
+            "survived": 0,
+            "executed": 19,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_058_common.py",
+          "target": "common",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 7,
+            "survived": 0,
+            "executed": 7,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_059_largest_prime_factor.py",
+          "target": "largest_prime_factor",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 16,
+            "survived": 1,
+            "executed": 20,
+            "unknown": 3
+          },
+          "conservative": 80.0,
+          "upper": 95.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_068_pluck.py",
+          "target": "pluck",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 71.42857142857143,
+          "basis": "bounded",
+          "counts": {
+            "killed": 10,
+            "survived": 4,
+            "executed": 14,
+            "unknown": 0
+          },
+          "conservative": 71.42857142857143,
+          "upper": 71.42857142857143,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_080_is_happy.py",
+          "target": "is_happy",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 90.1639344262295,
+          "basis": "bounded",
+          "counts": {
+            "killed": 55,
+            "survived": 6,
+            "executed": 61,
+            "unknown": 0
+          },
+          "conservative": 90.1639344262295,
+          "upper": 90.1639344262295,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_085_add.py",
+          "target": "add",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 90.9090909090909,
+          "basis": "bounded",
+          "counts": {
+            "killed": 10,
+            "survived": 1,
+            "executed": 11,
+            "unknown": 0
+          },
+          "conservative": 90.9090909090909,
+          "upper": 90.9090909090909,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_086_anti_shuffle.py",
+          "target": "anti_shuffle",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "executed": 0,
+            "unknown": 0
+          }
+        },
+        {
+          "file": "hefix/clean/he_091_is_bored.py",
+          "target": "is_bored",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 5,
+            "survived": 0,
+            "executed": 5,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_092_any_int.py",
+          "target": "any_int",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 73.33333333333333,
+          "basis": "bounded",
+          "counts": {
+            "killed": 33,
+            "survived": 12,
+            "executed": 45,
+            "unknown": 0
+          },
+          "conservative": 73.33333333333333,
+          "upper": 73.33333333333333,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_096_count_up_to.py",
+          "target": "count_up_to",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 89.47368421052632,
+          "basis": "bounded",
+          "counts": {
+            "killed": 17,
+            "survived": 2,
+            "executed": 19,
+            "unknown": 0
+          },
+          "conservative": 89.47368421052632,
+          "upper": 89.47368421052632,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_099_closest_integer.py",
+          "target": "closest_integer",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 32,
+            "survived": 5,
+            "executed": 39,
+            "unknown": 2
+          },
+          "conservative": 82.05128205128206,
+          "upper": 87.17948717948718,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_100_make_a_pile.py",
+          "target": "make_a_pile",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_105_by_length.py",
+          "target": "by_length",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 2,
+            "survived": 0,
+            "executed": 2,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_107_even_odd_palindrome.py",
+          "target": "even_odd_palindrome",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 92.5,
+          "basis": "bounded",
+          "counts": {
+            "killed": 37,
+            "survived": 3,
+            "executed": 40,
+            "unknown": 0
+          },
+          "conservative": 92.5,
+          "upper": 92.5,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_108_count_nums.py",
+          "target": "count_nums",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "executed": 0,
+            "unknown": 0
+          }
+        },
+        {
+          "file": "hefix/clean/he_116_sort_array.py",
+          "target": "sort_array",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "executed": 0,
+            "unknown": 0
+          }
+        },
+        {
+          "file": "hefix/clean/he_118_get_closest_vowel.py",
+          "target": "get_closest_vowel",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_124_valid_date.py",
+          "target": "valid_date",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 63.513513513513516,
+          "basis": "bounded",
+          "counts": {
+            "killed": 47,
+            "survived": 27,
+            "executed": 74,
+            "unknown": 0
+          },
+          "conservative": 63.513513513513516,
+          "upper": 63.513513513513516,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_127_intersection.py",
+          "target": "intersection",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 90.9090909090909,
+          "basis": "bounded",
+          "counts": {
+            "killed": 20,
+            "survived": 2,
+            "executed": 22,
+            "unknown": 0
+          },
+          "conservative": 90.9090909090909,
+          "upper": 90.9090909090909,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_129_minpath.py",
+          "target": "minPath",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 77.08333333333333,
+          "basis": "bounded",
+          "counts": {
+            "killed": 74,
+            "survived": 22,
+            "executed": 96,
+            "unknown": 0
+          },
+          "conservative": 77.08333333333333,
+          "upper": 77.08333333333333,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_136_largest_smallest_integers.py",
+          "target": "largest_smallest_integers",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 4,
+            "survived": 0,
+            "executed": 4,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_141_file_name_check.py",
+          "target": "file_name_check",
+          "terminalStatus": "quality-passed",
+          "method": "v2",
+          "oldScore": 94.44444444444444,
+          "basis": "bounded",
+          "counts": {
+            "killed": 34,
+            "survived": 2,
+            "executed": 36,
+            "unknown": 0
+          },
+          "conservative": 94.44444444444444,
+          "upper": 94.44444444444444,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_156_int_to_mini_roman.py",
+          "target": "int_to_mini_roman",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_157_right_angle_triangle.py",
+          "target": "right_angle_triangle",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 77.27272727272727,
+          "basis": "bounded",
+          "counts": {
+            "killed": 68,
+            "survived": 20,
+            "executed": 88,
+            "unknown": 0
+          },
+          "conservative": 77.27272727272727,
+          "upper": 77.27272727272727,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "hefix/clean/he_161_solve.py",
+          "target": "solve",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 88.23529411764706,
+          "basis": "bounded",
+          "counts": {
+            "killed": 15,
+            "survived": 2,
+            "executed": 17,
+            "unknown": 0
+          },
+          "conservative": 88.23529411764706,
+          "upper": 88.23529411764706,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 40,
+      "old": {
+        "average": 54.42046129929203,
+        "scored": 24,
+        "functions": 40
+      },
+      "conservative": {
+        "average": 64.44290696846026,
+        "functions": 40,
+        "excluded": 0,
+        "scored": 29
+      },
+      "upper": {
+        "average": 80.04908758699031,
+        "functions": 33,
+        "excluded": 7,
+        "scored": 29
+      },
+      "bounded": true
+    },
+    {
+      "manifest": "x28_hefix/plain/hefix_c/batch_manifest.json",
+      "methods": [
+        "plain"
+      ],
+      "functions": [
+        {
+          "file": "he_003_below_zero.py",
+          "target": "below_zero",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 92.85714285714286,
+          "basis": "exact",
+          "counts": {
+            "killed": 13,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 92.85714285714286,
+          "upper": 92.85714285714286,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_007_filter_by_substring.py",
+          "target": "filter_by_substring",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 100.0,
+          "basis": "exact",
+          "counts": {
+            "killed": 1,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_011_string_xor.py",
+          "target": "string_xor",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_014_all_prefixes.py",
+          "target": "all_prefixes",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 100.0,
+          "basis": "exact",
+          "counts": {
+            "killed": 8,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_022_filter_integers.py",
+          "target": "filter_integers",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          }
+        },
+        {
+          "file": "he_024_largest_divisor.py",
+          "target": "largest_divisor",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_029_filter_by_prefix.py",
+          "target": "filter_by_prefix",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          }
+        },
+        {
+          "file": "he_031_is_prime.py",
+          "target": "is_prime",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_033_sort_third.py",
+          "target": "sort_third",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_036_fizz_buzz.py",
+          "target": "fizz_buzz",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_039_prime_fib.py",
+          "target": "prime_fib",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_042_incr_list.py",
+          "target": "incr_list",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 100.0,
+          "basis": "exact",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_046_fib4.py",
+          "target": "fib4",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_048_is_palindrome.py",
+          "target": "is_palindrome",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_049_modp.py",
+          "target": "modp",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_057_monotonic.py",
+          "target": "monotonic",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_058_common.py",
+          "target": "common",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_059_largest_prime_factor.py",
+          "target": "largest_prime_factor",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_068_pluck.py",
+          "target": "pluck",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_080_is_happy.py",
+          "target": "is_happy",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 95.08196721311475,
+          "basis": "exact",
+          "counts": {
+            "killed": 58,
+            "survived": 3,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 95.08196721311475,
+          "upper": 95.08196721311475,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_085_add.py",
+          "target": "add",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_086_anti_shuffle.py",
+          "target": "anti_shuffle",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_091_is_bored.py",
+          "target": "is_bored",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_092_any_int.py",
+          "target": "any_int",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_096_count_up_to.py",
+          "target": "count_up_to",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_099_closest_integer.py",
+          "target": "closest_integer",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_100_make_a_pile.py",
+          "target": "make_a_pile",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_105_by_length.py",
+          "target": "by_length",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_107_even_odd_palindrome.py",
+          "target": "even_odd_palindrome",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_108_count_nums.py",
+          "target": "count_nums",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_116_sort_array.py",
+          "target": "sort_array",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_118_get_closest_vowel.py",
+          "target": "get_closest_vowel",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_124_valid_date.py",
+          "target": "valid_date",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_127_intersection.py",
+          "target": "intersection",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_129_minpath.py",
+          "target": "minPath",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_136_largest_smallest_integers.py",
+          "target": "largest_smallest_integers",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 100.0,
+          "basis": "exact",
+          "counts": {
+            "killed": 4,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_141_file_name_check.py",
+          "target": "file_name_check",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 94.44444444444444,
+          "basis": "exact",
+          "counts": {
+            "killed": 34,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 94.44444444444444,
+          "upper": 94.44444444444444,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_156_int_to_mini_roman.py",
+          "target": "int_to_mini_roman",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_157_right_angle_triangle.py",
+          "target": "right_angle_triangle",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "he_161_solve.py",
+          "target": "solve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 40,
+      "old": {
+        "average": 17.05958886286755,
+        "scored": 7,
+        "functions": 40
+      },
+      "conservative": {
+        "average": 17.05958886286755,
+        "functions": 40,
+        "excluded": 0,
+        "scored": 7
+      },
+      "upper": {
+        "average": 17.95746196091321,
+        "functions": 38,
+        "excluded": 2,
+        "scored": 7
+      },
+      "bounded": true
+    },
+    {
+      "manifest": "x28_quix/ast/quix_c/lab1128_2026_11_28_13_29/batch_manifest.json",
+      "methods": [
+        "v1"
+      ],
+      "functions": [
+        {
+          "file": "quix/clean/qb_bitcount.py",
+          "target": "bitcount",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 0,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 9,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 0.0,
+          "upper": 0.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_bucketsort.py",
+          "target": "bucketsort",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 15,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_find_first_in_sorted.py",
+          "target": "find_first_in_sorted",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_find_in_sorted.py",
+          "target": "find_in_sorted",
+          "terminalStatus": "no-mutation-candidates",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": true,
+          "excludedUpper": true
+        },
+        {
+          "file": "quix/clean/qb_flatten.py",
+          "target": "flatten",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 2,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_gcd.py",
+          "target": "gcd",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_get_factors.py",
+          "target": "get_factors",
+          "terminalStatus": "execution-passed-review-incomplete",
+          "method": "v1",
+          "oldScore": 18.181818181818183,
+          "basis": "exact",
+          "counts": {
+            "killed": 8,
+            "survived": 36,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 18.181818181818183,
+          "upper": 18.181818181818183,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_hanoi.py",
+          "target": "hanoi",
+          "terminalStatus": "execution-passed-review-incomplete",
+          "method": "v1",
+          "oldScore": 93.54838709677419,
+          "basis": "exact",
+          "counts": {
+            "killed": 29,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 93.54838709677419,
+          "upper": 93.54838709677419,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_is_valid_parenthesization.py",
+          "target": "is_valid_parenthesization",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 81.48148148148148,
+          "basis": "exact",
+          "counts": {
+            "killed": 22,
+            "survived": 5,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 81.48148148148148,
+          "upper": 81.48148148148148,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_kheapsort.py",
+          "target": "kheapsort",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 4,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_kth.py",
+          "target": "kth",
+          "terminalStatus": "stagnated",
+          "method": "v1",
+          "oldScore": 0,
+          "basis": "exact",
+          "counts": {
+            "killed": 0,
+            "survived": 38,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 0.0,
+          "upper": 0.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_lcs_length.py",
+          "target": "lcs_length",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 52,
+          "basis": "exact",
+          "counts": {
+            "killed": 13,
+            "survived": 12,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 52.0,
+          "upper": 52.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_lis.py",
+          "target": "lis",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 85.71428571428571,
+          "basis": "exact",
+          "counts": {
+            "killed": 36,
+            "survived": 6,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 85.71428571428571,
+          "upper": 85.71428571428571,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_longest_common_subsequence.py",
+          "target": "longest_common_subsequence",
+          "terminalStatus": "review-blocked",
+          "method": "v1",
+          "oldScore": 83.33333333333333,
+          "basis": "exact",
+          "counts": {
+            "killed": 25,
+            "survived": 5,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 83.33333333333333,
+          "upper": 83.33333333333333,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_max_sublist_sum.py",
+          "target": "max_sublist_sum",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_mergesort.py",
+          "target": "mergesort",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 17,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_next_palindrome.py",
+          "target": "next_palindrome",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 53.164556962025316,
+          "basis": "exact",
+          "counts": {
+            "killed": 42,
+            "survived": 37,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 53.164556962025316,
+          "upper": 53.164556962025316,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_next_permutation.py",
+          "target": "next_permutation",
+          "terminalStatus": "review-blocked",
+          "method": "v1",
+          "oldScore": 83.33333333333333,
+          "basis": "exact",
+          "counts": {
+            "killed": 40,
+            "survived": 8,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 83.33333333333333,
+          "upper": 83.33333333333333,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_pascal.py",
+          "target": "pascal",
+          "terminalStatus": "execution-passed-review-incomplete",
+          "method": "v1",
+          "oldScore": 95,
+          "basis": "exact",
+          "counts": {
+            "killed": 38,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 95.0,
+          "upper": 95.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_possible_change.py",
+          "target": "possible_change",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 96.29629629629629,
+          "basis": "exact",
+          "counts": {
+            "killed": 26,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 96.29629629629629,
+          "upper": 96.29629629629629,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_powerset.py",
+          "target": "powerset",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 14,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_quicksort.py",
+          "target": "quicksort",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 90,
+          "basis": "exact",
+          "counts": {
+            "killed": 27,
+            "survived": 3,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 90.0,
+          "upper": 90.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_rpn_eval.py",
+          "target": "rpn_eval",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 100,
+          "basis": "exact",
+          "counts": {
+            "killed": 2,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_shunting_yard.py",
+          "target": "shunting_yard",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 70,
+          "basis": "exact",
+          "counts": {
+            "killed": 7,
+            "survived": 3,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 70.0,
+          "upper": 70.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_sieve.py",
+          "target": "sieve",
+          "terminalStatus": "passed",
+          "method": "v1",
+          "oldScore": 94.73684210526316,
+          "basis": "exact",
+          "counts": {
+            "killed": 18,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 94.73684210526316,
+          "upper": 94.73684210526316,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_subsequences.py",
+          "target": "subsequences",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": 97.29729729729729,
+          "basis": "exact",
+          "counts": {
+            "killed": 36,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 97.29729729729729,
+          "upper": 97.29729729729729,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_to_base.py",
+          "target": "to_base",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_wrap.py",
+          "target": "wrap",
+          "terminalStatus": "retained-after-failure",
+          "method": "v1",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 28,
+      "old": {
+        "average": 64.07455827863959,
+        "scored": 23,
+        "functions": 27
+      },
+      "conservative": {
+        "average": 66.44769006673735,
+        "functions": 27,
+        "excluded": 1,
+        "scored": 23
+      },
+      "upper": {
+        "average": 66.44769006673735,
+        "functions": 27,
+        "excluded": 1,
+        "scored": 23
+      },
+      "bounded": false
+    },
+    {
+      "manifest": "x28_quix/ours/quix_c/lab1128_2026_11_28_11_23/batch_manifest.json",
+      "methods": [
+        "v2"
+      ],
+      "functions": [
+        {
+          "file": "quix/clean/qb_bitcount.py",
+          "target": "bitcount",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_bucketsort.py",
+          "target": "bucketsort",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 15,
+            "survived": 0,
+            "executed": 15,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_find_first_in_sorted.py",
+          "target": "find_first_in_sorted",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 39,
+            "survived": 3,
+            "executed": 55,
+            "unknown": 13
+          },
+          "conservative": 70.9090909090909,
+          "upper": 94.54545454545455,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_find_in_sorted.py",
+          "target": "find_in_sorted",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "executed": 0,
+            "unknown": 0
+          }
+        },
+        {
+          "file": "quix/clean/qb_flatten.py",
+          "target": "flatten",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 1,
+            "survived": 0,
+            "executed": 2,
+            "unknown": 1
+          },
+          "conservative": 50.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_gcd.py",
+          "target": "gcd",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 11,
+            "survived": 0,
+            "executed": 13,
+            "unknown": 2
+          },
+          "conservative": 84.61538461538461,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_get_factors.py",
+          "target": "get_factors",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 95.45454545454545,
+          "basis": "bounded",
+          "counts": {
+            "killed": 42,
+            "survived": 2,
+            "executed": 44,
+            "unknown": 0
+          },
+          "conservative": 95.45454545454545,
+          "upper": 95.45454545454545,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_hanoi.py",
+          "target": "hanoi",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 30,
+            "survived": 0,
+            "executed": 31,
+            "unknown": 1
+          },
+          "conservative": 96.7741935483871,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_is_valid_parenthesization.py",
+          "target": "is_valid_parenthesization",
+          "terminalStatus": "quality-passed",
+          "method": "v2",
+          "oldScore": 96.29629629629629,
+          "basis": "bounded",
+          "counts": {
+            "killed": 26,
+            "survived": 1,
+            "executed": 27,
+            "unknown": 0
+          },
+          "conservative": 96.29629629629629,
+          "upper": 96.29629629629629,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_kheapsort.py",
+          "target": "kheapsort",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 4,
+            "survived": 0,
+            "executed": 4,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_kth.py",
+          "target": "kth",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 97.36842105263158,
+          "basis": "bounded",
+          "counts": {
+            "killed": 37,
+            "survived": 1,
+            "executed": 38,
+            "unknown": 0
+          },
+          "conservative": 97.36842105263158,
+          "upper": 97.36842105263158,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_lcs_length.py",
+          "target": "lcs_length",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 25,
+            "survived": 0,
+            "executed": 25,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_lis.py",
+          "target": "lis",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 80.95238095238095,
+          "basis": "bounded",
+          "counts": {
+            "killed": 34,
+            "survived": 8,
+            "executed": 42,
+            "unknown": 0
+          },
+          "conservative": 80.95238095238095,
+          "upper": 80.95238095238095,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_longest_common_subsequence.py",
+          "target": "longest_common_subsequence",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "bounded",
+          "counts": {
+            "killed": 27,
+            "survived": 2,
+            "executed": 30,
+            "unknown": 1
+          },
+          "conservative": 90.0,
+          "upper": 93.33333333333333,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_max_sublist_sum.py",
+          "target": "max_sublist_sum",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 6,
+            "survived": 0,
+            "executed": 6,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_mergesort.py",
+          "target": "mergesort",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 17,
+            "survived": 0,
+            "executed": 17,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_next_palindrome.py",
+          "target": "next_palindrome",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 69.62025316455696,
+          "basis": "bounded",
+          "counts": {
+            "killed": 55,
+            "survived": 24,
+            "executed": 79,
+            "unknown": 0
+          },
+          "conservative": 69.62025316455696,
+          "upper": 69.62025316455696,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_next_permutation.py",
+          "target": "next_permutation",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 91.66666666666667,
+          "basis": "bounded",
+          "counts": {
+            "killed": 44,
+            "survived": 4,
+            "executed": 48,
+            "unknown": 0
+          },
+          "conservative": 91.66666666666667,
+          "upper": 91.66666666666667,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_pascal.py",
+          "target": "pascal",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 95,
+          "basis": "bounded",
+          "counts": {
+            "killed": 38,
+            "survived": 2,
+            "executed": 40,
+            "unknown": 0
+          },
+          "conservative": 95.0,
+          "upper": 95.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_possible_change.py",
+          "target": "possible_change",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 96.29629629629629,
+          "basis": "bounded",
+          "counts": {
+            "killed": 26,
+            "survived": 1,
+            "executed": 27,
+            "unknown": 0
+          },
+          "conservative": 96.29629629629629,
+          "upper": 96.29629629629629,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_powerset.py",
+          "target": "powerset",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 14,
+            "survived": 0,
+            "executed": 14,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_quicksort.py",
+          "target": "quicksort",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 96.66666666666667,
+          "basis": "bounded",
+          "counts": {
+            "killed": 29,
+            "survived": 1,
+            "executed": 30,
+            "unknown": 0
+          },
+          "conservative": 96.66666666666667,
+          "upper": 96.66666666666667,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_rpn_eval.py",
+          "target": "rpn_eval",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 2,
+            "survived": 0,
+            "executed": 2,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_shunting_yard.py",
+          "target": "shunting_yard",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 10,
+            "survived": 0,
+            "executed": 10,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_sieve.py",
+          "target": "sieve",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_subsequences.py",
+          "target": "subsequences",
+          "terminalStatus": "usable",
+          "method": "v2",
+          "oldScore": 100,
+          "basis": "bounded",
+          "counts": {
+            "killed": 37,
+            "survived": 0,
+            "executed": 37,
+            "unknown": 0
+          },
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_to_base.py",
+          "target": "to_base",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "quix/clean/qb_wrap.py",
+          "target": "wrap",
+          "terminalStatus": "failed",
+          "method": "v2",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 28,
+      "old": {
+        "average": 61.404340233930036,
+        "scored": 18,
+        "functions": 28
+      },
+      "conservative": {
+        "average": 75.41500698653228,
+        "functions": 28,
+        "excluded": 0,
+        "scored": 23
+      },
+      "upper": {
+        "average": 81.74815979366032,
+        "functions": 27,
+        "excluded": 1,
+        "scored": 23
+      },
+      "bounded": true
+    },
+    {
+      "manifest": "x28_quix/plain/quix_c/batch_manifest.json",
+      "methods": [
+        "plain"
+      ],
+      "functions": [
+        {
+          "file": "qb_bitcount.py",
+          "target": "bitcount",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_bucketsort.py",
+          "target": "bucketsort",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_find_first_in_sorted.py",
+          "target": "find_first_in_sorted",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 40,
+            "survived": 3,
+            "timeout": 12,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 94.54545454545455,
+          "upper": 94.54545454545455,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_find_in_sorted.py",
+          "target": "find_in_sorted",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "ambiguous-zero-executed",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": true,
+          "counts": {
+            "killed": 0,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          }
+        },
+        {
+          "file": "qb_flatten.py",
+          "target": "flatten",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_gcd.py",
+          "target": "gcd",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_get_factors.py",
+          "target": "get_factors",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_hanoi.py",
+          "target": "hanoi",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 96.7741935483871,
+          "basis": "exact",
+          "counts": {
+            "killed": 30,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 96.7741935483871,
+          "upper": 96.7741935483871,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_is_valid_parenthesization.py",
+          "target": "is_valid_parenthesization",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_kheapsort.py",
+          "target": "kheapsort",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_kth.py",
+          "target": "kth",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 97.36842105263158,
+          "basis": "exact",
+          "counts": {
+            "killed": 37,
+            "survived": 1,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 97.36842105263158,
+          "upper": 97.36842105263158,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_lcs_length.py",
+          "target": "lcs_length",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_lis.py",
+          "target": "lis",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_longest_common_subsequence.py",
+          "target": "longest_common_subsequence",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_max_sublist_sum.py",
+          "target": "max_sublist_sum",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_mergesort.py",
+          "target": "mergesort",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "exact",
+          "counts": {
+            "killed": 15,
+            "survived": 0,
+            "timeout": 2,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_next_palindrome.py",
+          "target": "next_palindrome",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_next_permutation.py",
+          "target": "next_permutation",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_pascal.py",
+          "target": "pascal",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 95.0,
+          "basis": "exact",
+          "counts": {
+            "killed": 38,
+            "survived": 2,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 95.0,
+          "upper": 95.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_possible_change.py",
+          "target": "possible_change",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_powerset.py",
+          "target": "powerset",
+          "terminalStatus": "usable",
+          "method": "plain",
+          "oldScore": 100.0,
+          "basis": "exact",
+          "counts": {
+            "killed": 14,
+            "survived": 0,
+            "timeout": 0,
+            "error": 0,
+            "notRun": 0
+          },
+          "incomplete": false,
+          "conservative": 100.0,
+          "upper": 100.0,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_quicksort.py",
+          "target": "quicksort",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_rpn_eval.py",
+          "target": "rpn_eval",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_shunting_yard.py",
+          "target": "shunting_yard",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_sieve.py",
+          "target": "sieve",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_subsequences.py",
+          "target": "subsequences",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_to_base.py",
+          "target": "to_base",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        },
+        {
+          "file": "qb_wrap.py",
+          "target": "wrap",
+          "terminalStatus": "failed",
+          "method": "plain",
+          "oldScore": null,
+          "basis": "no-mutation-result",
+          "conservative": null,
+          "upper": null,
+          "excludedConservative": false,
+          "excludedUpper": false
+        }
+      ],
+      "total": 28,
+      "old": {
+        "average": 13.897950521464953,
+        "scored": 4,
+        "functions": 28
+      },
+      "conservative": {
+        "average": 20.8460024695169,
+        "functions": 28,
+        "excluded": 0,
+        "scored": 6
+      },
+      "upper": {
+        "average": 21.618076635054564,
+        "functions": 27,
+        "excluded": 1,
+        "scored": 6
+      },
+      "bounded": true
+    }
+  ]
+}
