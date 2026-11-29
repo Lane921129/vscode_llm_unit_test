@@ -7,6 +7,8 @@ import { appendReadableTail, callText, oracleLabel, renderReadableHead, rowStatu
 import { renderReadableBatchReport, summarizeCaseTableTarget } from '../pipeline/readableBatchReport';
 import { CaseRow } from '../pipeline/caseTable/caseTable';
 import { BatchJournal } from '../pipeline/batchJournal';
+import { runCaseTablePipeline } from '../pipeline/caseTable/runCaseTablePipeline';
+import { resolvePythonExecutable } from '../utils/pythonTestEnvironment';
 
 const write = (file: string, value: unknown) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -143,4 +145,32 @@ test('an unwritable readable report and fallback preserve the completed batch an
         assert.equal(warnings.length, 1);
         assert.match(String(warnings[0][0]), /batch_summary\.md/);
     } finally { console.warn = warn; fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('known secrets are redacted before every function report disk write while execution records stay intact', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'readable-report-before-write-'));
+    const secret = 'opaque-before-write-' + 'credential'.repeat(6);
+    const file = path.join(root, 'sample.py');
+    fs.writeFileSync(file, 'def echo(value):\n    return value\n');
+    const disk = require('node:fs') as { writeFileSync: typeof fs.writeFileSync };
+    const original = disk.writeFileSync, writes: string[] = [];
+    try {
+        disk.writeFileSync = (...args: Parameters<typeof fs.writeFileSync>) => {
+            if (typeof args[0] === 'string' && path.basename(args[0]) === 'final_report.md') { writes.push(String(args[1])); }
+            original(...args);
+        };
+        const result = await runCaseTablePipeline({ filePath: file, funcName: 'echo', projectRoot: root,
+            outputPath: path.join(root, 'out'), sessionDate: 'privacy', knownSecrets: [secret],
+            pythonExecutable: resolvePythonExecutable(undefined, path.resolve(__dirname, '../..')),
+            caseTableReview: 'off', qualityAnalyst: 'off', specOracle: 'off', edgeVariants: 'off', bugPatterns: 'off',
+            specDrafts: 'off', confirmationQueue: 'off', log: () => undefined,
+            mutation: { engine: 'builtin', workers: 1, stageSeconds: 30 },
+            requestModel: async () => JSON.stringify({ scenario: 'Echo a string', category: 'normal',
+                args: `(${JSON.stringify(secret)},)`, kwargs: '{}', mocks: '', requirement: '' }) });
+        assert.equal(result.stage!.terminal, 'usable');
+        assert.ok(writes.length >= 2, 'observe both the initial report and its finalized version');
+        assert.ok(writes.every(content => !content.includes(secret)), 'never write plaintext and clean it up afterwards');
+        const table = JSON.parse(fs.readFileSync(path.join(result.directory, 'case_table.json'), 'utf8'));
+        assert.ok(table.rows[0].actual.value.includes(secret), 'presentation must not rewrite captured execution data');
+    } finally { disk.writeFileSync = original; fs.rmSync(root, { recursive: true, force: true }); }
 });

@@ -49,7 +49,7 @@ import { SpecMismatchSummary, writeSpecMismatchArtifacts } from './specMismatchR
 import { TestFocus } from '../testFocus';
 import { isRunnerDiagnostic } from './runnerFailure';
 import { ROW_RUN_DIRECTORY } from './artifactNames';
-import { redactCredentialStrings } from '../artifactSafety';
+import { redactCredentialStrings, redactReportText } from '../artifactSafety';
 import { createHash, randomUUID } from 'node:crypto';
 
 export type PipelineVersion = 'v1' | 'v2-case-table';
@@ -228,7 +228,8 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
         writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: state.rows, testFocus: failureTestFocus });
         writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : { exception },
             undefined, { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting),
-                ...(state.specFirst ? { specFirst: state.specFirst } : {}) }, { roleEvents: state.roleEvents, startedAt: state.startedAt });
+                ...(state.specFirst ? { specFirst: state.specFirst } : {}) },
+            { roleEvents: state.roleEvents, startedAt: state.startedAt, knownSecrets: options.knownSecrets });
         fs.appendFileSync(path.join(directory, 'final_report.md'),
             `\n- Failure stage: ${failureStage}\n- Failure category: ${category}\n`
                 + `- Failure: ${exception.message}\n- Exception class: ${exception.errorClass}\n`
@@ -581,7 +582,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         writeStageResult(directory, options.funcName, finalRows, stage, modelRequests, specOracleUsed, specMismatch!, testFocus, undefined,
             { spec: specDecider?.requestFailures ?? [], optional: [...optionalFailures, ...(patternDecider?.requestFailures ?? [])] },
             { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting), ...(specFirst ? { specFirst: specFirst.report } : {}) },
-            { roleEvents, startedAt: state.startedAt });
+            { roleEvents, startedAt: state.startedAt, knownSecrets: options.knownSecrets });
         writeBatchRecords(directory, options.filePath, options.funcName, roleEvents, { terminal: stage.terminal, reasonCode: stage.reasonCode,
             specMismatchCount: specMismatch!.specMismatchCount, qualityAssessment: stage.qualityAssessment, diagnostic: stage.mutation?.diagnostic, caseTableResult: {
                 mutationScore: stage.mutation?.score ?? null, lineCoveragePercent: stage.coverage?.available ? stage.coverage.linePercent : null,
@@ -729,7 +730,7 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
     specOracleUsed: boolean, specMismatch: SpecMismatchSummary, testFocus: TestFocus = 'full', diagnostic?: unknown,
     failures: { spec: OptionalModelFailureRecord[]; optional: OptionalModelFailureRecord[] } = { spec: [], optional: [] },
     requests: { byStep: ModelRequestsByStep; routing: OracleRouting; specFirst?: SpecFirstReport } = { byStep: emptyModelRequestSteps(), routing: 'suspicious-first' },
-    readable: { roleEvents?: CaseTableExecutionState['roleEvents']; startedAt?: number } = {}): void {
+    readable: { roleEvents?: CaseTableExecutionState['roleEvents']; startedAt?: number; knownSecrets?: readonly string[] } = {}): void {
     const specFailures = summarizeOptionalModelFailures(failures.spec);
     const optionalFailures = summarizeOptionalModelFailures(failures.optional);
     const codes = (summary: ReturnType<typeof summarizeOptionalModelFailures>) =>
@@ -792,7 +793,7 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
         ...rows.map(row => `| ${row.id} | ${row.category} | ${row.status}${row.reason ? ` (${row.reason})` : ''} | ${row.oracleStatus ?? '-'} | `
             + `${row.scenario.replace(/\|/g, '\\|')}${row.commentBased ? ' [comment-based / 註解依據]' : ''} |`)
     ];
-    fs.writeFileSync(path.join(directory, 'final_report.md'), lines.join('\n') + '\n', 'utf8');
+    fs.writeFileSync(path.join(directory, 'final_report.md'), redactReportText(lines.join('\n') + '\n', readable.knownSecrets), 'utf8');
 }
 
 function readAllRequirementsFiles(legacyFile: string | undefined, files: readonly string[] | undefined, projectRoot: string): { entries: RequirementEntry[]; resolvedFiles: string[] } {
