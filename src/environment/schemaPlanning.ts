@@ -173,32 +173,47 @@ export function mergeSchemaProposals(rules: ImportFixtureRule[], candidates: Sch
 }
 
 /** Parse source syntax in a separate tool; no target imports, SQL execution or database reads. */
+/** Same one-call guard as sqlite_schema_plan.py MAX_FILES. */
+export const SCHEMA_PLAN_MAX_FILES = 64;
+
 export async function planSqliteSchemas(root: string, python: string, sources: Source[], rules: ImportFixtureRule[], directory: string): Promise<SchemaPlan> {
     root = existingRealPath(root);
     verifySources(root, sources);
-    const result = await runSpawn(python, ['-B', pythonToolPath('sqliteSchemaPlan')], {
-        input: JSON.stringify({ root, files: sources.map(source => path.join(root, source.file)) }), timeout: 15000,
-        env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
-    });
-    throwIfExecutionCancelled();
-    let value: any;
-    try { value = result.code === 0 ? JSON.parse(result.stdout) : undefined; } catch { throw invalid(); }
-    if (value?.schemaVersion !== 'sqlite-schema-plan-v1' || !Array.isArray(value.sources) || value.sources.length !== sources.length
-        || !Array.isArray(value.candidates) || value.candidates.length > 256
-        || !Array.isArray(value.diagnostics) || value.diagnostics.length > 256) { throw invalid(); }
-    const seen = new Set<string>();
-    for (const item of value.sources) {
-        if (!keys(item, ['file', 'sourceHash']) || !sourceName(item.file) || seen.has(identity(item.file))
-            || !sources.some(source => identity(source.file) === identity(item.file) && source.sourceHash === item.sourceHash)) { throw invalid(); }
-        seen.add(identity(item.file));
+    // sqlite_schema_plan.py keeps its one-call guard of 64 files: plan sorted groups and merge (PR #30).
+    const ordered = sources.length <= SCHEMA_PLAN_MAX_FILES ? [...sources]
+        : [...sources].sort((left, right) => left.file < right.file ? -1 : left.file > right.file ? 1 : 0);
+    const diagnostics: SchemaDiagnostic[] = [], rawCandidates: unknown[] = [];
+    let schemaVersion = 'sqlite-schema-plan-v1';
+    for (let start = 0; start < ordered.length || start === 0; start += SCHEMA_PLAN_MAX_FILES) {
+        const group = ordered.slice(start, start + SCHEMA_PLAN_MAX_FILES);
+        const result = await runSpawn(python, ['-B', pythonToolPath('sqliteSchemaPlan')], {
+            input: JSON.stringify({ root, files: group.map(source => path.join(root, source.file)) }), timeout: 15000,
+            env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
+        });
+        throwIfExecutionCancelled();
+        let value: any;
+        try { value = result.code === 0 ? JSON.parse(result.stdout) : undefined; } catch { throw invalid(); }
+        if (value?.schemaVersion !== 'sqlite-schema-plan-v1' || !Array.isArray(value.sources) || value.sources.length !== group.length
+            || !Array.isArray(value.candidates) || value.candidates.length > 256
+            || !Array.isArray(value.diagnostics) || value.diagnostics.length > 256) { throw invalid(); }
+        schemaVersion = value.schemaVersion;
+        const seen = new Set<string>();
+        for (const item of value.sources) {
+            if (!keys(item, ['file', 'sourceHash']) || !sourceName(item.file) || seen.has(identity(item.file))
+                || !group.some(source => identity(source.file) === identity(item.file) && source.sourceHash === item.sourceHash)) { throw invalid(); }
+            seen.add(identity(item.file));
+        }
+        diagnostics.push(...value.diagnostics.map((item: any) => {
+            if (!keys(item, ['file', 'line', 'reason']) || !sourceName(item.file) || !sources.some(source => identity(source.file) === identity(item.file))
+                || typeof item.reason !== 'string' || !/^[a-z][a-z0-9-]{0,79}$/.test(item.reason)
+                || item.line !== undefined && !line(item.line)) { throw invalid(); }
+            return item;
+        }));
+        rawCandidates.push(...value.candidates);
+        if (!ordered.length) { break; }
     }
-    const diagnostics: SchemaDiagnostic[] = value.diagnostics.map((item: any) => {
-        if (!keys(item, ['file', 'line', 'reason']) || !sourceName(item.file) || !sources.some(source => identity(source.file) === identity(item.file))
-            || typeof item.reason !== 'string' || !/^[a-z][a-z0-9-]{0,79}$/.test(item.reason)
-            || item.line !== undefined && !line(item.line)) { throw invalid(); }
-        return item;
-    });
-    const merged = mergeSchemaProposals(rules, value.candidates.map((item: any) => readCandidate(item, sources)));
+    const value = { schemaVersion };
+    const merged = mergeSchemaProposals(rules, rawCandidates.map((item: any) => readCandidate(item, sources)));
     merged.diagnostics.unshift(...diagnostics);
     verifySources(root, sources);
     fs.writeFileSync(path.join(directory, 'schema_plan.json'), JSON.stringify({ schemaVersion: value.schemaVersion,

@@ -115,7 +115,7 @@ import { configuredPythonForResource, PythonEnvironmentController } from './envi
 import { ImportSetupController } from './environment/importSetupController';
 import { configureTestResources } from './environment/resourceSetupController';
 import { inspectProjectImports, ImportCheckTarget } from './environment/projectImportCheck';
-import { verifyInitializationSources } from './environment/initializationPlanning';
+import { INITIALIZATION_FILE_LIMIT, verifyInitializationSources } from './environment/initializationPlanning';
 import { ImportFixtureRule } from './pipeline/importFixtures';
 import { buildTargetIsolatedResourceContext, type IsolatedResourceSourceEvidence } from './prompts/isolatedResourceContext';
 import { readResourceSetupFailure } from './pipeline/resourceSetupFailure';
@@ -931,7 +931,11 @@ export function activate(context: vscode.ExtensionContext) {
                     }
                 } catch (error) {
                     if (!isExecutionCancelled()) {
-                        batch.fail(error instanceof AnalysisStageError ? error.stage : 'batch-error');
+                        const diagnostic = error instanceof AnalysisStageError ? error.diagnostic as { reasonCode?: unknown; fileCount?: unknown; maxFiles?: unknown } | undefined : undefined;
+                        batch.fail(error instanceof AnalysisStageError ? error.stage : 'batch-error',
+                            diagnostic?.reasonCode === INITIALIZATION_FILE_LIMIT
+                                ? { reasonCode: INITIALIZATION_FILE_LIMIT, fileCount: Number(diagnostic.fileCount), maxFiles: Number(diagnostic.maxFiles) }
+                                : undefined);
                     }
                     throw error;
                 } finally {

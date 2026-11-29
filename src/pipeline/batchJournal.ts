@@ -216,6 +216,12 @@ function verifyQualityPass(directory: string, sourcePath: string, target: string
 }
 
 /** Explicit inventory and completion; a report's mere existence is never a pass. */
+/** Batch-level stop reasons rendered as plain language (PR #30: initialization planning above the 64-file guard). */
+export interface BatchTerminalFailureReason { reasonCode: 'initialization-file-limit'; fileCount: number; maxFiles: number }
+export function batchFailureReasonText(reason: BatchTerminalFailureReason): string {
+    return localize('超過一次 {0} 個檔案的上限，共 {1} 個（已分組規劃，仍有一組連同匯入超過上限；目標未執行）', reason.maxFiles, reason.fileCount);
+}
+
 export class BatchJournal {
     private readonly id = randomUUID();
     private readonly startedAt = new Date().toISOString();
@@ -233,6 +239,7 @@ export class BatchJournal {
     private scope?: BatchScopeSelection;
     /** Stable batch-level stage when work stops before an individual target owns a report. */
     private terminalFailureStage?: string;
+    private terminalFailureReason?: BatchTerminalFailureReason;
     private readonly stopPolicy: StopPolicySettings;
     constructor(readonly directory: string, private readonly sourceRoot: string,
         private readonly identity: { model: string; buildTimestamp: string; python: string; validationMode?: VerificationMode;
@@ -278,10 +285,15 @@ export class BatchJournal {
         this.preflightEvents.push({ ...event, ...(report ? { report } : {}), at: new Date().toISOString() });
         this.save();
     }
-    fail(stage: string): void {
+    fail(stage: string, reason?: BatchTerminalFailureReason): void {
         // A batch report is an audit surface. Preserve a stable host-owned
         // stage, never arbitrary exception or provider text.
         this.terminalFailureStage = /^[a-z][a-z0-9-]{0,79}$/.test(stage) ? stage : 'batch-error';
+        // Only known reason codes with integer counts; the sentence is rendered here, never copied from an error.
+        if (reason?.reasonCode === 'initialization-file-limit' && Number.isSafeInteger(reason.fileCount)
+            && Number.isSafeInteger(reason.maxFiles)) {
+            this.terminalFailureReason = { reasonCode: reason.reasonCode, fileCount: reason.fileCount, maxFiles: reason.maxFiles };
+        }
         this.save();
     }
     /** A source rejected before generation has a known terminal outcome, not a missing report or test pass. */
@@ -528,6 +540,8 @@ export class BatchJournal {
             model: this.identity.model, buildTimestamp: this.identity.buildTimestamp,
             pythonExecutable: this.identity.python, roleContracts: ROLE_CONTRACT_VERSIONS,
             ...(this.terminalFailureStage ? { terminalFailureStage: this.terminalFailureStage } : {}),
+            ...(this.terminalFailureReason ? { terminalFailureReason: { ...this.terminalFailureReason,
+                message: batchFailureReasonText(this.terminalFailureReason) } } : {}),
             ...(this.scope ? { scope: this.scope } : {}),
             discoveredFiles: this.files, discoveryFailures: this.discoveryFailures,
             expectedTargets: this.targets.length, finishedTargets: this.targets.filter(t => t.state === 'finished').length,
@@ -544,6 +558,7 @@ export class BatchJournal {
             localize("- 驗證目標：{0}", mode === 'execution' ? localize("執行驗證；Trace、覆蓋率、突變與品質審查未執行") : localize("完整品質驗證")),
             localize("- 狀態：{0}（執行完成不代表測試通過）", this.status),
             ...(this.terminalFailureStage ? [localize("- 批次終止階段：{0}", safe(this.terminalFailureStage))] : []),
+            ...(this.terminalFailureReason ? [localize("- 批次終止原因：{0}", batchFailureReasonText(this.terminalFailureReason))] : []),
             ...(this.scope ? [t('ui.batchScopeSummary', this.scope.selectedFiles.length, this.scope.knownFiles.length, this.scope.excludedFiles.length)] : []),
             ...(this.blockedModules ? [localize("- 前置預檢有 {0} 個模組受阻：[原因與處理方式]({1})。受影響目標不計為測試通過。", this.blockedModules,
                 reportLink(this.targets.find(target => target.preflightReport)?.preflightReport || 'preflight/import_check.md'))] : []),
@@ -585,7 +600,9 @@ export class BatchJournal {
         const failures = this.discoveryFailures.length > 0 || ['cancelled', 'failed', 'incomplete', 'environment-blocked', 'partial'].includes(this.status)
             || visible.some(t => t.terminalStatus && !['passed', 'execution-passed'].includes(t.terminalStatus)) || failureTargets.length > 0;
         const concise = [localize('# 批次測試結果'), '', localize('- **模型識別**: {0}', reportCell(this.identity.model)),
-            localize('- 狀態：{0}（執行完成不代表測試通過）', this.status), this.summary(), '',
+            localize('- 狀態：{0}（執行完成不代表測試通過）', this.status),
+            ...(this.terminalFailureReason ? [localize("- 批次終止原因：{0}", batchFailureReasonText(this.terminalFailureReason))] : []),
+            this.summary(), '',
             localize('| 目標 | 結果／失敗原因 | 覆蓋率 | 突變分數 | 測資與突變測資 |'), '| --- | --- | --- | --- | --- |',
             ...visible.map(t => {
                 const summary = this.reportSummaries.get(t.id);
