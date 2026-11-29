@@ -116,7 +116,9 @@ const pythonTests = [
     'python_scripts/test_mine_bug_fix_commits.py',
     'python_scripts/test_sstub_candidates.py',
     'python_scripts/test_sstub_differential.py',
-    'python_scripts/test_pattern_fix_evaluation.py'
+    'python_scripts/test_pattern_fix_evaluation.py',
+    'python_scripts/test_mutation_score.py',
+    'python_scripts/test_recompute_mutation_scores.py'
 ];
 const fastPythonTests = new Set([
     'python_scripts/test_static_type_shape.py',
