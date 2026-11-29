@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "quality-policy-v1",
+  "definitionVersion": "quality-policy-v2",
+  "note": "PR #30 mutation-score-v2: timeouts count as killed; error and notRun are recorded but must be zero for a complete measurement. schemaVersion is the unchanged snapshot shape; quality-policy-v1.json stays readable for old results.",
+  "assessmentVersion": "quality-assessment-v1",
+  "policyIds": {"standard": "standard80-v1", "strict100": "strict100-v1", "fixture": "fixture-manifest-v1"},
+  "fixed": {
+    "scopeVersion": "selected-function-body-v1",
+    "branchPolicy": "complete-required",
+    "mutationPolicy": "complete-universe-mutation-score-v2",
+    "noCandidatePolicy": "not-applicable-unpassed",
+    "reviewPolicy": "completed-or-verified-deterministic-fallback",
+    "baselinePolicy": "single-passed-baseline",
+    "timeoutPolicy": "counted-as-killed"
+  },
+  "standardThresholds": {
+    "lineThreshold": {"numerator": 100, "denominator": 100},
+    "mutationThreshold": {"numerator": 80, "denominator": 100}
+  },
+  "strictThresholds": {
+    "lineThreshold": {"numerator": 100, "denominator": 100},
+    "mutationThreshold": {"numerator": 100, "denominator": 100}
+  },
+  "mutationVersions": {"operatorSetVersion": "builtin-ast-v1", "scopeVersion": "selected-function-body-v1"},
+  "coverageVersion": "coverage-evidence-v1"
+}

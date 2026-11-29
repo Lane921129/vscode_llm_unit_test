@@ -5,7 +5,7 @@ import * as path from 'path';
 import { evidenceHash } from './analysisJournal';
 import { ReviewStatus } from '../roles/reviewSession';
 import { ScenarioIdentity } from '../validation/scenarioIdentity';
-import { MutationRun, MutationScope, mutationScore } from '../mutation/mutationResult';
+import { MutationRun, MutationScope, mutationScore, mutationMeasurementComplete } from '../mutation/mutationResult';
 import { TargetCoverageAssessment } from '../mutation/targetCoverage';
 import { evaluateQuality, QualityAssessment, QualityPolicySnapshot } from './qualityPolicy';
 import { SOURCE_VERSIONS_VERSION } from './sourceVersions';
@@ -118,7 +118,8 @@ export class CandidateCheckpointStore {
         if (candidate.sourceHash !== this.sourceHash || mutation.sourceHash !== this.sourceHash
             || candidate.target !== this.target || mutation.targetScope.qualifiedName !== this.target
             || mutation.testHash !== candidate.codeHash || !mutation.baselinePassed
-            || !['complete', 'no-candidates'].includes(mutation.status)) {
+            // PR #30: a measurement with timeouts is complete (they count as killed); error/notRun/sampling is not.
+            || !mutationMeasurementComplete(mutation)) {
             throw new Error('Quality checkpoint requires complete measurement of this exact executable candidate.');
         }
         const context = this.qualityContext;

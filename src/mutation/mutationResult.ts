@@ -430,6 +430,15 @@ export function mutationScore(run: MutationRun): number | null {
     return mutationScoreDetail(run)?.score ?? null;
 }
 
+/** quality-policy-v2 "complete measurement": baseline passed and either no candidates, or the full candidate universe
+ * ran without error/notRun (timeouts allowed: they count as killed). */
+export function mutationMeasurementComplete(run: MutationRun): boolean {
+    if (!run.baselinePassed) { return false; }
+    if (run.status === 'no-candidates') { return true; }
+    const detail = mutationScoreDetail(run);
+    return detail !== null && !detail.incomplete && run.counts.available === run.counts.selected;
+}
+
 /** Quality-pass check: scored, complete (no error/notRun) over the full candidate universe, and at the threshold. */
 export function mutationMeetsThreshold(run: MutationRun, threshold = 100): boolean {
     const detail = mutationScoreDetail(run);

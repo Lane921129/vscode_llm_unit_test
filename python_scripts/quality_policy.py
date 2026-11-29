@@ -12,9 +12,23 @@ import os
 from pathlib import Path
 import re
 
-DEFINITION = json.loads((Path(__file__).resolve().parent.parent / 'contracts' / 'quality-policy-v1.json').read_text(encoding='utf-8'))
+_CONTRACTS = Path(__file__).resolve().parent.parent / 'contracts'
+# PR #30: new runs use quality-policy-v2 (mutation-score-v2, timeouts count as killed); quality-policy-v1 stays
+# readable and a stored snapshot is always assessed by its own definition (twin of src/pipeline/qualityPolicy.ts).
+DEFINITION_V1 = json.loads((_CONTRACTS / 'quality-policy-v1.json').read_text(encoding='utf-8'))
+DEFINITION = json.loads((_CONTRACTS / 'quality-policy-v2.json').read_text(encoding='utf-8'))
+DEFINITIONS = (DEFINITION, DEFINITION_V1)
+QUALITY_POLICY_V1_MUTATION_POLICY = DEFINITION_V1['fixed']['mutationPolicy']
+
+
+def _definition_of(raw):
+    for definition in DEFINITIONS:
+        if all(raw.get(key) == value for key, value in definition['fixed'].items()):
+            return definition
+    return None
 MUTATION_ENGINES = json.loads((Path(__file__).resolve().parent.parent / 'contracts' / 'mutation-engines-v1.json').read_text(encoding='utf-8'))
 MAX_SAFE_INTEGER = 9007199254740991
+from mutation_score import score_mutation_counts
 from mutation_activation import BACKEND as FUNCTION_BACKEND, POLICY as ACTIVATION_POLICY, validate_evidence as valid_activation
 
 
@@ -62,6 +76,9 @@ def _ratio(value):
 
 def validate_quality_policy(raw):
     failure = {'ok': False, 'reason': 'invalid-quality-policy'}
+    DEFINITION = _definition_of(raw) if type(raw) is dict else None  # noqa: N806 - the snapshot's own definition
+    if DEFINITION is None:
+        return failure
     if type(raw) is not dict or raw.get('mode') not in ('standard', 'strict100', 'fixture') \
             or not _digest(raw.get('policyHash')) or raw.get('schemaVersion') != DEFINITION['schemaVersion'] \
             or raw.get('policyId') != DEFINITION['policyIds'][raw['mode']] \
@@ -312,14 +329,27 @@ def evaluate_quality(policy_raw, evidence):
         return fail('invalid-mutation-evidence')
     run = parsed['run']
     result['counts']['mutation'] = {'killed': run['counts']['killed'], 'total': run['counts']['selected'], 'available': run['counts']['available']}
+    legacy = policy['mutationPolicy'] == QUALITY_POLICY_V1_MUTATION_POLICY
+    # quality-policy-v2 (mutation-score-v2): timeouts are detected mutants; error/notRun or a sampled universe is incomplete.
+    scoring = None if legacy or not run['baselinePassed'] else score_mutation_counts(run['counts'])
     if run['status'] == 'no-candidates':
         result['measurementStatus'] = 'not-applicable'
         return fail('no-mutation-candidates')
-    if run['status'] == 'partial':
-        result['measurementStatus'] = 'partial'
-        return fail('mutation-incomplete')
-    if run['status'] != 'complete' or not run['scoreAvailable'] or not run['baselinePassed']:
-        return fail('mutation-unavailable')
+    if legacy:
+        if run['status'] == 'partial':
+            result['measurementStatus'] = 'partial'
+            return fail('mutation-incomplete')
+        if run['status'] != 'complete' or not run['scoreAvailable'] or not run['baselinePassed']:
+            return fail('mutation-unavailable')
+    else:
+        if scoring is None:
+            return fail('mutation-unavailable')
+        if scoring['score'] is None:
+            result['measurementStatus'] = 'not-applicable'
+            return fail('no-scorable-mutants')
+        if scoring['incomplete'] or run['counts']['available'] != run['counts']['selected']:
+            result['measurementStatus'] = 'partial'
+            return fail('mutation-incomplete')
     result['measurementStatus'] = 'complete'
     reasons = result['reasons']
     if not measured['targetExecuted']:
@@ -328,7 +358,9 @@ def evaluate_quality(policy_raw, evidence):
         reasons.append('line-threshold-not-met')
     if not measured['targetBranchesCovered']:
         reasons.append('branches-not-covered')
-    if not _meets(run['counts']['killed'], run['counts']['selected'], policy['mutationThreshold']):
+    detected = scoring['counts']['killed'] + scoring['counts']['timeout'] if scoring else run['counts']['killed']
+    scored = detected + scoring['counts']['survived'] if scoring else run['counts']['selected']
+    if not _meets(detected, scored, policy['mutationThreshold']):
         reasons.append('mutation-threshold-not-met')
     if gaps:
         reasons.append('additional-quality-gaps')

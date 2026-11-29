@@ -9,11 +9,21 @@ from quality_policy import (create_default_quality_policy, create_fixture_qualit
 VECTORS = json.loads((Path(__file__).resolve().parent.parent / 'contracts' / 'quality-policy-cases-v1.json').read_text(encoding='utf-8'))
 
 
+def as_policy_v2(snapshot):
+    """A v1 snapshot with only the PR #30 fields changed (mutationPolicy, timeoutPolicy) and its hash recomputed."""
+    value = {**snapshot, 'mutationPolicy': 'complete-universe-mutation-score-v2', 'timeoutPolicy': 'counted-as-killed'}
+    value['policyHash'] = quality_policy_hash(value)
+    return value
+
+
 class QualityPolicyTests(unittest.TestCase):
     def test_policy_construction_and_hash_match_portable_snapshots(self):
-        self.assertEqual(create_strict_quality_policy(), VECTORS['policies']['strict100'])
+        # PR #30: new policies come from quality-policy-v2; the v1 snapshots stay valid for old results.
+        self.assertEqual(create_strict_quality_policy(), as_policy_v2(VECTORS['policies']['strict100']))
         self.assertEqual(create_fixture_quality_policy(fixtureId='neutral-fixture', manifestHash='f' * 64,
-                                                       minLineCoverage=100, minMutationScore=85), VECTORS['policies']['fixture85'])
+                                                       minLineCoverage=100, minMutationScore=85), as_policy_v2(VECTORS['policies']['fixture85']))
+        for name in ('strict100', 'fixture85'):
+            self.assertTrue(validate_quality_policy(VECTORS['policies'][name])['ok'], name)
         with self.assertRaises(ValueError):
             create_fixture_quality_policy(fixtureId='neutral-fixture', manifestHash='f' * 64,
                                           minLineCoverage=100, minMutationScore=85.5)
@@ -27,8 +37,9 @@ class QualityPolicyTests(unittest.TestCase):
         fixture = json.loads((Path(__file__).resolve().parent.parent / 'contracts' /
                               'quality-policy-standard80-tests-v1.json').read_text(encoding='utf-8'))
         policy = create_default_quality_policy()
-        self.assertEqual(policy, fixture['policy'])
+        self.assertEqual(policy, as_policy_v2(fixture['policy']))
         self.assertTrue(validate_quality_policy(policy)['ok'])
+        self.assertTrue(validate_quality_policy(fixture['policy'])['ok'], 'the v1 snapshot stays readable')
         strict = create_strict_quality_policy()
         self.assertNotEqual(policy['policyHash'], strict['policyHash'])
         strict['mutationThreshold'] = policy['mutationThreshold']

@@ -153,8 +153,6 @@ test('changed sources, engines, candidate sets, target scopes and incomplete run
         (value: MutationRun) => { value.engine = 'builtin'; value.operatorSetVersion = 'builtin-ast-v2'; },
         (value: MutationRun) => { value.candidateIds[38] = digest('new-candidate'); value.mutants[38].id = value.candidateIds[38];
             value.candidateSetId = mutationCandidateSetId(value.candidateIds); },
-        (value: MutationRun) => { value.mutants[27].status = 'TIMEOUT'; value.counts.killed--; value.counts.timeout++;
-            value.mutants[27].killedBy = []; value.status = 'partial'; value.scoreAvailable = false; },
         (value: MutationRun) => { value.mutants[27].status = 'NOT_RUN'; value.counts.killed--; value.counts.executed--;
             value.counts.notRun++; value.mutants[27].killedBy = []; value.status = 'partial'; value.scoreAvailable = false; }
     ]) {
@@ -164,6 +162,11 @@ test('changed sources, engines, candidate sets, target scopes and incomplete run
         assert.equal(result.globalProgress, 'unavailable');
         assert.equal(result.retainEvidence, true);
     }
+    // PR #30 (mutation-score-v2): a timeout is a detected mutant, so a run that is partial only by timeouts is complete.
+    const timedOut = mutation(2, 28);
+    timedOut.mutants[27].status = 'TIMEOUT'; timedOut.counts.killed--; timedOut.counts.timeout++;
+    timedOut.mutants[27].killedBy = []; timedOut.status = 'partial'; timedOut.scoreAvailable = false;
+    assert.notEqual(session.measureFocus(pending, coverage(timedOut, []), timedOut).status, 'unavailable');
     const after = mutation(2, 28), wrongCoverage = coverage(after, []);
     wrongCoverage.invocationEvidence!.testHash = before.testHash;
     const line = session.beginFocus({ id: 'line', kind: 'coverage', evidence: 'line:10' }, coverage(before, [10]), before);

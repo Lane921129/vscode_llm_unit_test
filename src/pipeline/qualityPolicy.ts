@@ -1,15 +1,36 @@
 import { createHash } from 'node:crypto';
-import { MutationContext, MutationScope, readStoredMutationRun } from '../mutation/mutationResult';
+import { MutationContext, MutationScope, mutationScoreDetail, readStoredMutationRun } from '../mutation/mutationResult';
 import { TargetCoverageAssessment } from '../mutation/targetCoverage';
 
 // Static require lets the production bundler embed the same portable definition
 // that the Python scorecard reads; no deployment-relative filesystem lookup.
-const definition = require('../../contracts/quality-policy-v1.json') as {
-    schemaVersion: 'quality-policy-v1'; assessmentVersion: 'quality-assessment-v1';
+type QualityPolicyDefinition = {
+    schemaVersion: 'quality-policy-v1'; assessmentVersion: 'quality-assessment-v1'; definitionVersion?: string;
     policyIds: Record<'standard' | 'strict100' | 'fixture', string>; fixed: Record<string, string>;
     standardThresholds: { lineThreshold: ExactRatio; mutationThreshold: ExactRatio };
     strictThresholds: { lineThreshold: ExactRatio; mutationThreshold: ExactRatio }; coverageVersion: string;
 };
+const definitionV1 = require('../../contracts/quality-policy-v1.json') as QualityPolicyDefinition;
+const definitionV2 = require('../../contracts/quality-policy-v2.json') as QualityPolicyDefinition;
+/** PR #30: new runs use quality-policy-v2 (mutation-score-v2: timeouts count as killed). quality-policy-v1 stays
+ * readable, and a stored snapshot is always assessed by its own definition, so old results read and display unchanged. */
+const definition = definitionV2;
+const definitions = [definitionV2, definitionV1];
+export const QUALITY_POLICY_V1_MUTATION_POLICY = definitionV1.fixed.mutationPolicy;
+function definitionOf(raw: Record<string, unknown>): QualityPolicyDefinition | undefined {
+    return definitions.find(item => Object.entries(item.fixed).every(([key, value]) => raw[key] === value));
+}
+/** Which contract file a valid snapshot came from: quality-policy-v1 (old results) or quality-policy-v2 (current). */
+export function qualityPolicyDefinitionVersion(policy: Pick<QualityPolicySnapshot, 'mutationPolicy'>): 'quality-policy-v1' | 'quality-policy-v2' {
+    return policy.mutationPolicy === QUALITY_POLICY_V1_MUTATION_POLICY ? 'quality-policy-v1' : 'quality-policy-v2';
+}
+/** Evidence measured under quality-policy-v1 stays readable but cannot be carried into a run under the current policy. */
+export const QUALITY_POLICY_V1_REUSE_MESSAGE = '此結果使用 quality-policy-v1（逾時不計分），需重新量測才能沿用或與新規則比較。';
+export function qualityPolicyReuseBlocker(raw: unknown): string | undefined {
+    const validated = validateQualityPolicy(raw);
+    return validated.ok && qualityPolicyDefinitionVersion(validated.policy) === 'quality-policy-v1'
+        ? QUALITY_POLICY_V1_REUSE_MESSAGE : undefined;
+}
 
 export interface ExactRatio { numerator: number; denominator: number }
 export interface QualityPolicySnapshot {
@@ -98,6 +119,8 @@ export function createFixtureQualityPolicy(input: {
 }
 export function validateQualityPolicy(raw: unknown): QualityPolicyValidation {
     const fail = (): QualityPolicyValidation => ({ ok: false, reason: 'invalid-quality-policy' });
+    const definition = object(raw) ? definitionOf(raw) : undefined;
+    if (!definition) { return fail(); }
     if (!object(raw) || (raw.mode !== 'standard' && raw.mode !== 'strict100' && raw.mode !== 'fixture') || !digest(raw.policyHash)
         || raw.schemaVersion !== definition.schemaVersion || raw.policyId !== definition.policyIds[raw.mode as QualityPolicySnapshot['mode']]
         || !ratio(raw.lineThreshold) || !ratio(raw.mutationThreshold)) { return fail(); }
@@ -176,15 +199,28 @@ export function evaluateQuality(policyRaw: unknown, evidence: QualityEvidenceInp
     if (!mutation.ok) { return fail('invalid-mutation-evidence'); }
     const run = mutation.run;
     result.counts.mutation = { killed: run.counts.killed, total: run.counts.selected, available: run.counts.available };
+    const legacy = policy.mutationPolicy === QUALITY_POLICY_V1_MUTATION_POLICY;
+    // quality-policy-v2 (mutation-score-v2): timeouts are detected mutants; error/notRun or a sampled universe is incomplete.
+    const scoring = legacy ? null : mutationScoreDetail(run);
     if (run.status === 'no-candidates') { result.measurementStatus = 'not-applicable'; return fail('no-mutation-candidates'); }
-    if (run.status === 'partial') { result.measurementStatus = 'partial'; return fail('mutation-incomplete'); }
-    if (run.status !== 'complete' || !run.scoreAvailable || !run.baselinePassed) { return fail('mutation-unavailable'); }
+    if (legacy) {
+        if (run.status === 'partial') { result.measurementStatus = 'partial'; return fail('mutation-incomplete'); }
+        if (run.status !== 'complete' || !run.scoreAvailable || !run.baselinePassed) { return fail('mutation-unavailable'); }
+    } else {
+        if (!scoring) { return fail('mutation-unavailable'); }
+        if (scoring.score === null) { result.measurementStatus = 'not-applicable'; return fail('no-scorable-mutants'); }
+        if (scoring.incomplete || run.counts.available !== run.counts.selected) {
+            result.measurementStatus = 'partial'; return fail('mutation-incomplete');
+        }
+    }
     result.measurementStatus = 'complete';
     const reasons = result.reasons;
     if (!measured.targetExecuted) { reasons.push('target-not-executed'); }
     if (!meets(result.counts.lines.executed, result.counts.lines.total, policy.lineThreshold)) { reasons.push('line-threshold-not-met'); }
     if (!measured.targetBranchesCovered) { reasons.push('branches-not-covered'); }
-    if (!meets(run.counts.killed, run.counts.selected, policy.mutationThreshold)) { reasons.push('mutation-threshold-not-met'); }
+    const detected = scoring ? scoring.counts.killed + scoring.counts.timeout : run.counts.killed;
+    const scored = scoring ? detected + scoring.counts.survived : run.counts.selected;
+    if (!meets(detected, scored, policy.mutationThreshold)) { reasons.push('mutation-threshold-not-met'); }
     if (evidence.qualityGaps.length) { reasons.push('additional-quality-gaps'); }
     result.toolsSatisfied = reasons.length === 0;
     result.policyStatus = result.toolsSatisfied ? 'met' : 'below-threshold';

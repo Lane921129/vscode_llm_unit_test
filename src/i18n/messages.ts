@@ -343,6 +343,8 @@ export const englishMessages: Record<string, string> = {
     "# 失敗報告\n\n": "# Failure report\n\n",
     "- **失敗原因**: {0}\n": "- **Failure reason**: {0}\n",
     "本次最終測試已通過；以下保留曾發生且已處理的失敗。\n\n": "The final tests passed; previously encountered and resolved failures are retained below.\n\n",
+    "；含 {0} 個逾時（算被殺）": "; includes {0} timeouts (counted as killed)",
+    "此結果使用 quality-policy-v1（逾時不計分），需重新量測才能沿用或與新規則比較。": "This result uses quality-policy-v1 (timeouts unscored); measure again before reusing it or comparing it with the new rule.",
     "- 批次終止原因：{0}": "- Batch stop reason: {0}",
     "超過一次 {0} 個檔案的上限，共 {1} 個（已分組規劃，仍有一組連同匯入超過上限；目標未執行）": "Exceeds the limit of {0} files per planning call: {1} files (planned in groups, but one group still exceeds the limit with its imports; no target ran)",
     "超過一次 {0} 個檔案的上限，共 {1} 個。已依路徑分組（每組最多 {0} 個），但仍有一組連同 __init__.py 與匯入的本地模組超過上限；尚未載入受測模組。": "Exceeds the limit of {0} files per planning call: {1} files. They were grouped by path (at most {0} per group), but one group still exceeds the limit with its __init__.py files and local imports; no module under test was loaded.",

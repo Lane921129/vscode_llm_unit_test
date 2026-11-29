@@ -26,7 +26,7 @@ export interface OutcomeEvidence {
     mutationStatus?: unknown;
     mutationScore?: unknown;
     retainedScore?: unknown;
-    mutation?: { status?: unknown; scoreAvailable?: unknown } | null;
+    mutation?: { status?: unknown; scoreAvailable?: unknown; baselinePassed?: unknown; counts?: unknown } | null;
 }
 export interface OutcomePresentation { state: string; label: string; kind: 'passed' | 'executed' | 'failed' | 'pending' | 'skipped' }
 
@@ -46,6 +46,16 @@ const USABLE_ELIGIBLE_STATUSES = new Set([
  * 2) The test genuinely called the real target (targetExecuted === true),
  * 3) Mutation measurement completed and produced a numeric mutation score.
  */
+/** mutation-score-v2 (PR #30): a run that is "partial" only because of timeouts is a complete measurement. */
+function timeoutOnlyMeasurement(value: OutcomeEvidence): boolean {
+    const counts = value.mutation?.counts as Record<string, unknown> | undefined;
+    const count = (field: string) => Number.isSafeInteger(counts?.[field]) && Number(counts?.[field]) >= 0;
+    return (value.mutationStatus === 'partial' || value.mutation?.status === 'partial') && value.mutation?.baselinePassed === true
+        && Boolean(counts) && ['killed', 'survived', 'timeout', 'error', 'notRun', 'selected'].every(count)
+        && Number(counts!.timeout) > 0 && counts!.error === 0 && counts!.notRun === 0 && counts!.available === counts!.selected
+        && typeof value.mutationScore === 'number' && Number.isFinite(value.mutationScore);
+}
+
 export function isUsableOutcomeEvidence(value: OutcomeEvidence): boolean {
     if (value.evidenceValid === false) { return false; }
     if (value.failureCategory === 'environment' || value.failureCategory === 'tool') { return false; }
@@ -65,6 +75,7 @@ export function isUsableOutcomeEvidence(value: OutcomeEvidence): boolean {
         || value.coverage?.assessment?.targetExecuted === true;
     const mutationCompleted = value.mutationStatus === 'complete'
         || value.mutation?.status === 'complete'
+        || timeoutOnlyMeasurement(value)
         || (value.mutationStatus === undefined && value.mutation === undefined && typeof value.retainedScore === 'number');
     const hasNumericMutationScore = (typeof value.mutationScore === 'number' && Number.isFinite(value.mutationScore))
         || (typeof value.retainedScore === 'number' && Number.isFinite(value.retainedScore));

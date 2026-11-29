@@ -4,11 +4,11 @@ import * as path from 'node:path';
 import { localize } from '../i18n/core';
 import { measuredOutputRateMilli, summarizeModelCapability } from '../llm/modelCapabilitySummary';
 import { evidenceHash } from './analysisJournal';
-import { evaluateQuality, validateQualityPolicy } from './qualityPolicy';
+import { evaluateQuality, qualityPolicyDefinitionVersion, validateQualityPolicy } from './qualityPolicy';
 import { presentOutcome, presentSummaryOutcome, withOutcomeHeader } from './resultPresentation';
 import { formatTierHistory } from './tierHistory';
 import { formatModelRequestTiming } from './modelRequestTimingPresentation';
-import { readStoredMutationRun, readMutationCodeChange, MutationRun } from '../mutation/mutationResult';
+import { readStoredMutationRun, readMutationCodeChange, MutationRun, mutationMeasurementComplete, mutationScoreDetail } from '../mutation/mutationResult';
 import { renderReviewerDiagnostics } from './reviewerDiagnosticsPresentation';
 import { renderModelOutputDiagnostics } from './modelOutputDiagnosticsPresentation';
 import { renderTraceTiming } from './traceTimingPresentation';
@@ -117,15 +117,26 @@ export function summarizeTarget(directory: string, state: any, identity: ReportI
         const { counts, status, scoreAvailable } = measured.run;
         let thresholdMet = false;
         const policy = validateQualityPolicy(state.qualityPolicy);
-        if (status === 'complete' && scoreAvailable && counts.selected > 0) {
-            result.mutation = `${(counts.killed / counts.selected * 100).toFixed(2)}% (${counts.killed}/${counts.selected})`;
+        // Each result is shown under its own policy: quality-policy-v1 (old results) did not score timeouts;
+        // quality-policy-v2 (mutation-score-v2) counts them as killed.
+        const legacyPolicy = policy.ok && qualityPolicyDefinitionVersion(policy.policy) === 'quality-policy-v1';
+        const scoring = legacyPolicy ? null : mutationScoreDetail(measured.run);
+        const scored = legacyPolicy
+            ? status === 'complete' && scoreAvailable && counts.selected > 0 ? { detected: counts.killed, total: counts.selected } : null
+            : scoring?.score !== null && scoring && mutationMeasurementComplete(measured.run)
+                ? { detected: scoring.counts.killed + scoring.counts.timeout, total: scoring.counts.killed + scoring.counts.timeout + scoring.counts.survived }
+                : null;
+        if (scored) {
+            result.mutation = `${(scored.detected / scored.total * 100).toFixed(2)}% (${scored.detected}/${scored.total})`;
+            if (!legacyPolicy && counts.timeout) { result.mutation += localize('；含 {0} 個逾時（算被殺）', counts.timeout); }
             if (policy.ok) {
                 const threshold = policy.policy.mutationThreshold;
-                thresholdMet = BigInt(counts.killed) * BigInt(threshold.denominator)
-                    >= BigInt(counts.selected) * BigInt(threshold.numerator);
+                thresholdMet = BigInt(scored.detected) * BigInt(threshold.denominator)
+                    >= BigInt(scored.total) * BigInt(threshold.numerator);
                 result.mutation += localize('；門檻 ≥ {0}%', 100 * threshold.numerator / threshold.denominator);
             }
         } else if (status === 'no-candidates') { result.mutation = localize('N/A（沒有突變候選）'); }
+        if (legacyPolicy) { result.mutation += '；' + localize('此結果使用 quality-policy-v1（逾時不計分），需重新量測才能沿用或與新規則比較。'); }
         if (counts.survived && outcome.kind !== 'passed' && !thresholdMet) {
             result.reason += '；' + localize('仍有 {0} 個存活突變。', counts.survived);
             result.summaryReason += '；' + localize('仍有 {0} 個存活突變。', counts.survived);
