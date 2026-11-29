@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { assessCaseTableQuality, CaseTableQualityEvidence } from '../pipeline/caseTable/caseTableQuality';
 import { CaseRow } from '../pipeline/caseTable/caseTable';
-import { MutationRun } from '../mutation/mutationResult';
+import { MutationCounts, MutationRun } from '../mutation/mutationResult';
 import { runCaseTablePipeline } from '../pipeline/caseTable/runCaseTablePipeline';
 import { BatchJournal } from '../pipeline/batchJournal';
 import { resolvePythonExecutable } from '../utils/pythonTestEnvironment';
@@ -16,12 +16,14 @@ function evidence(): CaseTableQualityEvidence {
     return { usable: true, coverage: { available: true, linePercent: 100, executableLines: 2,
         missingLines: [], branchesCovered: true, missingBranches: [] },
     mutation: { score: 100, run: { status: 'complete', baselinePassed: true, scoreAvailable: true,
-        counts: { selected: 100, killed: 100 } } as MutationRun },
+        counts: { available: 100, selected: 100, executed: 100, killed: 100, survived: 0, timeout: 0, error: 0, notRun: 0 } } as MutationRun },
     review: { enabled: true, completed: true, addedRowIds: [] } };
 }
 for (const item of [
     { name: 'all approved conditions promote to quality-passed', expected: true, change: (_e: CaseTableQualityEvidence, _rows: CaseRow[]) => {} },
-    { name: '79 percent mutation remains usable', expected: false, change: (e: CaseTableQualityEvidence) => { e.mutation!.run!.counts.killed = 79; e.mutation!.score = 79; } },
+    { name: '79 percent mutation remains usable', expected: false, change: (e: CaseTableQualityEvidence) => {
+        e.mutation!.run!.counts.killed = 79; e.mutation!.run!.counts.survived = 21; e.mutation!.score = 79;
+    } },
     { name: 'one unresolved Reviewer flag remains usable', expected: false, change: (_e: CaseTableQualityEvidence, rows: CaseRow[]) => { rows[0].reviewFlags = ['confirm requirement']; } },
     { name: 'Reviewer off remains usable', expected: false, change: (e: CaseTableQualityEvidence) => { e.review.enabled = false; } },
     { name: 'one uncovered line remains usable even if displayed percentage is 100', expected: false, change: (e: CaseTableQualityEvidence) => { e.coverage!.missingLines = [2]; } },
@@ -39,6 +41,40 @@ for (const item of [
         assert.equal(result.reasons.length === 0, item.expected);
     });
 }
+
+test('case-table quality counts calibrated timeouts toward the unchanged 80 percent threshold', () => {
+    const input = evidence();
+    Object.assign(input.mutation!.run!.counts, { killed: 60, timeout: 20, survived: 20 });
+    input.mutation!.score = 80;
+    assert.equal(assessCaseTableQuality(input, passingRows()).fullyPassed, true);
+});
+
+test('case-table quality rejects incomplete measurements even when the scored fraction is 100 percent', () => {
+    for (const field of ['error', 'notRun'] as const) {
+        const input = evidence();
+        Object.assign(input.mutation!.run!.counts, { killed: 99, [field]: 1, executed: field === 'notRun' ? 99 : 100 });
+        const result = assessCaseTableQuality(input, passingRows());
+        assert.equal(result.fullyPassed, false);
+        assert.ok(result.reasons.includes('mutation-threshold-not-met'));
+        assert.ok(!result.reasons.includes('not-usable'));
+    }
+});
+
+test('case-table quality records zero scorable mutants without granting quality approval', () => {
+    const input = evidence();
+    Object.assign(input.mutation!.run!.counts, { available: 0, selected: 0, executed: 0, killed: 0 });
+    input.mutation!.score = null;
+    const result = assessCaseTableQuality(input, passingRows());
+    assert.equal(result.fullyPassed, false);
+    assert.ok(result.reasons.includes('no-scorable-mutants'));
+    assert.ok(!result.reasons.includes('not-usable'));
+});
+
+test('case-table quality never guesses missing mutation counts', () => {
+    const input = evidence();
+    delete (input.mutation!.run!.counts as Partial<MutationCounts>).survived;
+    assert.throws(() => assessCaseTableQuality(input, passingRows()), /non-negative integer survived count/);
+});
 
 test('real v2 quality and off targets update cards and verified batch tiers; changed flags invalidate quality', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'v2-quality-'));
