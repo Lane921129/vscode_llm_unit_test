@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR30 Windows 驗證（2026-11-30，Codex，進行中）**：核准的 full 8／stub 6 個政策欄位保存為 bc0014e，v2 11 份零差異。首輪完整 Node 2157 案／48 fail／2 skip，受測 1105 檔前後雜湊相同；10 個新增品質判定案例因舊 fixture 缺完整計數，首輪結束後才補齊並保留全部原斷言，再新增 4 個分支回歸，相關 15/15、lint 通過。修正版本及 lane_edition=92ea9cf 的完整比對接續。Python 1083 對主線 1070，均同 2 個 Git 環境錯誤／6 skip，新增失敗 0，兩個 Git 案例各補跑 2/2。未合併、不 push；AOCI 禁寫待監督對齊。詳 PR30 結報第 9 節。
+
 **PR30 實作完成（2026-11-29～30，Claude Code，VM 非正式）**：新worktree `D:\read\專題\test\pr30-mutation-scoring`、分支pr/30-mutation-scoring，基底lane_edition=92ea9cf。mutation-score-v2（逾時算被殺、error/notRun另計、分母0不適用）統一 v1／v2／純LLM／兩引擎；v1 依監督 11/29 23:50 核准新增 quality-policy-v2.json（v1 契約保留可讀）；離線重算工具與 x28 結果；超過 64 檔分組規劃與白話原因。VM：v2 golden 11/11 零差異、v1 stub 只差核准的 6 個政策欄位、Python 完整與 Node fast 新增失敗 0。**待使用者在 Windows 執行 `D:\read\專題\test\pr30-mutation-scoring\log\pr30-windows-verify.cmd`**（v1 golden full、Node 完整與基底逐案比較）。詳 docs/PR30_結報_2026_11_29.md。不合併、不push。
 
 **PR29 已完成（2026-11-28）**：新worktree `D:\read\專題\test\pr29-spec-first`、分支pr/29-spec-first，從監督已合併PR28的lane_edition=1c19ba3開出。設定54e84c2、盲規格角色06093b5、隔離工具79a8b0d、雙路由整合fd15390、新golden／離線證據03d18c5；最後提交另補驗證清單與完整結報。Node完整2142案原始40fail，其中2個清單73→74固定斷言已修、該檔16/16補跑；最終未解決38案皆同基線，新增未解決失敗0，沒有第二次fresh full。Python1070案原2個Git error／6skip，新失敗0；原Git案例單獨2/2。15份舊golden零差異，新1份也通過，共22個golden測試標記。型別／lint／建置／Webview／密鑰掃描／diff通過。指定舊BMI28列離線14相符／13待確認／1無capture；精確24交界bug由新golden C3確認，實測行覆蓋100%、突變58/78=74.36%，usable不是80%品質通過。詳docs/PR29_結報_2026_11_28.md及validation/PR29_full_verification_2026_11_28.json。specFirst預設off，實驗設定auto與samples3；不自行合併、不push、不改既有提示詞／計畫／.aoci／.codex。真模型與VS Code/Mocha待實驗室，AOCI依禁寫待監督對齊。
