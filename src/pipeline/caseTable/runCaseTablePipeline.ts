@@ -239,7 +239,7 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
             caseTableResult: { mutationScore: null, lineCoveragePercent: null, coverageReasonCode: null,
                 testPassedRows: 0, totalRows: state.rows.length, needsReviewCount: specMismatch.needsReviewCount }
         });
-        appendReadableTail(directory);
+        appendReadableTail(directory, options.knownSecrets);
         postResultCard(options, directory, state.rows, stage, specMismatch.specMismatchCount);
         throw error;
     }
@@ -647,7 +647,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         throw new AnalysisStageError('model-format', 'case-scenario', 'No usable case row was produced.',
             { reasonCode: 'no-valid-case-rows', directory });
     }
-    appendReadableTail(directory);
+    appendReadableTail(directory, options.knownSecrets);
     return { directory, rows: finalRows, rejected, overLimit: parsed.overLimit, decorated: outcome.decorated, modelRequests,
         specOracleUsed, modelRequestsByStep: { ...state.modelRequestsByStep }, ...(stage ? { stage } : {}), ...(specMismatch ? { specMismatch } : {}) };
 }

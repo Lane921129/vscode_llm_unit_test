@@ -11,6 +11,7 @@ import { evidenceHash } from './analysisJournal';
 import { ROLE_CONTRACT_VERSIONS } from '../roles/roleContracts';
 import { evaluateQuality, validateQualityPolicy } from './qualityPolicy';
 import { READABLE_BATCH_REPORT, summarizeCaseTableTarget, writeReadableBatchReport } from './readableBatchReport';
+import { redactReportText } from './artifactSafety';
 import { describeImportIssue } from '../environment/importDiagnostics';
 import { verifyExecutionEvidence } from './executionEvidence';
 import { VerificationMode } from './verificationMode';
@@ -462,7 +463,7 @@ export class BatchJournal {
         }
         this.save();
     }
-    finish(status: 'completed' | 'cancelled' | 'failed' | 'environment-blocked'): void {
+    finish(status: 'completed' | 'cancelled' | 'failed' | 'environment-blocked', knownSecrets: readonly string[] = []): void {
         // Earlier targets may have changed while later targets were running.
         for (const target of this.targets) {
             if (['passed', 'quality-passed', 'execution-passed'].includes(target.terminalStatus || '')) { this.refresh(target.id); }
@@ -481,9 +482,11 @@ export class BatchJournal {
                         : 'partial' : status;
         this.finishedAt = new Date().toISOString(); this.save();
         // PR #31: readable Chinese batch report; Markdown only. A failure here never changes the batch result.
-        try { writeReadableBatchReport(this.directory); } catch (error) {
+        try { writeReadableBatchReport(this.directory, knownSecrets); } catch (error) {
+            const message = redactReportText(String(error instanceof Error ? error.message : error)
+                .replace(/[\r\n]+/g, ' '), knownSecrets).slice(0, 300);
             fs.writeFileSync(path.join(this.directory, READABLE_BATCH_REPORT),
-                `# 批次報告\n\n報告產生失敗：${String(error instanceof Error ? error.message : error).replace(/[\r\n]+/g, ' ').slice(0, 300)}\n`
+                `# 批次報告\n\n報告產生失敗：${message}\n`
                 + '請改看 batch_summary.md 與各函式的 final_report.md。\n', 'utf8');
         }
     }

@@ -3,9 +3,10 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { callText, oracleLabel, renderReadableHead, rowStatusLabel } from '../pipeline/caseTable/readableReport';
+import { appendReadableTail, callText, oracleLabel, renderReadableHead, rowStatusLabel } from '../pipeline/caseTable/readableReport';
 import { renderReadableBatchReport, summarizeCaseTableTarget } from '../pipeline/readableBatchReport';
 import { CaseRow } from '../pipeline/caseTable/caseTable';
+import { BatchJournal } from '../pipeline/batchJournal';
 
 const write = (file: string, value: unknown) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -75,4 +76,55 @@ test('報告.md lists the summary, each function, possible bugs with quotes, vot
         assert.equal(summarizeCaseTableTarget(path.join(root, 'empty', 'noop'), 'noop')!.mutation, '不適用（沒有可計分的突變體）');
         assert.equal(summarizeCaseTableTarget(path.join(root, 'xor', 'string_xor'), 'string_xor')!.reason, '模型沒有產生任何格式正確的測資列');
     } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('readable reports redact credentials and email without changing source records, metrics or relative links', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'readable-report-privacy-'));
+    const secret = 'sk-' + 'fixture'.repeat(6), email = 'private-person' + '@example.invalid';
+    const opaqueSecret = 'private-fixture-credential-without-provider-prefix';
+    const rows = [row('C1', { scenario: email, call: { args: `('${secret}',)`, kwargs: '{}' }, actual: { kind: 'return', value: `'${secret}'` } }),
+        row('C2', { scenario: 'preserved input', actual: { kind: 'return', value: '1' } })];
+    try {
+        const head = renderReadableHead({ target: 'f', terminal: 'usable', reasonCode: 'usable', rows, coveragePercent: 100,
+            mutationScore: 80, mutationNotApplicable: false, timing: { modelMs: 0, toolMs: 0 }, requestsByStep: { analyst: 1 }, modelRequests: 1 }).join('\n');
+        assert.ok(!head.includes(secret)); assert.ok(!head.includes(email));
+        assert.match(head, /preserved input/); assert.match(head, /覆蓋率 100%/);
+        write(path.join(root, 'batch_manifest.json'), { targets: [{ file: 'pkg/sample.py', target: 'f',
+            terminalStatus: 'usable', reportDirectory: 'sample/f' }] });
+        const directory = path.join(root, 'sample', 'f');
+        write(path.join(directory, 'final_report.md'), `# report\n${opaqueSecret}\n${email}\n[link](sample/f/final_report.md)\n`);
+        write(path.join(directory, 'v2_result.json'), { terminal: 'usable', rows: { testPassed: 2 }, modelRequests: 1,
+            coverage: { available: true, linePercent: 100 }, mutation: { score: 80 } });
+        write(path.join(directory, 'case_table.json'), { rows });
+        write(path.join(directory, 'review.json'), { flags: [{ id: 'C1', reason: `${email}: ${secret}` },
+            { id: 'C2', reason: opaqueSecret }] });
+        const file = path.join(directory, 'case_table.json'), before = fs.readFileSync(file, 'utf8');
+        const report = renderReadableBatchReport(root, [opaqueSecret]);
+        assert.ok(!report.includes(secret)); assert.ok(!report.includes(email));
+        assert.ok(!report.includes(opaqueSecret));
+        assert.match(report, /100%/); assert.match(report, /80%/);
+        assert.ok(report.includes('[報告](sample/f/final_report.md)'), 'privacy must preserve project-relative report links');
+        assert.equal(fs.readFileSync(file, 'utf8'), before, 'redaction is presentation only');
+        appendReadableTail(directory, [opaqueSecret]);
+        const finalReport = fs.readFileSync(path.join(directory, 'final_report.md'), 'utf8');
+        assert.ok(!finalReport.includes(opaqueSecret)); assert.ok(!finalReport.includes(email));
+        assert.ok(finalReport.includes('[link](sample/f/final_report.md)'));
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('batch report errors are redacted before truncation and transient keys never enter the journal', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'readable-error-privacy-'));
+    const reports = require('../pipeline/readableBatchReport');
+    const original = reports.writeReadableBatchReport;
+    const secret = 'opaque-fixture-' + 'credential'.repeat(12);
+    try {
+        reports.writeReadableBatchReport = () => { throw new Error('x'.repeat(290) + secret); };
+        const journal = new BatchJournal(root, root, { model: 'fixture', buildTimestamp: 'fixed', python: 'python' });
+        journal.start(); journal.finish('completed', [secret]);
+        const report = fs.readFileSync(path.join(root, '報告.md'), 'utf8');
+        assert.ok(!report.includes('opaque-fixture-'), 'even a truncated credential prefix must not leak');
+        assert.match(report, /withheld-sensitive-content/);
+        assert.ok(!fs.readFileSync(path.join(root, 'batch_manifest.json'), 'utf8').includes(secret));
+        assert.match(report, /batch_summary\.md/);
+    } finally { reports.writeReadableBatchReport = original; fs.rmSync(root, { recursive: true, force: true }); }
 });

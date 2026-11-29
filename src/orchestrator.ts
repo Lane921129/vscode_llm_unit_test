@@ -939,7 +939,8 @@ export function activate(context: vscode.ExtensionContext) {
                     }
                     throw error;
                 } finally {
-                    batch.finish(isExecutionCancelled() ? 'cancelled' : outcome);
+                    batch.finish(isExecutionCancelled() ? 'cancelled' : outcome,
+                        [runParams.cloudKey, runParams.customKey].filter((value): value is string => Boolean(value)));
                     log(localize("[批次結果] {0}", batch.summary()));
                     log(localize("[系統] 批次狀態與環境問題摘要：{0}（執行結束不代表全部通過）", path.join(batchDirectory, 'batch_summary.md')));
                     if (!isExecutionCancelled()) {

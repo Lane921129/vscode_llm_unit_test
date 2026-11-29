@@ -9,6 +9,7 @@ import { callText, cell, code, DOWNGRADE_TEXT, FAILURE_REASONS, failureText, out
     renderGlossary, seconds } from './caseTable/readableReport';
 import { classifyOutcomeTier } from './resultPresentation';
 import type { TargetReportSummary } from './targetReport';
+import { redactReportText } from './artifactSafety';
 
 export const READABLE_BATCH_REPORT = '報告.md';
 
@@ -138,7 +139,7 @@ function collect(batchDirectory: string): { manifest: any; facts: TargetFacts[] 
 }
 
 /** 報告.md: 總結, one line per function, possible bugs, items to confirm, failure reasons, glossary. */
-export function renderReadableBatchReport(batchDirectory: string): string {
+export function renderReadableBatchReport(batchDirectory: string, knownSecrets: readonly string[] = []): string {
     const { manifest, facts } = collect(batchDirectory);
     const average = (values: number[]) => values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
     const scoredPool = facts.filter(item => !item.mutationNotApplicable);
@@ -194,9 +195,9 @@ export function renderReadableBatchReport(batchDirectory: string): string {
             ...(FAILURE_REASONS[key] ? [`- 建議：${FAILURE_REASONS[key].advice}`] : []),
             ...items.map(item => `- ${name(item)}`), '']) : ['（沒有失敗的函式）', '']),
         ...renderGlossary()
-    ].join('\n') + '\n';
+    ].map(line => redactReportText(line, knownSecrets)).join('\n') + '\n';
 }
 
-export function writeReadableBatchReport(batchDirectory: string): void {
-    fs.writeFileSync(path.join(batchDirectory, READABLE_BATCH_REPORT), renderReadableBatchReport(batchDirectory), 'utf8');
+export function writeReadableBatchReport(batchDirectory: string, knownSecrets: readonly string[] = []): void {
+    fs.writeFileSync(path.join(batchDirectory, READABLE_BATCH_REPORT), renderReadableBatchReport(batchDirectory, knownSecrets), 'utf8');
 }

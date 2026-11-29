@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR31 Windows 補修（2026-11-30，Codex，進行中）**：新增報告與錯誤備援沿用既有密鑰／email 遮蔽，已知金鑰暫存傳入，不寫 journal；原始 JSON、判決、數值與相對連結不變。先重現失敗，再跑相關 Node 16/16、變更檔 lint 通過；完整 Windows 驗證尚待 PR30 及其 lane_edition 基線結束後依序執行。不合併主線、不 push；AOCI 明確禁寫仍待監督對齊。詳 PR31 結報第 6 節。
+
 **PR31 實作完成（2026-11-30，Claude Code，VM 非正式）**：新worktree `D:\read\專題\test\pr31-readable-reports`、分支pr/31-readable-reports，基底pr/30=0eeb7b4。批次 `報告.md`、v2 final_report 結論先行、batch_summary v2 改讀 v2_result.json；只改 Markdown。PR32／PR33 與四個 PR 的 Windows 驗證交由 Codex 接續（見專案文件 `claude/PR32-33_Codex接續_prompt.md`）。不合併、不push。
 
 **PR30 實作完成（2026-11-29～30，Claude Code，VM 非正式）**：新worktree `D:\read\專題\test\pr30-mutation-scoring`、分支pr/30-mutation-scoring，基底lane_edition=92ea9cf。mutation-score-v2（逾時算被殺、error/notRun另計、分母0不適用）統一 v1／v2／純LLM／兩引擎；v1 依監督 11/29 23:50 核准新增 quality-policy-v2.json（v1 契約保留可讀）；離線重算工具與 x28 結果；超過 64 檔分組規劃與白話原因。VM：v2 golden 11/11 零差異、v1 stub 只差核准的 6 個政策欄位、Python 完整與 Node fast 新增失敗 0。**待使用者在 Windows 執行 `D:\read\專題\test\pr30-mutation-scoring\log\pr30-windows-verify.cmd`**（v1 golden full、Node 完整與基底逐案比較）。詳 docs/PR30_結報_2026_11_29.md。不合併、不push。

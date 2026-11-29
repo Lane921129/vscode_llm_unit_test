@@ -5,6 +5,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { CaseOutcome, CaseRow, needsSetup } from './caseTable';
+import { redactReportText } from '../artifactSafety';
 
 /** Plain Chinese for the expected-value source of a row. */
 export function oracleLabel(row: Pick<CaseRow, 'oracleStatus' | 'oracleSource'>): string {
@@ -187,7 +188,7 @@ export function renderReadableHead(input: ReadableHeadInput): string[] {
             + `${input.timing.totalMs !== undefined ? `；總時間 ${seconds(input.timing.totalMs)}` : ''}。`,
         `- 模型請求共 ${input.modelRequests} 次${steps.length ? `：${steps.map(([step, count]) => `${step} ${count}`).join('、')}` : ''}。`,
         ''
-    ];
+    ].map(line => redactReportText(line));
 }
 
 /** 附錄 links to the detailed evidence files that exist, then 名詞說明. Appended after every other section. */
@@ -205,6 +206,8 @@ export function renderReadableTail(directory: string): string[] {
     return ['', '## 附錄', '', ...present.map(([file, text]) => `- [${file}](${file})：${text}`), '', ...renderGlossary()];
 }
 
-export function appendReadableTail(directory: string): void {
-    fs.appendFileSync(path.join(directory, 'final_report.md'), renderReadableTail(directory).join('\n'), 'utf8');
+export function appendReadableTail(directory: string, knownSecrets: readonly string[] = []): void {
+    const file = path.join(directory, 'final_report.md');
+    const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    fs.writeFileSync(file, redactReportText(previous + renderReadableTail(directory).join('\n'), knownSecrets), 'utf8');
 }

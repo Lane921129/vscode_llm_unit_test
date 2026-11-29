@@ -31,3 +31,10 @@ export function redactCredentialStrings(value: unknown, knownSecrets: readonly s
         return [safeKey, contextualCredential ? WITHHELD_SENSITIVE_CONTENT : redactCredentialStrings(item, knownSecrets)];
     }));
 }
+
+/** Report text keeps useful project-relative links; sensitive lines and email
+ * follow the existing diagnostic privacy rules without changing source data. */
+export function redactReportText(text: string, knownSecrets: readonly string[] = []): string {
+    return text.split('\n').map(line => String(redactCredentialStrings(line, knownSecrets))
+        .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted-email]')).join('\n');
+}
