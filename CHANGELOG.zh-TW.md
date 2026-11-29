@@ -2,6 +2,11 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-30 PR #31（報告重寫，只改 Markdown）
+- 批次資料夾新增繁中 `報告.md`：總結、每個函式一行、可能的 bug（引文、投票、候選修正）、待確認（審查員意見不計入 bug）、失敗原因分組與建議、名詞說明。
+- v2 `final_report.md` 改為結論先行（含可能的 bug）、中文測資表、時間與請求數，原量測行保留，附錄與名詞說明在最後。
+- `batch_summary.md` 的 v2 目標改讀 `v2_result.json`，不再顯示「缺少完整通過證據」與 N/A；JSON、判定與測試檔不變。詳 `docs/PR31_結報_2026_11_29.md`。
+
 ## 2026-11-29 PR #30（突變計分 mutation-score-v2 與超過 64 檔批次）
 - 突變分數統一為 (killed＋timeout)/(killed＋survived＋timeout)，error／notRun 另計並標 incomplete；v1、v2、純 LLM、兩種引擎同一函式（TS／Python 共用測資），分母 0 判 usable（不適用）、平均排除並註明題數。
 - v1 依監督核准新增 `contracts/quality-policy-v2.json`（逾時算被殺），v1 契約保留可讀；舊 v1 證據標示需重新量測。golden 只差政策欄位與雜湊。

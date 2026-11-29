@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR31 實作完成（2026-11-30，Claude Code，VM 非正式）**：新worktree `D:\read\專題\test\pr31-readable-reports`、分支pr/31-readable-reports，基底pr/30=0eeb7b4。批次 `報告.md`、v2 final_report 結論先行、batch_summary v2 改讀 v2_result.json；只改 Markdown。PR32／PR33 與四個 PR 的 Windows 驗證交由 Codex 接續（見專案文件 `claude/PR32-33_Codex接續_prompt.md`）。不合併、不push。
+
 **PR30 實作完成（2026-11-29～30，Claude Code，VM 非正式）**：新worktree `D:\read\專題\test\pr30-mutation-scoring`、分支pr/30-mutation-scoring，基底lane_edition=92ea9cf。mutation-score-v2（逾時算被殺、error/notRun另計、分母0不適用）統一 v1／v2／純LLM／兩引擎；v1 依監督 11/29 23:50 核准新增 quality-policy-v2.json（v1 契約保留可讀）；離線重算工具與 x28 結果；超過 64 檔分組規劃與白話原因。VM：v2 golden 11/11 零差異、v1 stub 只差核准的 6 個政策欄位、Python 完整與 Node fast 新增失敗 0。**待使用者在 Windows 執行 `D:\read\專題\test\pr30-mutation-scoring\log\pr30-windows-verify.cmd`**（v1 golden full、Node 完整與基底逐案比較）。詳 docs/PR30_結報_2026_11_29.md。不合併、不push。
 
 **PR29 已完成（2026-11-28）**：新worktree `D:\read\專題\test\pr29-spec-first`、分支pr/29-spec-first，從監督已合併PR28的lane_edition=1c19ba3開出。設定54e84c2、盲規格角色06093b5、隔離工具79a8b0d、雙路由整合fd15390、新golden／離線證據03d18c5；最後提交另補驗證清單與完整結報。Node完整2142案原始40fail，其中2個清單73→74固定斷言已修、該檔16/16補跑；最終未解決38案皆同基線，新增未解決失敗0，沒有第二次fresh full。Python1070案原2個Git error／6skip，新失敗0；原Git案例單獨2/2。15份舊golden零差異，新1份也通過，共22個golden測試標記。型別／lint／建置／Webview／密鑰掃描／diff通過。指定舊BMI28列離線14相符／13待確認／1無capture；精確24交界bug由新golden C3確認，實測行覆蓋100%、突變58/78=74.36%，usable不是80%品質通過。詳docs/PR29_結報_2026_11_28.md及validation/PR29_full_verification_2026_11_28.json。specFirst預設off，實驗設定auto與samples3；不自行合併、不push、不改既有提示詞／計畫／.aoci／.codex。真模型與VS Code/Mocha待實驗室，AOCI依禁寫待監督對齊。
@@ -176,6 +178,7 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 | 25 | 可疑列優先判定與共享二選一預算 | 實作及驗證完成，可送驗收；既有失敗保留，新增回歸 0。僅本機提交，未合併／push | `pr/25-suspicious-first`（基底 `dab047d`） | 2026-11-26 Codex |
 | 20 | 結果資料夾流水號、舊結果相容讀取 | 完成，Windows 指定回歸通過，待使用者驗收；未合併／push | `pr/20-readable-folders`（基底 6961ceb） | 2026-11-19 Codex |
 | 30 | 突變計分 mutation-score-v2、v1 品質政策 v2、離線重算、超過 64 檔分組規劃 | 實作完成；VM 非正式驗證通過，**待使用者 Windows 執行 `log\pr30-windows-verify.cmd`**；未合併、未 push | `pr/30-mutation-scoring`（基底 92ea9cf，worktree `D:\read\專題\test\pr30-mutation-scoring`） | 2026-11-30 Claude Code |
+| 31 | 報告重寫（報告.md、batch_summary v2、final_report 結論先行） | 實作完成；VM 非正式驗證通過，待 Windows 驗證；未合併、未 push | `pr/31-readable-reports`（基底 pr/30 0eeb7b4，worktree `D:\read\專題\test\pr31-readable-reports`） | 2026-11-30 Claude Code |
 
 評估集以架構文件 6.1 節為準：BMI、add、markupsafe、validators、learn-python、bottle、車輛管理主程式（排除副本與 `old backup/`）。
 
@@ -1357,6 +1360,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-30（Claude Code／PR #31）：無 AOCI MCP；穩定後依 `git diff 0eeb7b4..pr/31-readable-reports --name-only` 維護（新增 readableReport.ts、readableBatchReport.ts）。未修改 `.codex/`／`.aoci/`。
+
 - 2026-11-30（Claude Code／PR #30）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 92ea9cf..pr/30-mutation-scoring --name-only` 維護一次（新增 mutationScore.ts、mutation_score.py、recompute_mutation_scores.py、quality-policy-v2.json）。未修改 `.codex/`／`.aoci/`。
 
 - 2026-11-25（Antigravity／PR #26）：於獨立 worktree `../vscode_llm_unit_test_pr26`（分支 `pr/26-confirmation-loop`，基底 `dab047d`）完成，無 AOCI MCP 未呼叫；請具工具能力的 agent 在合併後依 `git diff dab047d..pr/26-confirmation-loop --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
@@ -1481,6 +1486,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-30（Claude Code／PR #31，VM 非正式）：報告重寫（只改 Markdown）。新增測試通過；斷言 final_report 的 10 個 v2 整合檔新增失敗 0。PR32／33 與 Windows 驗證交給 Codex。
 
 - 2026-11-30（Claude Code／PR #30，VM 非正式）：mutation-score-v2 統一四處計分；v1 經監督核准改用 quality-policy-v2（golden 只差政策欄位）；離線重算 x28（例：hefix ours 舊 54.42%→保守 64.44%／上限 80.05%）；64 檔分組。VM：v2 golden 11/11、v1 stub 6 欄位、Python 完整 1021 案新增失敗 0、Node fast 新增失敗 0。Windows 驗證待執行。
 
