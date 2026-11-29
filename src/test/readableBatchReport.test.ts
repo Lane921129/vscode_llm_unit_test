@@ -128,3 +128,19 @@ test('batch report errors are redacted before truncation and transient keys neve
         assert.match(report, /batch_summary\.md/);
     } finally { reports.writeReadableBatchReport = original; fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('an unwritable readable report and fallback preserve the completed batch and its existing summary', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'readable-report-unwritable-'));
+    const warn = console.warn, warnings: unknown[][] = [];
+    try {
+        const journal = new BatchJournal(root, root, { model: 'fixture', buildTimestamp: 'fixed', python: 'python' });
+        journal.start();
+        fs.mkdirSync(path.join(root, '報告.md'));
+        console.warn = (...messages: unknown[]) => { warnings.push(messages); };
+        assert.doesNotThrow(() => journal.finish('completed'));
+        assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'batch_manifest.json'), 'utf8')).status, 'completed');
+        assert.ok(fs.readFileSync(path.join(root, 'batch_summary.md'), 'utf8').length > 0);
+        assert.equal(warnings.length, 1);
+        assert.match(String(warnings[0][0]), /batch_summary\.md/);
+    } finally { console.warn = warn; fs.rmSync(root, { recursive: true, force: true }); }
+});

@@ -485,9 +485,14 @@ export class BatchJournal {
         try { writeReadableBatchReport(this.directory, knownSecrets); } catch (error) {
             const message = redactReportText(String(error instanceof Error ? error.message : error)
                 .replace(/[\r\n]+/g, ' '), knownSecrets).slice(0, 300);
-            fs.writeFileSync(path.join(this.directory, READABLE_BATCH_REPORT),
-                `# 批次報告\n\n報告產生失敗：${message}\n`
-                + '請改看 batch_summary.md 與各函式的 final_report.md。\n', 'utf8');
+            try {
+                fs.writeFileSync(path.join(this.directory, READABLE_BATCH_REPORT),
+                    `# 批次報告\n\n報告產生失敗：${message}\n`
+                    + '請改看 batch_summary.md 與各函式的 final_report.md。\n', 'utf8');
+            } catch {
+                // The journal and original summary were saved before optional presentation work.
+                console.warn('[batch-report] 無法寫入批次報告與備援，請查看 batch_summary.md。');
+            }
         }
     }
     summary(): string {
