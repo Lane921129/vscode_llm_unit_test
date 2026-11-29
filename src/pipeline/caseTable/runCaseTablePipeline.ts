@@ -645,6 +645,16 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         specOracleUsed, modelRequestsByStep: { ...state.modelRequestsByStep }, ...(stage ? { stage } : {}), ...(specMismatch ? { specMismatch } : {}) };
 }
 
+/** mutation-score-v2 line: score (or why there is none) and the counts behind it. */
+function mutationScoreLine(stage: RowStageResult): string {
+    const scoring = stage.mutation?.scoring;
+    if (!scoring) { return 'unavailable'; }
+    const { killed, survived, timeout, error, notRun } = scoring.counts;
+    const detail = `${scoring.scoreVersion}: killed ${killed}, timeout ${timeout} (counted as killed), survived ${survived}; `
+        + `not scored: error ${error}, notRun ${notRun}${scoring.incomplete ? '; incomplete' : ''}`;
+    return scoring.score === null ? `not applicable (${scoring.reasonCode}; ${detail})` : `${scoring.score} (${detail})`;
+}
+
 function postResultCard(options: CaseTablePipelineOptions, directory: string, rows: CaseRow[], stage: RowStageResult, specMismatch: number): void {
     if (!options.postMessage) { return; }
     const file = options.projectName ? path.relative(options.projectRoot, options.filePath).replace(/\\/g, '/') : path.basename(options.filePath);
@@ -727,7 +737,11 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             testPassed: count('test-passed'), testFailed: count('test-failed') },
         testFile: stage.testFile ? path.relative(directory, stage.testFile).replace(/\\/g, '/') : null,
         mutation: run ? { engine: run.engine, score: stage.mutation?.score ?? null, killed: run.counts.killed,
-            survived: run.counts.survived, executed: run.counts.executed } : { score: null, failure: stage.mutation?.failure ?? null },
+            survived: run.counts.survived, executed: run.counts.executed,
+            ...(stage.mutation?.scoring ? { scoreVersion: stage.mutation.scoring.scoreVersion, counts: stage.mutation.scoring.counts,
+                incomplete: stage.mutation.scoring.incomplete,
+                ...(stage.mutation.scoring.reasonCode ? { reasonCode: stage.mutation.scoring.reasonCode } : {}) } : {}) }
+            : { score: null, failure: stage.mutation?.failure ?? null },
         coverage: stage.coverage ?? null,
         specOracle: { used: specOracleUsed, specMismatchCount: specMismatch.specMismatchCount, needsReviewCount: specMismatch.needsReviewCount,
             mismatchTestFile: specMismatch.testFile ? path.basename(specMismatch.testFile) : null,
@@ -748,7 +762,7 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             .map(step => `| ${step} | ${requests.byStep[step]} |`), '',
         `- Rows: ${summary.rows.total} total, ${summary.rows.testPassed} passing tests, ${summary.rows.testFailed} failing, `
             + `${summary.rows.captureFailed} capture-failed, ${summary.rows.invalid} invalid`,
-        `- Mutation score: ${summary.mutation.score ?? 'unavailable'}`,
+        `- Mutation score: ${mutationScoreLine(stage)}`,
         `- Coverage: ${stage.coverage?.available ? `${stage.coverage.linePercent}% of target lines; branches ${stage.coverage.branchesCovered === null ? 'unknown'
             : stage.coverage.branchesCovered ? 'all covered' : `missing ${stage.coverage.missingBranches.join(', ')}`}`
             : `unavailable (${stage.coverage?.reasonCode ?? 'not-measured'})`}`,

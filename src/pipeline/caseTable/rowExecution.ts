@@ -13,7 +13,8 @@ import { pythonToolPath } from '../pythonTools';
 import { runSpawn } from '../../utils/processRunner';
 import { buildGeneratedTestEnvironment, generatedUnittestArguments } from '../../utils/pythonTestEnvironment';
 import { mutationArguments, selectMutationEngine } from '../../mutation/mutationSelection';
-import { MutationRun, mutationScore, parseIsolatedMutationRun } from '../../mutation/mutationResult';
+import { MutationRun, mutationScoreDetail, parseIsolatedMutationRun } from '../../mutation/mutationResult';
+import { MutationScoreResult } from '../../mutation/mutationScore';
 import { assessTargetCoverageEvidence } from '../../mutation/targetCoverage';
 import { CaseMock } from './caseTable';
 import { CaseTableDependency } from './caseTableFacts';
@@ -221,6 +222,8 @@ export async function measureCoverage(runtime: RowRuntime, code: string): Promis
 export interface MutationMeasurement {
     run?: MutationRun;
     score: number | null;
+    /** mutation-score-v2 detail; present only when the run was measured (a null score here means no-scorable-mutants). */
+    scoring?: MutationScoreResult;
     failure?: string;
     diagnostic?: RunnerDiagnostic;
 }
@@ -248,7 +251,8 @@ export async function measureMutation(runtime: RowRuntime, testFile: string, opt
             sourcePath: runtime.sourceFile, sourceHash: sha256File(runtime.sourceFile), testHash: sha256File(testFile),
             targetScope: { kind: 'function', qualifiedName: runtime.target }, stageTimeoutSeconds: options.stageSeconds
         }, selection.actual);
-        return { run, score: mutationScore(run) };
+        const scoring = mutationScoreDetail(run);
+        return { run, score: scoring?.score ?? null, ...(scoring ? { scoring } : {}) };
     } catch (error) {
         return { score: null, failure: (error as Error)?.message || 'mutation-failed',
             ...(error instanceof AnalysisStageError && isRunnerDiagnostic(error.diagnostic) ? { diagnostic: error.diagnostic } : {}) };

@@ -27,6 +27,7 @@ from isolated_resources import validate_resources
 from mutation_operators_v2 import VERSION as OPERATOR_SET_VERSION_V2, iter_mutations
 from mutation_operators_v3 import VERSION as OPERATOR_SET_VERSION_V3, iter_mutations as iter_mutations_v3
 from mutation_activation import BACKEND as FUNCTION_BACKEND, POLICY as ACTIVATION_POLICY, eligible as activation_eligible, write_manifest, validate_evidence as valid_activation
+from mutation_score import score_mutation_counts
 
 
 COMPARISON_REPLACEMENTS = {
@@ -712,6 +713,13 @@ def read_trial_result(path, expected_fixture_id=None, expected_activation=None):
     return result
 
 
+def score_mutation_report(counts):
+    """Fields a measured run reports for mutation-score-v2 (the score is a percentage, None when nothing is scorable)."""
+    scored = score_mutation_counts(counts)
+    return {'scoreVersion': scored['scoreVersion'], 'score': scored['score'], 'incomplete': scored['incomplete'],
+            **({'scoreReasonCode': scored['reasonCode']} if 'reasonCode' in scored else {})}
+
+
 def run_mutation_trials(source_path, test_path, max_mutations=30, timeout_seconds=10,
                         target_function=None, target_class=None, stage_timeout_seconds=None,
                         operator_version=OPERATOR_SET_VERSION_V2, workers=2, candidate_provider=None,
@@ -1097,6 +1105,8 @@ def run_mutation_trials(source_path, test_path, max_mutations=30, timeout_second
     result['scoreAvailable'] = bool(counts['selected'] and counts['notRun'] == 0 and counts['error'] == 0 and counts['timeout'] == 0)
     result['status'] = ('failed' if counts['error'] else 'no-candidates' if counts['available'] == 0
                         else 'complete' if result['scoreAvailable'] and counts['selected'] == counts['available'] else 'partial')
+    # scoreAvailable/status above remain completeness claims; the score itself is mutation-score-v2 (shared rule).
+    result.update(score_mutation_report(counts))
     if counts['notRun']:
         result['diagnosticCode'] = 'mutation-stage-budget-insufficient'
         result['diagnostic'] = 'Unstarted candidates retain NOT_RUN; the remaining stage budget cannot fund another baseline-sized trial.'

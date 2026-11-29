@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "mutation-score-v2-cases",
+  "cases": [
+    { "name": "all killed", "counts": { "killed": 10, "survived": 0, "timeout": 0, "error": 0, "notRun": 0 },
+      "expect": { "score": 100, "incomplete": false } },
+    { "name": "timeout counts as killed (hefix is_prime shape)", "counts": { "killed": 27, "survived": 4, "timeout": 1, "error": 0, "notRun": 0 },
+      "expect": { "score": 87.5, "incomplete": false } },
+    { "name": "error and notRun are excluded but mark the result incomplete", "counts": { "killed": 6, "survived": 2, "timeout": 0, "error": 1, "notRun": 3 },
+      "expect": { "score": 75, "incomplete": true } },
+    { "name": "only survivors", "counts": { "killed": 0, "survived": 3, "timeout": 0, "error": 0, "notRun": 0 },
+      "expect": { "score": 0, "incomplete": false } },
+    { "name": "no mutants at all", "counts": { "killed": 0, "survived": 0, "timeout": 0, "error": 0, "notRun": 0 },
+      "expect": { "score": null, "incomplete": false, "reasonCode": "no-scorable-mutants" } },
+    { "name": "every mutant errored or did not run", "counts": { "killed": 0, "survived": 0, "timeout": 0, "error": 2, "notRun": 1 },
+      "expect": { "score": null, "incomplete": true, "reasonCode": "no-scorable-mutants" } },
+    { "name": "non-terminating fraction stays exact", "counts": { "killed": 2, "survived": 1, "timeout": 0, "error": 0, "notRun": 0 },
+      "expect": { "score": 66.66666666666667, "incomplete": false } }
+  ]
+}

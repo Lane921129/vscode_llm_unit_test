@@ -46,6 +46,33 @@ class EvalSetAndAggregateTests(unittest.TestCase):
             self.assertEqual(result["qualityPassedRate"], 0.5)
             self.assertEqual(result["usableRate"], 1.0)
 
+    def test_no_scorable_mutants_is_excluded_from_the_average_and_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            targets = []
+            mutations = [{"score": 80, "scoreVersion": "mutation-score-v2"},
+                         {"score": None, "scoreVersion": "mutation-score-v2", "reasonCode": "no-scorable-mutants"}]
+            for index, mutation in enumerate(mutations):
+                report = directory / str(index)
+                report.mkdir()
+                (report / "v2_result.json").write_text(json.dumps({
+                    "version": "case-table-result-v1", "terminal": "usable", "rows": {"testPassed": 1, "total": 1},
+                    "coverage": {"available": True, "linePercent": 100}, "mutation": mutation,
+                    "specOracle": {"used": False}}), encoding="utf-8")
+                targets.append({"file": "sample.py", "target": f"f{index}", "state": "finished",
+                                "terminalStatus": "usable", "reportDirectory": str(index)})
+            manifest = directory / "batch_manifest.json"
+            manifest.write_text(json.dumps({"schemaVersion": "batch-manifest-v1", "status": "completed",
+                "expectedTargets": 2, "finishedTargets": 2, "startedAt": "2026-11-29T00:00:00Z",
+                "finishedAt": "2026-11-29T00:10:00Z", "targets": targets}), encoding="utf-8")
+            result = evaluate_batch_manifest(manifest)
+            self.assertEqual(result["avgMutationScore"], 80)
+            self.assertEqual(result["mutationMeasuredCount"], 1)
+            self.assertEqual(result["mutationNotApplicableCount"], 1)
+            markdown = format_markdown(aggregate_batches([manifest]))
+            self.assertIn("沒有可計分突變體（no-scorable-mutants", markdown)
+            self.assertIn("排除 1 題", markdown)
+
     def test_manifest_reads_numbered_and_hashed_report_directories(self):
         for relative in ['bmi/calculate_bmi', 'bmi_2/calculate_bmi_2',
                          'bmi_8a865efd/calculate_bmi_51e4a700']:
