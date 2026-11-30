@@ -1900,6 +1900,14 @@ function recordEarlyTargetBudgetStop(params: AnalysisParams, projectRoot: string
     });
 }
 
+/** A value the user set explicitly ('auto' | 'off'); undefined lets oracleMode decide.
+ * Hosts without a usable inspect() (headless experiment harness) fall back to get() without a default. */
+function explicitAutoOff(config: { get<T>(key: string): T | undefined; inspect?<T>(key: string): { globalValue?: T; workspaceValue?: T; workspaceFolderValue?: T } | undefined }, key: string): 'auto' | 'off' | undefined {
+    const inspected = typeof config.inspect === 'function' ? config.inspect<string>(key) : undefined;
+    const value = inspected ? (inspected.workspaceFolderValue ?? inspected.workspaceValue ?? inspected.globalValue) : config.get<string>(key);
+    return value === 'auto' || value === 'off' ? value : undefined;
+}
+
 async function executeSingleFileAnalysis(params: AnalysisParams, log: (text: string) => void, sidebarProvider: AnalysisView) {
     const configured = params.targetBudget ?? {};
     const limits = configured && typeof configured === 'object' && !Array.isArray(configured)
@@ -1947,23 +1955,11 @@ async function executeSingleFileAnalysis(params: AnalysisParams, log: (text: str
             callChecks: config.get<string>('callChecks', 'auto') === 'off' ? 'off' : 'auto',
             staticChecks: config.get<string>('staticChecks', 'auto') === 'off' ? 'off' : 'auto',
             oracleMode: readOracleMode(config.get<string>('oracleMode', 'teacher')),
-            bugPatterns: (() => {
-                const inspected = config.inspect<string>('bugPatterns');
-                const v = inspected?.workspaceFolderValue ?? inspected?.workspaceValue ?? inspected?.globalValue;
-                return v === 'auto' || v === 'off' ? v : undefined;
-            })(),
+            bugPatterns: explicitAutoOff(config, 'bugPatterns'),
             oracleRouting: config.get<string>('oracleRouting', 'suspicious-first') === 'all-rows' ? 'all-rows' : 'suspicious-first',
             pairwiseBudget: config.get<number>('pairwiseBudget', 32),
-            nonSuspiciousScan: (() => {
-                const inspected = config.inspect<string>('nonSuspiciousScan');
-                const v = inspected?.workspaceFolderValue ?? inspected?.workspaceValue ?? inspected?.globalValue;
-                return v === 'auto' || v === 'off' ? v : undefined;
-            })(),
-            specFirst: (() => {
-                const inspected = config.inspect<string>('specFirst');
-                const v = inspected?.workspaceFolderValue ?? inspected?.workspaceValue ?? inspected?.globalValue;
-                return v === 'auto' || v === 'off' ? v : undefined;
-            })(),
+            nonSuspiciousScan: explicitAutoOff(config, 'nonSuspiciousScan'),
+            specFirst: explicitAutoOff(config, 'specFirst'),
             specFirstSamples: config.get<number>('specFirstSamples', 3),
             commentSpec: config.get<string>('commentSpec', 'auto') === 'off' ? 'off' : 'auto',
             mutation: { engine: params.mutationEngine, workers: params.mutationWorkers, stageSeconds: normalizeExecutionSettings(params).mutpyTimeout },
