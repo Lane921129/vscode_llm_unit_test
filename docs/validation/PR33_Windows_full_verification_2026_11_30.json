@@ -1,0 +1,705 @@
+{
+  "version": "windows-verification-case-comparison-v1",
+  "testedCommit": "c6ced1dbe9bd175917c08233c8c379b6b0ce3500",
+  "baselineCommit": "57f4107",
+  "baselineTestedCommit": "0eed21d9b1513d94d77d1fc41a55014dd10796ae",
+  "liveModelRequests": 0,
+  "node": {
+    "current": {
+      "summary": {
+        "tests": 2177,
+        "suites": 0,
+        "pass": 2137,
+        "fail": 38,
+        "cancelled": 0,
+        "skipped": 2,
+        "todo": 0
+      },
+      "finished": true,
+      "failures": [
+        {
+          "case": "historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+          "parent": false,
+          "line": 19
+        },
+        {
+          "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > the real mutatest engine measures a preserved seed plus independently reviewed additions",
+          "parent": false,
+          "line": 144
+        },
+        {
+          "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > a modified passing seed is rejected before a second execution, review or mutation",
+          "parent": false,
+          "line": 147
+        },
+        {
+          "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation",
+          "parent": true,
+          "line": 150
+        },
+        {
+          "case": "real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+          "parent": false,
+          "line": 151
+        },
+        {
+          "case": "source comparison is inactive without a real specification or when either setting is off",
+          "parent": false,
+          "line": 189
+        },
+        {
+          "case": "instance methods get one Writer setup per row and then run as host-written tests",
+          "parent": false,
+          "line": 206
+        },
+        {
+          "case": "a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+          "parent": false,
+          "line": 207
+        },
+        {
+          "case": "an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+          "parent": false,
+          "line": 208
+        },
+        {
+          "case": "a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+          "parent": false,
+          "line": 211
+        },
+        {
+          "case": "a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+          "parent": false,
+          "line": 213
+        },
+        {
+          "case": "forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+          "parent": false,
+          "line": 232
+        },
+        {
+          "case": "a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+          "parent": false,
+          "line": 233
+        },
+        {
+          "case": "a real capture timeout is finalized as failed and the next target reports",
+          "parent": false,
+          "line": 234
+        },
+        {
+          "case": "errors before capture retain role diagnostics and a verifiable failed report",
+          "parent": false,
+          "line": 235
+        },
+        {
+          "case": "PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+          "parent": false,
+          "line": 310
+        },
+        {
+          "case": "PR #13b: full test focus preserves default order and records testFocus full",
+          "parent": false,
+          "line": 311
+        },
+        {
+          "case": "PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+          "parent": false,
+          "line": 314
+        },
+        {
+          "case": "AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+          "parent": false,
+          "line": 798
+        },
+        {
+          "case": "numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+          "parent": false,
+          "line": 881
+        },
+        {
+          "case": "a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+          "parent": false,
+          "line": 1034
+        },
+        {
+          "case": "full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+          "parent": false,
+          "line": 1402
+        },
+        {
+          "case": "orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+          "parent": false,
+          "line": 1448
+        },
+        {
+          "case": "short artifacts cannot shadow the real target module tf.py",
+          "parent": false,
+          "line": 1625
+        },
+        {
+          "case": "HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+          "parent": false,
+          "line": 1803
+        },
+        {
+          "case": "pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+          "parent": false,
+          "line": 1831
+        },
+        {
+          "case": "distinguishable survivor row improves mutation score and is merged",
+          "parent": false,
+          "line": 1832
+        },
+        {
+          "case": "a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+          "parent": false,
+          "line": 1834
+        },
+        {
+          "case": "a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+          "parent": false,
+          "line": 1835
+        },
+        {
+          "case": "a survivor row that fails case_row_validator is recorded invalid and never captured",
+          "parent": false,
+          "line": 1836
+        },
+        {
+          "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > repeat-length",
+          "parent": false,
+          "line": 2129
+        },
+        {
+          "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > measured-too-slow",
+          "parent": false,
+          "line": 2131
+        },
+        {
+          "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > qualification-consumed-retry",
+          "parent": false,
+          "line": 2132
+        },
+        {
+          "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership",
+          "parent": true,
+          "line": 2133
+        },
+        {
+          "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > stop",
+          "parent": false,
+          "line": 2184
+        },
+        {
+          "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > length",
+          "parent": false,
+          "line": 2185
+        },
+        {
+          "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > multi-finding",
+          "parent": false,
+          "line": 2186
+        },
+        {
+          "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap",
+          "parent": true,
+          "line": 2187
+        }
+      ]
+    },
+    "baseline": {
+      "summary": {
+        "tests": 2170,
+        "suites": 0,
+        "pass": 2130,
+        "fail": 38,
+        "cancelled": 0,
+        "skipped": 2,
+        "todo": 0
+      },
+      "finished": true,
+      "failures": [
+        {
+          "case": "historical prepare drives ten fixed-reply targets into numbered folders readable by analyze",
+          "parent": false,
+          "line": 19
+        },
+        {
+          "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > the real mutatest engine measures a preserved seed plus independently reviewed additions",
+          "parent": false,
+          "line": 144
+        },
+        {
+          "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation > a modified passing seed is rejected before a second execution, review or mutation",
+          "parent": false,
+          "line": 147
+        },
+        {
+          "case": "BMI keeps an executed seed, rejects wrong quality/review advice and verifies real addition coverage and mutation",
+          "parent": true,
+          "line": 150
+        },
+        {
+          "case": "real BMI workflow preserves exact passed assertions during review repair and across Tier fallback",
+          "parent": false,
+          "line": 151
+        },
+        {
+          "case": "source comparison is inactive without a real specification or when either setting is off",
+          "parent": false,
+          "line": 189
+        },
+        {
+          "case": "instance methods get one Writer setup per row and then run as host-written tests",
+          "parent": false,
+          "line": 205
+        },
+        {
+          "case": "a failing row gets at most two fixes and a fix that changes the expected value is rejected",
+          "parent": false,
+          "line": 206
+        },
+        {
+          "case": "an instance-method setup without instance is rejected before capture; one with instance is unchanged",
+          "parent": false,
+          "line": 207
+        },
+        {
+          "case": "a row setup request that fails with HTTP 503 only fails that row; the target still reaches usable",
+          "parent": false,
+          "line": 210
+        },
+        {
+          "case": "a row fix request that fails with HTTP 503 ends that row's fixes; the other row is still measured",
+          "parent": false,
+          "line": 212
+        },
+        {
+          "case": "forbidden Writer setup is rejected without a fixer; following rows and targets finish",
+          "parent": false,
+          "line": 230
+        },
+        {
+          "case": "a killed real generated-test runner produces failed/runner-crashed and the next target reports",
+          "parent": false,
+          "line": 231
+        },
+        {
+          "case": "a real capture timeout is finalized as failed and the next target reports",
+          "parent": false,
+          "line": 232
+        },
+        {
+          "case": "errors before capture retain role diagnostics and a verifiable failed report",
+          "parent": false,
+          "line": 233
+        },
+        {
+          "case": "PR #13b: boundary test focus sorts boundary and error rows to front and records testFocus",
+          "parent": false,
+          "line": 303
+        },
+        {
+          "case": "PR #13b: full test focus preserves default order and records testFocus full",
+          "parent": false,
+          "line": 304
+        },
+        {
+          "case": "PR #22 Stage 1: edgeVariants auto generates validated variant rows without model calls; off skips them",
+          "parent": false,
+          "line": 307
+        },
+        {
+          "case": "AI-authored boundary improvements preserve fallback history and require approval before each mutation round",
+          "parent": false,
+          "line": 791
+        },
+        {
+          "case": "numeric observations guide a single-input AI seed revision which is reviewed before real mutation",
+          "parent": false,
+          "line": 874
+        },
+        {
+          "case": "a measured object gap reaches fixture observation, AI addition, real re-execution, review and mutation",
+          "parent": false,
+          "line": 1027
+        },
+        {
+          "case": "full workflow blocks mutation on invalid review and requires AI revision plus fresh approval for quality findings",
+          "parent": false,
+          "line": 1395
+        },
+        {
+          "case": "orchestrator carries measured quality into Writer and verifies improvement with real Python mutation",
+          "parent": false,
+          "line": 1441
+        },
+        {
+          "case": "short artifacts cannot shadow the real target module tf.py",
+          "parent": false,
+          "line": 1618
+        },
+        {
+          "case": "HTTP retries and exhausted HTTP transport do not charge the model failure allowance",
+          "parent": false,
+          "line": 1796
+        },
+        {
+          "case": "pipeline discards indistinguishable survivor row with survivor-row-indistinguishable",
+          "parent": false,
+          "line": 1824
+        },
+        {
+          "case": "distinguishable survivor row improves mutation score and is merged",
+          "parent": false,
+          "line": 1825
+        },
+        {
+          "case": "a survivor row repeating an existing input is rejected without capture and never becomes a design finding",
+          "parent": false,
+          "line": 1827
+        },
+        {
+          "case": "a malformed survivor line is re-asked once and the corrected row proceeds; a second failure counts as no improvement",
+          "parent": false,
+          "line": 1828
+        },
+        {
+          "case": "a survivor row that fails case_row_validator is recorded invalid and never captured",
+          "parent": false,
+          "line": 1829
+        },
+        {
+          "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > repeat-length",
+          "parent": false,
+          "line": 2122
+        },
+        {
+          "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > measured-too-slow",
+          "parent": false,
+          "line": 2124
+        },
+        {
+          "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership > qualification-consumed-retry",
+          "parent": false,
+          "line": 2125
+        },
+        {
+          "case": "formal Writer length recovery resends complete evidence once with paired context and unchanged budget ownership",
+          "parent": true,
+          "line": 2126
+        },
+        {
+          "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > stop",
+          "parent": false,
+          "line": 2177
+        },
+        {
+          "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > length",
+          "parent": false,
+          "line": 2178
+        },
+        {
+          "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap > multi-finding",
+          "parent": false,
+          "line": 2179
+        },
+        {
+          "case": "formal full Writer revision preserves an oversized prior-policy envelope and enforces its paired wire cap",
+          "parent": true,
+          "line": 2180
+        }
+      ]
+    },
+    "newFailures": [],
+    "resolvedOrNotReached": []
+  },
+  "python": {
+    "current": {
+      "total": 1083,
+      "seconds": 868.781,
+      "finished": true,
+      "failures": [
+        {
+          "case": "test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy (python_scripts.test_secret_scan.SecretScanTests.test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy)"
+        },
+        {
+          "case": "test_real_git_history_filters_messages_files_format_and_optimization (python_scripts.test_mine_bug_fix_commits.HistoricalBugMiningTests.test_real_git_history_filters_messages_files_format_and_optimization)"
+        }
+      ],
+      "result": [
+        "FAILED (errors=2, skipped=6)"
+      ]
+    },
+    "baseline": {
+      "total": 1083,
+      "seconds": 818.649,
+      "finished": true,
+      "failures": [
+        {
+          "case": "test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy (python_scripts.test_secret_scan.SecretScanTests.test_scans_the_current_tracked_worktree_without_relaxing_global_git_policy)"
+        },
+        {
+          "case": "test_real_git_history_filters_messages_files_format_and_optimization (python_scripts.test_mine_bug_fix_commits.HistoricalBugMiningTests.test_real_git_history_filters_messages_files_format_and_optimization)"
+        }
+      ],
+      "result": [
+        "FAILED (errors=2, skipped=6)"
+      ]
+    },
+    "newFailures": [],
+    "resolvedOrNotReached": []
+  },
+  "goldens": {
+    "existingSnapshots": 16,
+    "changedExistingSnapshots": 0,
+    "snapshots": [
+      {
+        "path": "test/fixtures/golden/batch.json",
+        "sha256": "9ae287512dbaccc0969c3d36176beb259e33d9ea98285187521ca234ecdc9980",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/execution.json",
+        "sha256": "43c9de232c632b1a9c420884e1e16386e70b5b4f112749339c2c09a5e3fb1ff9",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/full.json",
+        "sha256": "7d9457517433eb5bbe51443c46b2fbeb5dc1869be008a0b3c97b12179c085bc2",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/stub.json",
+        "sha256": "66125d9d8f3e0403a146f57c163480d2de2db7c369e5ae607785428f26ab356e",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/writer-failure.json",
+        "sha256": "ce906dce8e0969b9cc52407d53ff8337f2bd966abfd5f3c78ac6fed21eafd522",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-boundary-first.json",
+        "sha256": "a5a295a3c642f727843bd20285495838ce816d470dabad4af27e850fde99e05f",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-bug-patterns.json",
+        "sha256": "2e2abf261888109f8f4be9378722d67cbf4fd10c8e7b6d827859f8a7c957538f",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-case-table-review.json",
+        "sha256": "ad802fe6e5ec5e446559c8fd88162adae6b747ed829854b8d7dfa7e416308784",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-comment-spec.json",
+        "sha256": "304cdd3d876f106e3fcb678e6d0096e3aab27e6622b3f830e0666a915be7bac4",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-edge-variants.json",
+        "sha256": "d0df2ab38bf19ca478774dea8c2a43c5e5a1272970cfd5f8cd71252218b33c1f",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-extended-checks.json",
+        "sha256": "bc079ad7f99c940617a2c579e44a03e6563502cdc69623ce3cef08773ebf316f",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-quality-analyst.json",
+        "sha256": "71e8b38bf11bc783bf619e58cc101737423795718e43c3dc85ad71fd8403d50a",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-spec-first.json",
+        "sha256": "3eee07804aa75f9101ea07b602b594810b1b6255f28867a9e24fd37508983984",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi-suspicious-first.json",
+        "sha256": "4d48dbdf9c2e240fb6504216c68aaf96fc8ef55cf0cecff5e82e3f4fc5a7bec7",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/bmi.json",
+        "sha256": "903c240b5cf12d115851743f6096815bf0c1a4dc9dea6c92df0127d79f42670a",
+        "baselineBytesIdentical": true
+      },
+      {
+        "path": "test/fixtures/golden/v2/database.json",
+        "sha256": "a7100ac2b9644c98d331a37376a686b4e6ea746ff6cefd2b7ca96a63c7d9b87f",
+        "baselineBytesIdentical": true
+      }
+    ],
+    "newAuthorizedSnapshot": {
+      "path": "test/fixtures/golden/v2/condef-multiline.json",
+      "sha256": "a20e6faa742d732bdbe139504f1c8c8363ad7af6ee3f1079c1fc5b35fb0199ab"
+    },
+    "v2Passed": [
+      "bmi",
+      "bmi-boundary-first",
+      "bmi-bug-patterns",
+      "bmi-case-table-review",
+      "bmi-comment-spec",
+      "bmi-edge-variants",
+      "bmi-extended-checks",
+      "bmi-quality-analyst",
+      "bmi-spec-first",
+      "bmi-suspicious-first",
+      "condef-multiline",
+      "database"
+    ],
+    "v1Passed": [
+      {
+        "scenario": "full",
+        "status": "passed",
+        "writers": 10,
+        "elapsedMs": 164590.5045
+      },
+      {
+        "scenario": "execution",
+        "status": "passed",
+        "writers": 1,
+        "elapsedMs": 2647.8366999999853
+      },
+      {
+        "scenario": "writer-failure",
+        "status": "passed",
+        "writers": 5,
+        "elapsedMs": 2427.4326
+      },
+      {
+        "scenario": "stub",
+        "status": "passed",
+        "writers": 0,
+        "elapsedMs": 2755.7667000000074
+      },
+      {
+        "scenario": "batch",
+        "status": "passed",
+        "writers": 9,
+        "elapsedMs": 9888.030599999998
+      }
+    ],
+    "verificationCommand": "npm run test:full (all existing and new golden tests execute in the complete Node inventory)"
+  },
+  "sourceIdentity": {
+    "files": 1109,
+    "sha256": "2d1b559b6db4e3a64137fd0ef0715fc4d8cb6c84abf4a6bf90974137bc8b7e71",
+    "afterRunMatchesBefore": true,
+    "excluded": "PR30..PR33 reports and Windows proof, changelog, handoff and prohibited AOCI/Codex metadata assets only."
+  },
+  "baselineReuse": {
+    "sourceFiles": 1109,
+    "sourceSha256": "f90ad6a1249cf075cd6e5c8c969124ff1c770288b7da4f2ac3aa68c1026902ca",
+    "sourceRowsExactlyEqual": true,
+    "originalFailuresRetained": true,
+    "note": "This session completed the PR31 native suites; final 57f4107 only adds excluded verification documentation."
+  },
+  "scopeAudit": {
+    "version": "pr-scope-audit-v1",
+    "pr": 33,
+    "base": "57f4107",
+    "head": "c6ced1dbe9bd175917c08233c8c379b6b0ce3500",
+    "changedFiles": [
+      "CHANGELOG.zh-TW.md",
+      "docs/HANDOFF.md",
+      "\"docs/PR33_\\347\\265\\220\\345\\240\\261_2026_11_29.md\"",
+      "src/pipeline/caseTable/caseRowFormat.ts",
+      "src/pipeline/caseTable/caseRowParser.ts",
+      "src/pipeline/caseTable/runCaseTablePipeline.ts",
+      "src/roles/semanticAnalyzer.ts",
+      "src/test/caseRowStageIntegration.test.ts",
+      "src/test/caseScenarioPrompt.test.ts",
+      "src/test/caseTable.test.ts",
+      "src/test/caseTableGolden.test.ts",
+      "src/test/caseTablePipelineIntegration.test.ts",
+      "test/fixtures/golden/v2/condef-multiline.json",
+      "test/fixtures/python/condef_multiline.py"
+    ],
+    "forbiddenAssetChanges": [],
+    "rolePromptFiles": [
+      "src/roles/semanticAnalyzer.ts"
+    ],
+    "goldenChanges": [
+      "test/fixtures/golden/v2/condef-multiline.json"
+    ],
+    "mergeIntoLaneEdition": false,
+    "pushed": false
+  },
+  "environment": {
+    "node": "v24.14.1",
+    "python": "Python 3.13.2",
+    "git": "git version 2.45.2.windows.1",
+    "recordedAtUtc": "2026-11-30T07:41:54.0145856Z",
+    "osVersion": "Microsoft Windows NT 10.0.26200.0",
+    "platform": "win32",
+    "architecture": "X64"
+  },
+  "additionalChecks": {
+    "production": 0,
+    "fast": 0,
+    "secretScan": 0,
+    "webview": 0
+  },
+  "initialRegressionAndCorrection": {
+    "initialSummary": {
+      "tests": 2177,
+      "suites": 0,
+      "pass": 2135,
+      "fail": 40,
+      "cancelled": 0,
+      "skipped": 2,
+      "todo": 0
+    },
+    "initialNewFailures": [
+      {
+        "case": "BMI in v2 produces case_table.json; invalid rows are marked invalid without affecting the others",
+        "parent": false,
+        "line": 284
+      },
+      {
+        "case": "rows beyond eight are dropped and recorded; a failed correction is recorded for both attempts",
+        "parent": false,
+        "line": 285
+      }
+    ],
+    "correctionCommit": "c6ced1d",
+    "correctedTestFile": "src/test/caseTablePipelineIntegration.test.ts",
+    "change": "Preserved the complete deep-equality assertions and added the newly required rawExcerpt values; no product, golden, or gate changes.",
+    "relatedTestsPassed": 4,
+    "initialLogSha256": "9264bfdd29e2c7dcaba760f4a87962dff4aee63156c453098b991187807d8127",
+    "relatedLogSha256": "8976609b256507b06acfe89b0fbf0c21f03affa4e24df101624fe0042d30f3b1",
+    "finalFullRerun": true
+  },
+  "gitEnvironmentRecheck": {
+    "tests": 2,
+    "passed": 2,
+    "originalFullErrorsRetained": true
+  },
+  "logHashes": {
+    "log\\pr33-corrected-full-windows.log": "55764b35e3d52efe3e5276317873cd878c457794b570bcbfaf92801ce1d72803",
+    "baseline\\pr31-full-windows.log": "b4e6854bcc1dde51ad0ac3ac6eb3c96ed04f16c6d17f2d017927e03a3c7fc40a",
+    "log\\pr33-python-full-windows.log": "1a00bb19c3302055547f4f3ef7f75e1b893489270a4d81e57b50ae004f5d4d2d",
+    "baseline\\pr31-python-full-windows.log": "ac068d2158a70969a03796165d76aae742294a96c80e2b70df873c8ca33da2c1",
+    "log\\pr33-fast-windows.log": "a8df2d7b22a972dfd3e4312a9a2022d0e3d20f0400f66560c0e6d9fbefcf2734",
+    "log\\pr33-parser-related-windows.log": "ff80b5443376947fbb7aa30e18e1f442f6999a958846615c4832926d0139f4d8",
+    "log\\pr33-excerpt-integration-windows.log": "9c7b64098da03a47657b46426960e27887ca9d35d5a76b05d3c5294352192119",
+    "log\\pr33-condef-record-windows.log": "b4c95b01a0ae46c8f7cb66e784c5847cbbec1d0fac5ed06a008e2ea8a50e2ef4",
+    "log\\pr33-webview-windows.log": "672e01216c226f98910a138320a8daa364830b52d69da4449333cd7f25cdc19e",
+    "log\\pr33-production-windows.log": "5561ba1df0a8d32daaedefe7db96fc2e4860dba9c1ff4068ab58f812f06cb105",
+    "log\\pr33-secret-scan-windows.log": "7f4caf840554d5f870206045e2833ceefa6dc3a899c7b5a6292994164f6fbba9",
+    "log\\pr33-git-cases-recheck-windows.log": "40e53be4e9156cd22535ae3b9f8e45a16df9bc81bdf535316acc6e59ec19b26a"
+  },
+  "limitations": [
+    "Existing failures remain; no claim that every test passed.",
+    "The full command stops after known Node failures. Full Python, Webview, production build and history secret scan are independently completed.",
+    "No live LLM, DGX, laboratory batch, VS Code F5 or Mocha acceptance."
+  ]
+}
