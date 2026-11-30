@@ -15,6 +15,40 @@ const python = resolvePythonExecutable(undefined, root);
 const line = (fields: Record<string, string>) => JSON.stringify({ kwargs: '{}', mocks: '', requirement: '', ...fields });
 const SOURCE = 'class Box:\n    def __init__(self, size):\n        self.size = size\n\n    def grow(self, extra):\n        if extra < 0:\n            raise ValueError("negative")\n        return self.size + extra\n\n\ndef double(value):\n    return value * 2\n';
 
+test('scenario rejection artifacts contain bounded redacted excerpts without changing executable rows', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'v2-rejection-excerpt-'));
+    const secret = 'fake-pr33-private-value-0123456789';
+    try {
+        const project = path.join(directory, 'project');
+        fs.mkdirSync(project);
+        const file = path.join(project, 'sample.py');
+        fs.writeFileSync(file, 'def double(value):\n    """Return twice the value."""\n    return value * 2\n', 'utf8');
+        let requests = 0;
+        const result = await runCaseTablePipeline({ filePath: file, funcName: 'double', projectRoot: project,
+            outputPath: path.join(directory, 'out'), sessionDate: 'excerpt', pythonExecutable: python,
+            specOracle: 'off', qualityAnalyst: 'off', caseTableReview: 'off', edgeVariants: 'off', extendedVariants: 'off',
+            callChecks: 'off', staticChecks: 'off', bugPatterns: 'off', specDrafts: 'off', confirmationQueue: 'off',
+            knownSecrets: [secret], log: () => undefined, mutation: { engine: 'builtin', workers: 1, stageSeconds: 60 },
+            requestModel: async () => {
+                requests++;
+                return [line({ scenario: 'double three', category: 'normal', args: '(3,)' }),
+                    'not a row ' + secret + ' person@example.invalid', 'not a row person@example.invalid', '界'.repeat(4100)].join('\n');
+            } });
+        assert.equal(requests, 1);
+        assert.equal(result.rows[0].status, 'test-passed');
+        assert.equal(result.rows[0].actual?.value, '6');
+        const raw = fs.readFileSync(path.join(result.directory, 'case_table_rejections.json'), 'utf8');
+        const report = JSON.parse(raw);
+        assert.deepEqual(report.rejected.map((item: { reason: string; line: number }) => [item.line, item.reason]),
+            [[2, 'invalid-json'], [3, 'invalid-json'], [4, 'invalid-json']]);
+        assert.equal(report.rejected[0].rawExcerpt, '[withheld-sensitive-content]');
+        assert.equal(report.rejected[1].rawExcerpt, 'not a row [redacted-email]');
+        assert.equal(Array.from(report.rejected[2].rawExcerpt).length, 4000);
+        assert.ok(!raw.includes(secret));
+        assert.ok(!raw.includes('person@example.invalid'));
+    } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
 async function run(target: string, replies: (string | Error)[], extra: Partial<Parameters<typeof runCaseTablePipeline>[0]> = {}) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'v2-rows-'));
     const project = path.join(directory, 'project');

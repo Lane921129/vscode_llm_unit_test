@@ -1,0 +1,128 @@
+{
+  "scenario": "condef-multiline",
+  "terminal": "usable",
+  "reasonCode": "usable",
+  "modelRequests": 1,
+  "rows": [
+    {
+      "id": "C1",
+      "status": "test-passed",
+      "reason": null,
+      "actual": {
+        "kind": "return",
+        "value": "' beta\\nalpha'"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "' beta\\nalpha'",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "oracleStatus": "observed-unconfirmed",
+      "testMethod": "test_c1"
+    },
+    {
+      "id": "C2",
+      "status": "test-passed",
+      "reason": null,
+      "actual": {
+        "kind": "return",
+        "value": "'beta\\n\\nalpha'"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "'beta\\n\\nalpha'",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "oracleStatus": "observed-unconfirmed",
+      "testMethod": "test_c2"
+    },
+    {
+      "id": "C3",
+      "status": "test-passed",
+      "reason": null,
+      "actual": {
+        "kind": "return",
+        "value": "''"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "''",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "oracleStatus": "observed-unconfirmed",
+      "testMethod": "test_c3"
+    },
+    {
+      "id": "C4",
+      "status": "test-passed",
+      "reason": null,
+      "actual": {
+        "kind": "return",
+        "value": "''"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "''",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "oracleStatus": "observed-unconfirmed",
+      "testMethod": "test_c4"
+    },
+    {
+      "id": "C5",
+      "status": "test-passed",
+      "reason": null,
+      "actual": {
+        "kind": "raise",
+        "value": "ValueError"
+      },
+      "expected": {
+        "kind": "raise",
+        "value": "ValueError",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "oracleStatus": "observed-unconfirmed",
+      "testMethod": "test_c5"
+    },
+    {
+      "id": "C6",
+      "status": "test-passed",
+      "reason": null,
+      "actual": {
+        "kind": "raise",
+        "value": "ValueError"
+      },
+      "expected": {
+        "kind": "raise",
+        "value": "ValueError",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "oracleStatus": "observed-unconfirmed",
+      "testMethod": "test_c6"
+    },
+    {
+      "id": "C7",
+      "status": "invalid",
+      "reason": "signature-mismatch",
+      "actual": null,
+      "expected": null,
+      "oracleStatus": null,
+      "testMethod": null
+    }
+  ],
+  "testFile": "import unittest\nfrom unittest import mock\nimport condef_multiline as target_module\n\n\nclass TestCaseTable(unittest.TestCase):\n    def test_c1(self):\n        \"\"\"C1 normal: 反轉兩行並保留開頭空白\"\"\"\n        result = target_module.solve(*(\"\"\"2\nalpha\n beta\"\"\",), **{})\n        self.assertEqual(result, ' beta\\nalpha')\n\n    def test_c2(self):\n        \"\"\"C2 normal: 保留中間空白行\"\"\"\n        result = target_module.solve(*(\"\"\"3\nalpha\n\nbeta\"\"\",), **{})\n        self.assertEqual(result, 'beta\\n\\nalpha')\n\n    def test_c3(self):\n        \"\"\"C3 boundary: 零行\"\"\"\n        result = target_module.solve(*(\"\"\"0\n\"\"\",), **{})\n        self.assertEqual(result, '')\n\n    def test_c4(self):\n        \"\"\"C4 boundary: 空輸入\"\"\"\n        result = target_module.solve(*('',), **{})\n        self.assertEqual(result, '')\n\n    def test_c5(self):\n        \"\"\"C5 error: 指定行數不符\"\"\"\n        with self.assertRaises(ValueError):\n            target_module.solve(*(\"\"\"2\none\"\"\",), **{})\n\n    def test_c6(self):\n        \"\"\"C6 error: 行數不是整數\"\"\"\n        with self.assertRaises(ValueError):\n            target_module.solve(*(\"\"\"one\nalpha\"\"\",), **{})\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+  "mutation": {
+    "engine": "builtin",
+    "selected": 32,
+    "executed": 32,
+    "killed": 28,
+    "survived": 4,
+    "score": 87.5
+  }
+}

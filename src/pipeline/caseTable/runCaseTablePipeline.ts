@@ -165,7 +165,7 @@ export interface CaseTableCardSummary {
 }
 
 export interface RecordedRejection extends RejectedCaseLine {
-    source: 'scenario' | 'correction';
+    source: 'scenario' | 'correction' | 'coverage-followup';
     /** For scenario lines: whether the single correction produced a usable row. */
     corrected?: boolean;
 }
@@ -314,7 +314,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const scenarioPrompt = getCaseScenarioPrompt(facts, requirements, { testFocus });
     const response = await ask(scenarioPrompt.system, scenarioPrompt.user, { role: 'analyst-scenario' });
     const requirementIds = requirements.map(entry => entry.id);
-    const parsed = parseCaseRows(response, { origin: 'analyst', requirementIds });
+    const parsed = parseCaseRows(response, { origin: 'analyst', requirementIds, knownSecrets: options.knownSecrets });
+    const parseRepair = parsed.parseRepair.map(repair => ({ ...repair, source: 'scenario' }));
     let rows = [...parsed.rows];
     if (testFocus === 'boundary') {
         const boundaryOrError = rows.filter(r => r.category === 'boundary' || r.category === 'error');
@@ -331,8 +332,10 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             continue;
         }
         const correction = getCaseRowCorrectionPrompt(original, rejection.reason, rejection.field, facts, requirements);
-        const corrected = parseCaseRows(await ask(correction.system, correction.user, { role: 'analyst-scenario-correction' }),
-            { origin: 'analyst', requirementIds, firstIndex: nextCaseRowIndex(rows), limit: 1 });
+        const correctionReply = await ask(correction.system, correction.user, { role: 'analyst-scenario-correction' });
+        const corrected = parseCaseRows(correctionReply,
+            { origin: 'analyst', requirementIds, firstIndex: nextCaseRowIndex(rows), limit: 1, knownSecrets: options.knownSecrets });
+        parseRepair.push(...corrected.parseRepair.map(repair => ({ ...repair, source: 'correction' })));
         if (corrected.rows.length) {
             rows.push(corrected.rows[0]);
             rejected.push({ ...rejection, source: 'scenario', corrected: true });
@@ -340,6 +343,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             rejected.push({ ...rejection, source: 'scenario', corrected: false });
             const reason = corrected.rejected[0]?.reason ?? 'invalid-json';
             rejected.push({ line: rejection.line, reason, ...(corrected.rejected[0]?.field ? { field: corrected.rejected[0].field } : {}),
+                rawExcerpt: corrected.rejected[0]?.rawExcerpt ?? Array.from(redactReportText(correctionReply, options.knownSecrets)).slice(0, 4000).join(''),
                 source: 'correction' });
         }
     }
@@ -490,8 +494,11 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                     origin: 'analyst',
                     requirementIds,
                     firstIndex: nextCaseRowIndex(finalRows),
-                    limit: remainingLimit
+                    limit: remainingLimit,
+                    knownSecrets: options.knownSecrets
                 });
+                parseRepair.push(...suppParsed.parseRepair.map(repair => ({ ...repair, source: 'coverage-followup' })));
+                rejected.push(...suppParsed.rejected.map(rejection => ({ ...rejection, source: 'coverage-followup' as const, corrected: false })));
                 if (suppParsed.rows.length > 0) {
                     const suppValidationRequest = buildCaseRowValidationRequest(suppParsed.rows, {
                         source, target: options.funcName,
@@ -575,7 +582,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: finalRows, testFocus });
     fs.writeFileSync(path.join(directory, CASE_TABLE_REJECTIONS_FILE), JSON.stringify({
         version: 'case-table-rejections-v1', target: options.funcName, rejected, overLimit: parsed.overLimit,
-        decorated: outcome.decorated, modelRequests, specOracle: options.specOracle
+        decorated: outcome.decorated, modelRequests, specOracle: options.specOracle, parseRepair
     }, null, 2) + '\n', 'utf8');
     if (stage) {
         postResultCard(options, directory, finalRows, stage, specMismatch!.specMismatchCount);

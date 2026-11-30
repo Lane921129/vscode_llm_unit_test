@@ -715,6 +715,7 @@ export interface CaseScenarioPromptFacts {
     raises: readonly string[];
     dependencies: readonly { name: string }[];
     source: string;
+    parameters?: readonly { annotation: string | null; default: string | null }[];
 }
 
 export interface CaseScenarioRequirement {
@@ -789,6 +790,16 @@ export interface CaseScenarioPromptOptions {
     rowLimit?: number;
 }
 
+/** Input-format guidance only; return annotations and function bodies do not trigger it. */
+function needsMultilineGuidance(facts: CaseScenarioPromptFacts): boolean {
+    return /\b(?:stdin|standard\s+input|multi[- ]?line)\b|標準輸入|多行/i.test(facts.docstring ?? '')
+        || (facts.parameters ?? []).some(parameter => {
+            const annotation = parameter.annotation?.trim().replace(/^(['"])([\s\S]*)\1$/, '$2') ?? '';
+            return /^(?:(?:builtins\.)?str(?:\s*\|\s*None)?|(?:typing\.)?Optional\[\s*str\s*\])$/.test(annotation)
+                || /^[rRuU]*['"]/.test(parameter.default?.trim() ?? '');
+        });
+}
+
 /** Analyst-scenario prompt: sees the source so every branch can be covered; never asked for expected values. */
 export function getCaseScenarioPrompt(facts: CaseScenarioPromptFacts, requirements: readonly CaseScenarioRequirement[],
     options?: CaseScenarioPromptOptions): RolePrompt {
@@ -812,7 +823,8 @@ export function getCaseScenarioPrompt(facts: CaseScenarioPromptFacts, requiremen
         ...coverageLine,
         'Example line:',
         CASE_SCENARIO_EXAMPLE,
-        `Output only the JSON lines (at most ${limit}), with no other text.`
+        `Output only the JSON lines (at most ${limit}), with no other text.`,
+        ...(needsMultilineGuidance(facts) ? [String.raw`Write line breaks inside string values as \n; each row must stay on one line.`] : [])
     ].join('\n');
     return { system: CASE_SCENARIO_SYSTEM_PROMPT, user };
 }
@@ -866,6 +878,7 @@ export function parseCaseRows(text: string, options: ParseCaseRowsOptions & { li
         rows: parsed.rows.slice(0, limit),
         rowLines: parsed.rowLines.slice(0, limit),
         rejected: parsed.rejected,
+        parseRepair: parsed.parseRepair,
         overLimit: parsed.rowLines.slice(limit).map(line => ({ line, reason: 'row-limit' as const }))
     };
 }
