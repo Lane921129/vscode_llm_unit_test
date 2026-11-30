@@ -239,7 +239,8 @@ for (const scenario of scenarios) {
                 const rejections = JSON.parse(fs.readFileSync(path.join(result.directory, 'case_table_rejections.json'), 'utf8'));
                 assert.deepEqual(rejections.parseRepair.map((repair: { kind: string }) => repair.kind),
                     ['code-fence', 'json-array', 'string-newlines']);
-                assert.ok(stage.coverage?.available && stage.coverage.linePercent === 100, 'all original fixture paths execute');
+                if (coverageInstalled) { assert.ok(stage.coverage?.available && stage.coverage.linePercent === 100, 'all original fixture paths execute'); }
+                else { console.log(COVERAGE_MISSING_NOTICE); }
             }
             if (scenario.name === 'bmi-comment-spec') {
                 assert.ok(result.rows.some(row => row.commentBased));
