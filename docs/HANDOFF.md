@@ -1354,6 +1354,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-30（Antigravity／PR #29b）：於獨立 worktree `../vscode_llm_unit_test_pr29b`（分支 `pr/29b-spec-first-fixes`，基底 `92ea9cf`）完成，無 AOCI MCP 未呼叫；請具工具能力的 agent 在合併後依 `git diff 92ea9cf..pr/29b-spec-first-fixes --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
+
 - 2026-11-25（Antigravity／PR #26）：於獨立 worktree `../vscode_llm_unit_test_pr26`（分支 `pr/26-confirmation-loop`，基底 `dab047d`）完成，無 AOCI MCP 未呼叫；請具工具能力的 agent 在合併後依 `git diff dab047d..pr/26-confirmation-loop --name-only` 維護一次。未修改 `.codex/`／`.aoci/`。
 
 - 2026-11-25（Codex／PR23）：已載入 AOCI 正式索引並確認交付；治理仍 dirty/stale，業務變更均以當前來源核對。PR23／24／25 新規格明確禁止動 `.aoci/`、`.codex/`，因此本輪未啟動會更新治理資產的 Maintain／Apply。待使用者解除此限制後，對本輪變更與先前 PR24 一併維護；不以舊索引宣稱目前完整系統認知可靠。
@@ -1476,6 +1478,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-30（Antigravity／PR #29b，Windows 原生，worktree `../vscode_llm_unit_test_pr29b`）：從 `lane_edition` (`92ea9cf`) 開立 `pr/29b-spec-first-fixes`。完成兩項規格先行修正：(1) `parseSpecReference` 缺 `quote` 時以 `basisSource(text, spec, true)` 逐字核對 `text`（通過設 `quoteFromText: true`，失敗仍 `invalid-rule`）；(2) `specFirstSettings.ts` 與 `specFirst.ts` 放行白名單標準庫 stdio 依賴（`io.StringIO`、`sys.stdin/stdout`、`contextlib.redirect_stdout/stderr`、`input`、`print`）且跳過含 mock 的列。離線重算 `sf15` 有效樣本 `24/54 -> 49/54`、`validSamples >= 2` `8/18 -> 18/18`、ConDefects 4/4 可套用。Windows 驗證：`check-types`、`lint`、`test:webview`、`compile`、`test:related`（17/17）、`test:fast`（104/5）、`test:golden`（11/9 零差異）、`test:python`（1070 OK/4 skipped + 歷史掃描）全過。結報見 `docs/PR29b_結報_2026_11_30.md`。
 
 - 2026-11-25（Antigravity／PR #26，Windows 原生，worktree `../vscode_llm_unit_test_pr26`）：從 `lane_edition` (`dab047d`，含 PR #22/#23/#24) 開立 `pr/26-confirmation-loop`，全程未碰原 repo 目錄。完成多份需求文件合併與跨檔重複檢查（`requirementsFiles`、`sourceFile`）、無規格函式 `spec-drafter`（`spec_draft.md` 盲測隔離）、批次 `confirmation_queue.json`、側邊欄「待確認」區塊與重跑按鈕、確認寫回需求檔（無檔時自動建 `requirements.md`）及 `.llm-unit-test/decisions.json` 判決沿用（`oracleSource: "user"`，評估工具不讀取）。Windows 驗證全過：`check-types`、`lint`、`test:webview`、`test:related`（Node 13/13）、`test:fast`（Node 842/842、Python 55/55）、`compile`、`test:golden`（v1 11/11、v2 8/8 零差異）。
 

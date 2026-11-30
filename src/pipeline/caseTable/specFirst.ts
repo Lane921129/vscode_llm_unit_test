@@ -117,6 +117,7 @@ export function createSpecFirst(options: Options) {
         for (const item of cases) {
             if (!cache.has(key(item.row))) {
                 if (needsSetup(item.row.call)) { cache.set(key(item.row), failed('reference-inputs-not-literal')); }
+                else if (item.row.mocks.length > 0) { cache.set(key(item.row), failed('row-uses-mocks')); }
                 else { requested.set(key(item.row), item); }
             }
         }

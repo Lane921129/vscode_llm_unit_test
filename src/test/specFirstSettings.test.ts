@@ -21,3 +21,21 @@ test('reference eligibility uses authored specification and execution boundaries
     for (const methodKind of ['static', 'class'] as const) { assert.equal(specFirstSkipReason({ ...facts, methodKind }, spec), undefined); }
     assert.equal(specFirstSkipReason(facts, { ...spec, docstring: null, comments: ['Return numeric input.'] }), undefined);
 });
+
+test('PR #29b: whitelisted stdlib I/O dependencies allow spec-first; non-whitelisted dependencies still skip', () => {
+    const whitelisted = [
+        { name: 'io.StringIO', patch: 'io.StringIO', chain: [] },
+        { name: '_stdout.getvalue', patch: 'io.StringIO', chain: ['()', 'getvalue'] },
+        { name: 'contextlib.redirect_stdout', patch: 'contextlib.redirect_stdout', chain: [] },
+        { name: 'contextlib.redirect_stderr', patch: 'contextlib.redirect_stderr', chain: [] },
+        { name: 'sys.stdin.readline', patch: 'sys.stdin.readline', chain: [] },
+        { name: 'sys.stdout.write', patch: 'sys.stdout.write', chain: [] },
+        { name: 'input', patch: 'input', chain: [], create: true },
+        { name: 'print', patch: 'print', chain: [] }
+    ];
+    assert.equal(specFirstSkipReason({ ...facts, dependencies: whitelisted }, spec), undefined);
+    assert.equal(specFirstSkipReason({
+        ...facts,
+        dependencies: [...whitelisted, { name: 'urllib.request.urlopen', patch: 'urllib.request.urlopen', chain: [] }]
+    }, spec), 'has-dependencies');
+});
