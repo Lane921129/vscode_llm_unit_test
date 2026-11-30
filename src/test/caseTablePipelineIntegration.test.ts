@@ -63,8 +63,9 @@ test('BMI in v2 produces case_table.json; invalid rows are marked invalid withou
         assert.deepEqual(table.rows, result.rows);
         const rejections = JSON.parse(fs.readFileSync(path.join(result.directory, CASE_TABLE_REJECTIONS_FILE), 'utf8'));
         assert.deepEqual(rejections.rejected, [
-            { line: 5, reason: 'unknown-category', field: 'category', source: 'scenario', corrected: true },
-            { line: 6, reason: 'invalid-json', source: 'scenario', corrected: false }
+            { line: 5, reason: 'unknown-category', field: 'category', source: 'scenario', corrected: true,
+                rawExcerpt: line({ scenario: '分類寫錯', category: 'edge', args: '(1, 1)' }) },
+            { line: 6, reason: 'invalid-json', source: 'scenario', corrected: false, rawExcerpt: 'Here are the scenarios:' }
         ]);
         assert.match(prompts[0].user, /line 14: if bmi < 18\.5/);
         assert.match(prompts[0].user, /R1: 18\.5 為健康下界/);
@@ -86,8 +87,8 @@ test('rows beyond eight are dropped and recorded; a failed correction is recorde
         const second = await runCaseTablePipeline(options(env, [[rows[0], '{"scenario": "壞掉'].join('\n'), 'still not json'], prompts));
         assert.equal(second.modelRequests, 2);
         assert.deepEqual(second.rejected, [
-            { line: 2, reason: 'invalid-json', source: 'scenario', corrected: false },
-            { line: 2, reason: 'invalid-json', source: 'correction' }
+            { line: 2, reason: 'invalid-json', source: 'scenario', corrected: false, rawExcerpt: '{"scenario": "壞掉' },
+            { line: 2, reason: 'invalid-json', source: 'correction', rawExcerpt: 'still not json' }
         ]);
         assert.notEqual(first.directory, second.directory, 'a second run never overwrites the first');
     } finally { fs.rmSync(env.directory, { recursive: true, force: true }); }
