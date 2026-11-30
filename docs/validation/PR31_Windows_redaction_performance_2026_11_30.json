@@ -1,0 +1,27 @@
+{
+  "before": [
+    {
+      "case": "no-at",
+      "timeoutSeconds": 5
+    },
+    {
+      "case": "invalid-email",
+      "timeoutSeconds": 5
+    }
+  ],
+  "after": [
+    {
+      "case": "no-at",
+      "characters": 120000,
+      "seconds": 0.109,
+      "unchanged": true
+    },
+    {
+      "case": "invalid-email",
+      "characters": 120006,
+      "seconds": 0.101,
+      "unchanged": true
+    }
+  ],
+  "compatibilitySamples": 509
+}

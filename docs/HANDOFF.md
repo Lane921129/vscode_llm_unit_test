@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR31 Windows 補修與重新驗證（2026-11-30，Codex）**：原生 Python 1083 案／同 PR30 的 2 Git error／6 skip，新增失敗 0，Git 兩案另補跑 2/2；前兩輪非完整程序紀錄保留、不算通過。新增報告 email 遮蔽的長字串效能問題已重現，改為不反覆回掃；509 案維持舊規則，12 萬字元超過 5 秒→約 0.1 秒，相關 Node 12/12、lint 通過。首輪 PR31 Windows 腳本在 full 前保存並停止，v1 golden 11 標記通過、v2 未完成；修補後重新跑，不推定 full 已通過。仍只修改報告與驗證紀錄，不改提示詞、判定或突變算子；不合併主線、不 push。結報第 6 節、PR31 Windows redaction performance JSON 有證據。
+
 **PR30 Windows 已驗證（2026-11-30，Codex）**：bc0014e 核准政策快照 14 處，ad35599 補齊舊品質判定 fixture（保留原 10 案斷言，另加 4 案，相關 15/15）。修正後完整 Node 2161／38 fail／2 skip，主線 92ea9cf 2142／同 38 fail／2 skip，逐案新增失敗 0；Python 1083 對 1070，同 2 個 Git 環境 error／6 skip，新增失敗 0，兩個 Git 案例各補跑 2/2。v1 5 份只差核准政策 14 處，v2 11 份零差異；型別／lint／Webview／正式建置／歷史密鑰掃描通過，1105 個受測檔案前後雜湊相同。首輪 48 fail 原始紀錄保留，不宣稱全套通過。完整逐案清單及雜湊見 docs/validation/PR30_Windows_full_verification_2026_11_30.json，結報第 9 節。主線乾淨、仍為 92ea9cf；不合併主線、不 push。接續 PR31 Windows 驗證，再依優先順序 31→33→32。AOCI 禁寫待監督對齊。
 
 **PR31 寫入前遮蔽補修（2026-11-30，Codex）**：逐次攔截真實管線的 `final_report.md` 寫入，重現原修補只在最後整理才移除已知密鑰；現在成功與失敗報告首次落盤前即遮蔽，原始 capture／JSON 不改。相關 Node 10/10、完整 lint 通過；完整 Node／golden 尚未開始，Python 完整進行中。已在 PR31 整合 PR30 的 bc0014e／ad35599（本機 merge b6ab261），保留兩份交接的所有內容；不合併主線、不 push、不動 .aoci／.codex。詳 PR31 結報第 6 節。
