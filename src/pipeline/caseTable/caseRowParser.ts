@@ -1,12 +1,15 @@
 /**
  * Line-by-line parser for Analyst-scenario output (case-table-v1, section 3.1).
  *
- * Each non-blank line must be one flat JSON object. A line that cannot become a
- * row is recorded with a reason code and dropped; it never affects other lines.
+ * JSON lines are the contract. The formatting adapter can unwrap fences and an
+ * all-object array, or escape physical string newlines; it cannot change fields.
+ * An unusable row is recorded and never invalidates independent following rows.
  * Python-level checks (literal_eval, signature binding, dependency existence)
  * belong to python_scripts/case_row_validator.py, not to this parser.
  */
 import { CaseCall, CaseMock, CaseOrigin, CaseRow, SCENARIO_MAX_LENGTH, caseRowId, isCaseCategory } from './caseTable';
+import { redactReportText } from '../artifactSafety';
+import { CaseParseRepair, caseRowFrames } from './caseRowFormat';
 
 export type CaseLineRejectReason =
     | 'invalid-json'
@@ -25,6 +28,8 @@ export interface RejectedCaseLine {
     line: number;
     reason: CaseLineRejectReason;
     field?: string;
+    /** Sanitized before the 4000-character cap; never a complete provider envelope. */
+    rawExcerpt?: string;
 }
 
 export interface ParseCaseRowsOptions {
@@ -33,6 +38,7 @@ export interface ParseCaseRowsOptions {
     requirementIds: readonly string[];
     /** Numeric index of the first assigned id; defaults to 1 (C1). */
     firstIndex?: number;
+    knownSecrets?: readonly string[];
 }
 
 export interface CaseRowParseResult {
@@ -40,6 +46,7 @@ export interface CaseRowParseResult {
     /** 1-based response line of each accepted row (same order as `rows`). */
     rowLines: number[];
     rejected: RejectedCaseLine[];
+    parseRepair: CaseParseRepair[];
 }
 
 const DOTTED_NAME = '[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*';
@@ -58,22 +65,21 @@ export function parseCaseRows(text: string, options: ParseCaseRowsOptions): Case
     const rows: CaseRow[] = [];
     const rowLines: number[] = [];
     const rejected: RejectedCaseLine[] = [];
-    text.split(/\r?\n/).forEach((raw, offset) => {
-        const line = raw.trim();
-        if (!line || line.startsWith('```')) { return; }
+    const { frames, parseRepair } = caseRowFrames(text);
+    frames.forEach(frame => {
         try {
-            const fields = parseLineObject(line);
+            const fields = parseLineObject(frame.json);
             rows.push({ id: caseRowId(nextIndex), origin: options.origin, ...rowFields(fields, requirementIds), status: 'proposed' });
-            rowLines.push(offset + 1);
+            rowLines.push(frame.line);
             nextIndex += 1;
         } catch (failure) {
             if (!(failure instanceof LineRejection)) { throw failure; }
-            rejected.push(failure.field === undefined
-                ? { line: offset + 1, reason: failure.reason }
-                : { line: offset + 1, reason: failure.reason, field: failure.field });
+            rejected.push({ line: frame.line, reason: failure.reason,
+                ...(failure.field === undefined ? {} : { field: failure.field }),
+                rawExcerpt: Array.from(redactReportText(frame.raw, options.knownSecrets)).slice(0, 4000).join('') });
         }
     });
-    return { rows, rowLines, rejected };
+    return { rows, rowLines, rejected, parseRepair };
 }
 
 /**

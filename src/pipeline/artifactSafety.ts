@@ -31,3 +31,37 @@ export function redactCredentialStrings(value: unknown, knownSecrets: readonly s
         return [safeKey, contextualCredential ? WITHHELD_SENSITIVE_CONTENT : redactCredentialStrings(item, knownSecrets)];
     }));
 }
+
+/** Report text keeps useful project-relative links; sensitive lines and email
+ * follow the existing diagnostic privacy rules without changing source data. */
+export function redactReportText(text: string, knownSecrets: readonly string[] = []): string {
+    return text.split('\n').map(line => redactReportEmails(String(redactCredentialStrings(line, knownSecrets)))).join('\n');
+}
+
+const EMAIL_LOCAL_CHARACTER = /[A-Z0-9._%+-]/i;
+const EMAIL_AT_START = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/iy;
+
+/** Try each local-part run once. A failed domain cannot become valid by
+ * retrying every suffix of the same run; a successful match keeps the legacy
+ * greedy end and resumes there, including inside a partially consumed run. */
+function redactReportEmails(text: string): string {
+    let cursor = 0, emitted = 0;
+    const pieces: string[] = [];
+    while (cursor < text.length) {
+        while (cursor < text.length && !EMAIL_LOCAL_CHARACTER.test(text[cursor])) { cursor++; }
+        const start = cursor;
+        while (cursor < text.length && EMAIL_LOCAL_CHARACTER.test(text[cursor])) { cursor++; }
+        if (text[cursor] === '@') {
+            EMAIL_AT_START.lastIndex = start;
+            const match = EMAIL_AT_START.exec(text);
+            if (match) {
+                pieces.push(text.slice(emitted, start), '[redacted-email]');
+                cursor = EMAIL_AT_START.lastIndex;
+                emitted = cursor;
+                continue;
+            }
+        }
+        cursor++;
+    }
+    return pieces.length ? pieces.join('') + text.slice(emitted) : text;
+}

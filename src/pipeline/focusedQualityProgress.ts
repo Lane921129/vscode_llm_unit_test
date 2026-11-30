@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { MutationRun, MutationOutcome, readStoredMutationRun } from '../mutation/mutationResult';
+import { MutationRun, MutationOutcome, readStoredMutationRun, mutationMeasurementComplete } from '../mutation/mutationResult';
 import { TargetCoverageAssessment } from '../mutation/targetCoverage';
 import { QualityFocus } from '../roles/qualityAnalyst';
 import { coverageGapIds } from './qualityRegression';
@@ -42,8 +42,7 @@ const normalizedPath = (value: string): string => process.platform === 'win32'
 
 function verifiedRun(run: MutationRun): boolean {
     const parsed = readStoredMutationRun(run, run);
-    return parsed.ok && parsed.run.baselinePassed
-        && (parsed.run.status === 'no-candidates' || parsed.run.status === 'complete' && parsed.run.scoreAvailable);
+    return parsed.ok && mutationMeasurementComplete(parsed.run);
 }
 
 function identityOf(run: MutationRun): MeasurementIdentity {
@@ -124,7 +123,9 @@ export function measureQualityFocus(pending: PendingQualityFocus, coverage: Targ
         if (!pending.candidateId || previous?.status !== 'SURVIVED' || !current) {
             return result('unavailable', globalProgress, 'focused-mutant-not-measured');
         }
+        // mutation-score-v2: a timeout under the calibrated limit is a detected mutant.
         return current.status === 'KILLED' ? result('resolved', globalProgress, 'focused-mutant-killed')
+            : current.status === 'TIMEOUT' ? result('resolved', globalProgress, 'focused-mutant-timed-out')
             : current.status === 'SURVIVED' ? result('unchanged', globalProgress, 'focused-mutant-survived')
                 : result('unavailable', globalProgress, 'focused-mutant-not-measured');
     }

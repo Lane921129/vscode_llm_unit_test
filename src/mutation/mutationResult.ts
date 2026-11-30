@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import * as path from 'path';
 import { ExternalMutationEngine } from './mutationExecution';
 import { sameRecordedFile } from '../utils/fileIdentity';
+import { MutationScoreResult, mutationScoreMeets, scoreMutationCounts } from './mutationScore';
 
 export type MutationEngine = ExternalMutationEngine | 'builtin';
 export type MutationOutcome = 'KILLED' | 'SURVIVED' | 'TIMEOUT' | 'ERROR' | 'NOT_RUN';
@@ -267,6 +268,14 @@ function readBuiltinMutationRun(raw: unknown, context: MutationContext): Mutatio
     }
     const state = countStatus(counts, value.baseline_passed);
     if (value.status !== state.status || value.scoreAvailable !== state.scoreAvailable) { return fail('Mutation completion claim disagrees with evidence'); }
+    // Fresh runner output carries the Python twin's mutation-score-v2 result; it must equal this side's.
+    if (value.scoreVersion !== undefined) {
+        const expected = value.baseline_passed ? scoreMutationCounts(counts) : null;
+        if (!expected || value.scoreVersion !== expected.scoreVersion || value.score !== expected.score
+            || value.incomplete !== expected.incomplete || (value.scoreReasonCode ?? undefined) !== expected.reasonCode) {
+            return fail('Mutation score claim disagrees with mutation-score-v2');
+        }
+    }
     if (context.stageTimeoutSeconds !== undefined && value.stageTimeoutSeconds !== context.stageTimeoutSeconds) { return fail('Mutation stage budget mismatch'); }
     if (!record(value.excluded) || ['noop', 'duplicate', 'invalid'].some(field => !integer((value.excluded as Record<string, unknown>)[field]))) {
         return fail('Invalid excluded mutation counts');
@@ -408,12 +417,31 @@ export function mutationCandidateSetId(candidateIds: readonly string[]): string 
     return createHash('sha256').update([...candidateIds].sort().join('\n')).digest('hex');
 }
 
-/** Exact fraction; round only when formatting the UI. */
-export function mutationScore(run: MutationRun): number | null {
-    return run.scoreAvailable ? 100 * run.counts.killed / run.counts.selected : null;
+/**
+ * mutation-score-v2 for a measured run; null when the baseline did not pass (nothing was measured).
+ * `scoreAvailable`/`status` stay the runner's completeness claims and no longer gate the score.
+ */
+export function mutationScoreDetail(run: MutationRun): MutationScoreResult | null {
+    return run.baselinePassed ? scoreMutationCounts(run.counts) : null;
 }
 
+/** Exact fraction (mutation-score-v2); round only when formatting the UI. */
+export function mutationScore(run: MutationRun): number | null {
+    return mutationScoreDetail(run)?.score ?? null;
+}
+
+/** quality-policy-v2 "complete measurement": baseline passed and either no candidates, or the full candidate universe
+ * ran without error/notRun (timeouts allowed: they count as killed). */
+export function mutationMeasurementComplete(run: MutationRun): boolean {
+    if (!run.baselinePassed) { return false; }
+    if (run.status === 'no-candidates') { return true; }
+    const detail = mutationScoreDetail(run);
+    return detail !== null && !detail.incomplete && run.counts.available === run.counts.selected;
+}
+
+/** Quality-pass check: scored, complete (no error/notRun) over the full candidate universe, and at the threshold. */
 export function mutationMeetsThreshold(run: MutationRun, threshold = 100): boolean {
-    return Number.isFinite(threshold) && threshold >= 0 && threshold <= 100 && run.status === 'complete'
-        && run.scoreAvailable && run.counts.killed * 100 >= threshold * run.counts.selected;
+    const detail = mutationScoreDetail(run);
+    return Number.isFinite(threshold) && threshold >= 0 && threshold <= 100 && detail !== null && !detail.incomplete
+        && run.counts.available === run.counts.selected && mutationScoreMeets(detail, threshold);
 }

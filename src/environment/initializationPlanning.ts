@@ -19,6 +19,62 @@ const sourceIdentity = (file: string) => process.platform === 'win32' ? file.toL
 const invalidPlan = () => new AnalysisStageError('environment', 'initialization-plan',
     localize('初始化靜態規劃未完成；尚未載入受測模組，請查看規劃診斷。'));
 
+/** plan_import_initialization.py keeps its one-call guard of 64 files; larger selections are planned in groups. */
+export const INITIALIZATION_PLAN_MAX_FILES = 64;
+export const INITIALIZATION_FILE_LIMIT = 'initialization-file-limit';
+/** Up to 64 files stay one call in their original order (unchanged behavior); larger selections become
+ * groups of at most 64 in path order, so the same selection always yields the same groups. */
+export function initializationPlanGroups(files: readonly string[]): string[][] {
+    if (files.length <= INITIALIZATION_PLAN_MAX_FILES) { return [[...files]]; }
+    const sorted = [...files].sort((left, right) => left < right ? -1 : left > right ? 1 : 0);
+    const groups: string[][] = [];
+    for (let start = 0; start < sorted.length; start += INITIALIZATION_PLAN_MAX_FILES) {
+        groups.push(sorted.slice(start, start + INITIALIZATION_PLAN_MAX_FILES));
+    }
+    return groups;
+}
+/** Plain-language stop reason: a group still exceeded the guard once its __init__.py files and local imports were added. */
+export const initializationFileLimit = (fileCount: number) => new AnalysisStageError('environment', 'initialization-plan',
+    localize('超過一次 {0} 個檔案的上限，共 {1} 個。已依路徑分組（每組最多 {0} 個），但仍有一組連同 __init__.py 與匯入的本地模組超過上限；尚未載入受測模組。',
+        INITIALIZATION_PLAN_MAX_FILES, fileCount),
+    { reasonCode: INITIALIZATION_FILE_LIMIT, fileCount, maxFiles: INITIALIZATION_PLAN_MAX_FILES });
+
+type PlannerValue = { schemaVersion: string; complete: boolean; sources: any[]; candidates: any[]; diagnostics: any[] };
+/** One planner call per group; results are merged. A file shared by groups must carry the same hash in each. */
+async function planInitializationGroups(root: string, python: string, groups: string[][]): Promise<PlannerValue> {
+    const merged: PlannerValue = { schemaVersion: 'import-initialization-plan-v1', complete: true, sources: [], candidates: [], diagnostics: [] };
+    const sourceHashes = new Map<string, string>(), seenCandidates = new Set<string>(), seenDiagnostics = new Set<string>();
+    for (const group of groups) {
+        const toolResult = await runSpawn(python, ['-B', pythonToolPath('initializationPlan')], {
+            input: JSON.stringify({ root, files: group }), timeout: 15000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
+        });
+        throwIfExecutionCancelled();
+        let value: any;
+        try { value = toolResult.code === 0 ? JSON.parse(toolResult.stdout) : undefined; } catch { throw invalidPlan(); }
+        if (value?.schemaVersion !== 'import-initialization-plan-v1' || typeof value.complete !== 'boolean'
+            || !Array.isArray(value.sources) || value.sources.length > INITIALIZATION_PLAN_MAX_FILES
+            || !Array.isArray(value.candidates) || value.candidates.length > 256
+            || !Array.isArray(value.diagnostics) || value.diagnostics.length > 256) { throw invalidPlan(); }
+        merged.complete = merged.complete && value.complete;
+        for (const source of value.sources) {
+            const key = sourceIdentity(sourceFile(root, source?.file));
+            const known = sourceHashes.get(key);
+            if (known !== undefined) { if (known !== source.sourceHash) { throw invalidPlan(); } continue; }
+            sourceHashes.set(key, source.sourceHash);
+            merged.sources.push(source);
+        }
+        for (const [items, seen, target] of [[value.candidates, seenCandidates, merged.candidates],
+            [value.diagnostics, seenDiagnostics, merged.diagnostics]] as const) {
+            for (const item of items) {
+                const key = JSON.stringify(item);
+                if (!seen.has(key)) { seen.add(key); target.push(item); }
+            }
+        }
+    }
+    if (merged.candidates.length > 256 * groups.length || merged.diagnostics.length > 256 * groups.length) { throw invalidPlan(); }
+    return merged;
+}
+
 function sourceFile(root: string, file: unknown): string {
     root = existingRealPath(root);
     if (typeof file !== 'string' || !file.endsWith('.py') || file.length > 1000
@@ -108,16 +164,12 @@ export async function inspectPreparedProjectImports(root: string, python: string
     if (!files.length) { return inspectProjectImports(root, python, targets, directory, rules, log, boundRoot); }
     log(localize('[初始化規劃] 載入前彙整目錄與啟動入口；不執行受測程式。'));
     fs.mkdirSync(directory, { recursive: true });
-    const toolResult = await runSpawn(python, ['-B', pythonToolPath('initializationPlan')], {
-        input: JSON.stringify({ root, files }), timeout: 15000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
-    });
-    throwIfExecutionCancelled();
-    let value: any;
-    try { value = toolResult.code === 0 ? JSON.parse(toolResult.stdout) : undefined; } catch { throw invalidPlan(); }
-    if (value?.schemaVersion !== 'import-initialization-plan-v1' || typeof value.complete !== 'boolean'
-        || !Array.isArray(value.sources) || value.sources.length > 64
-        || !Array.isArray(value.candidates) || value.candidates.length > 256
-        || !Array.isArray(value.diagnostics) || value.diagnostics.length > 256) { throw invalidPlan(); }
+    const groups = initializationPlanGroups(files);
+    if (groups.length > 1) {
+        log(localize('[初始化規劃] 選取 {0} 個檔案，超過一次 {1} 個的上限；依路徑分成 {2} 組規劃後合併。', files.length,
+            INITIALIZATION_PLAN_MAX_FILES, groups.length));
+    }
+    const value = await planInitializationGroups(root, python, groups);
     const sources: InitializationSource[] = [], seen = new Set<string>();
     for (const source of value.sources) {
         const file = sourceFile(root, source?.file);
@@ -138,9 +190,10 @@ export async function inspectPreparedProjectImports(root: string, python: string
         && diagnostics.every((item: { reason: string }) => item.reason === 'unresolved-local-import');
     if ((!value.complete && !onlyUnresolvedLocalImports) || !selectedSourcesObserved) {
         fs.writeFileSync(path.join(directory, 'initialization_plan.json'), JSON.stringify({
-            schemaVersion: value.schemaVersion, complete: false, sources, proposals: [], diagnostics
+            schemaVersion: value.schemaVersion, complete: false, sources, proposals: [], diagnostics,
+            ...(groups.length > 1 ? { groups: groups.length } : {})
         }, null, 2));
-        throw invalidPlan();
+        throw diagnostics.some((item: { reason: string }) => item.reason === 'file-limit') ? initializationFileLimit(files.length) : invalidPlan();
     }
     if (!value.complete) {
         // A partial closure never authorizes a static setup proposal.  Some

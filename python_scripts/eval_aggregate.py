@@ -14,6 +14,8 @@ from pathlib import Path
 import sys
 from typing import Any
 
+from mutation_score import NO_SCORABLE_MUTANTS
+
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_EVAL_SET = ROOT / "eval" / "eval-set-v1.json"
@@ -196,6 +198,8 @@ def _summarize_target_subset(targets: list[dict[str, Any]]) -> dict[str, Any]:
     executable = sum(1 for t in targets if t["executableTest"])
     covs = [t["coveragePercent"] for t in targets if t["coveragePercent"] is not None]
     muts = [t["mutationScore"] for t in targets if t["mutationScore"] is not None]
+    # mutation-score-v2: a measured run with no scorable mutants has no score and is left out of the average.
+    not_applicable = sum(1 for t in targets if t.get("mutationNotApplicable"))
     return {
         "total": total,
         "passed": passed,
@@ -207,6 +211,7 @@ def _summarize_target_subset(targets: list[dict[str, Any]]) -> dict[str, Any]:
         "avgCoverage": (sum(covs) / len(covs)) if covs else None,
         "mutationMeasuredCount": len(muts),
         "avgMutationScore": (sum(muts) / len(muts)) if muts else None,
+        "mutationNotApplicableCount": not_applicable,
     }
 
 
@@ -379,12 +384,15 @@ def evaluate_batch_manifest(
         mut_score = _extract_mutation_score(fk_data)
         if mut_score is None:
             mut_score = _extract_mutation_score(qb_data)
+        fk_mutation = fk_data.get("mutation") if isinstance(fk_data, dict) and isinstance(fk_data.get("mutation"), dict) else {}
+        mutation_not_applicable = fk_mutation.get("scoreReasonCode") == NO_SCORABLE_MUTANTS
         if isinstance(v2_data, dict):
             v2_targets += 1
             v2_mutation = v2_data.get("mutation") if isinstance(v2_data.get("mutation"), dict) else {}
             v2_coverage = v2_data.get("coverage") if isinstance(v2_data.get("coverage"), dict) else {}
             v2_rows = v2_data.get("rows") if isinstance(v2_data.get("rows"), dict) else {}
             v2_spec = v2_data.get("specOracle") if isinstance(v2_data.get("specOracle"), dict) else {}
+            mutation_not_applicable = mutation_not_applicable or v2_mutation.get("reasonCode") == NO_SCORABLE_MUTANTS
             if mut_score is None and _is_number(v2_mutation.get("score")):
                 mut_score = float(v2_mutation["score"])
             if cov_pct is None and v2_coverage.get("available") is True and _is_number(v2_coverage.get("linePercent")):
@@ -407,6 +415,7 @@ def evaluate_batch_manifest(
                 "executableTest": executable_test,
                 "coveragePercent": cov_pct,
                 "mutationScore": mut_score,
+                "mutationNotApplicable": mutation_not_applicable and mut_score is None,
                 "lengthTruncatedCount": target_len_count,
                 "hasSpec": has_spec,
             }
@@ -492,6 +501,7 @@ def evaluate_batch_manifest(
         "avgCoverage": overall_subset["avgCoverage"],
         "mutationMeasuredCount": overall_subset["mutationMeasuredCount"],
         "avgMutationScore": overall_subset["avgMutationScore"],
+        "mutationNotApplicableCount": overall_subset["mutationNotApplicableCount"],
         "elapsedSeconds": elapsed_seconds,
         "elapsedMinutes": (elapsed_seconds / 60.0) if elapsed_seconds is not None else None,
         "avgTargetSeconds": (elapsed_seconds / denom) if (elapsed_seconds is not None and denom > 0) else None,
@@ -609,6 +619,13 @@ def format_markdown(summary: dict[str, Any]) -> str:
             f"{b['modelRequests']} | {_fmt_count(b['outputTokens'])} | {_fmt_count(b['lengthTruncatedCount'])} | "
             f"{row_cell} | {_fmt_count(b.get('specMismatchCount'), missing='—')} | {_fmt_count(b.get('needsReviewCount'), missing='—')} |"
         )
+
+    excluded = [b for b in summary.get("comparableBatches") or [] if b.get("mutationNotApplicableCount")]
+    if excluded:
+        notes = "；".join(f"{b['model']}／{b.get('method', 'v1')} 排除 {b['mutationNotApplicableCount']} 題" for b in excluded)
+        lines.append("")
+        lines.append(f"註：平均突變分數只算有分數的函式；沒有可計分突變體（no-scorable-mutants，突變測試不適用）的函式不計入：{notes}。")
+        lines.append("")
 
     if not summary.get("comparableBatches"):
         lines.append("| （無已完成的可比較批次） | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |")

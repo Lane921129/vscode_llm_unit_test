@@ -115,7 +115,7 @@ import { configuredPythonForResource, PythonEnvironmentController } from './envi
 import { ImportSetupController } from './environment/importSetupController';
 import { configureTestResources } from './environment/resourceSetupController';
 import { inspectProjectImports, ImportCheckTarget } from './environment/projectImportCheck';
-import { verifyInitializationSources } from './environment/initializationPlanning';
+import { INITIALIZATION_FILE_LIMIT, verifyInitializationSources } from './environment/initializationPlanning';
 import { ImportFixtureRule } from './pipeline/importFixtures';
 import { buildTargetIsolatedResourceContext, type IsolatedResourceSourceEvidence } from './prompts/isolatedResourceContext';
 import { readResourceSetupFailure } from './pipeline/resourceSetupFailure';
@@ -931,11 +931,16 @@ export function activate(context: vscode.ExtensionContext) {
                     }
                 } catch (error) {
                     if (!isExecutionCancelled()) {
-                        batch.fail(error instanceof AnalysisStageError ? error.stage : 'batch-error');
+                        const diagnostic = error instanceof AnalysisStageError ? error.diagnostic as { reasonCode?: unknown; fileCount?: unknown; maxFiles?: unknown } | undefined : undefined;
+                        batch.fail(error instanceof AnalysisStageError ? error.stage : 'batch-error',
+                            diagnostic?.reasonCode === INITIALIZATION_FILE_LIMIT
+                                ? { reasonCode: INITIALIZATION_FILE_LIMIT, fileCount: Number(diagnostic.fileCount), maxFiles: Number(diagnostic.maxFiles) }
+                                : undefined);
                     }
                     throw error;
                 } finally {
-                    batch.finish(isExecutionCancelled() ? 'cancelled' : outcome);
+                    batch.finish(isExecutionCancelled() ? 'cancelled' : outcome,
+                        [runParams.cloudKey, runParams.customKey].filter((value): value is string => Boolean(value)));
                     log(localize("[批次結果] {0}", batch.summary()));
                     log(localize("[系統] 批次狀態與環境問題摘要：{0}（執行結束不代表全部通過）", path.join(batchDirectory, 'batch_summary.md')));
                     if (!isExecutionCancelled()) {

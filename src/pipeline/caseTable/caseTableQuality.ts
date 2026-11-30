@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { createDefaultQualityPolicy } from '../qualityPolicy';
-import { mutationScore, readStoredMutationRun } from '../../mutation/mutationResult';
+import { mutationScore, mutationScoreDetail, readStoredMutationRun } from '../../mutation/mutationResult';
 import { CaseRow } from './caseTable';
 import { readCaseTable } from './caseTableStore';
 import { CoverageMeasurement, MutationMeasurement, sha256File } from './rowExecution';
@@ -39,9 +39,12 @@ export function assessCaseTableQuality(evidence: CaseTableQualityEvidence, rows:
         reasons.push('branches-not-covered');
     }
     const run = evidence.mutation?.run;
-    if (!run || run.status !== 'complete' || !run.baselinePassed || !run.scoreAvailable
-        || !meets(run.counts.killed, run.counts.selected, policy.mutationThreshold)) {
-        reasons.push('mutation-threshold-not-met');
+    // mutation-score-v2: timeouts count as killed; quality-passed also needs a complete measurement (no error/notRun).
+    const scoring = run ? mutationScoreDetail(run) : null;
+    if (!run || !scoring || scoring.score === null || scoring.incomplete || run.counts.available !== run.counts.selected
+        || !meets(scoring.counts.killed + scoring.counts.timeout,
+            scoring.counts.killed + scoring.counts.timeout + scoring.counts.survived, policy.mutationThreshold)) {
+        reasons.push(scoring?.reasonCode ?? 'mutation-threshold-not-met');
     }
     const toolsSatisfied = reasons.length === 0;
     const review = evidence.review;

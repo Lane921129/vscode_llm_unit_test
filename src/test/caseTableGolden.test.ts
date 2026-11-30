@@ -170,6 +170,18 @@ const scenarios: Array<{
             line({ scenario: '肥胖', category: 'normal', args: '(90, 170)' }),
             line({ scenario: '故意壞列', category: 'error', args: '(1, 2, 3)' })].join('\n')]
     }
+    ,{
+        name: 'condef-multiline', source: path.join(root, 'test', 'fixtures', 'python', 'condef_multiline.py'), target: 'solve',
+        replies: ['```json\n[\n' + [
+            line({ scenario: '反轉兩行並保留開頭空白', category: 'normal', args: '("""2\nalpha\n beta""",)' }),
+            line({ scenario: '保留中間空白行', category: 'normal', args: '("""3\nalpha\n\nbeta""",)' }),
+            line({ scenario: '零行', category: 'boundary', args: '("""0\n""",)' }),
+            line({ scenario: '空輸入', category: 'boundary', args: "('',)" }),
+            line({ scenario: '指定行數不符', category: 'error', args: '("""2\none""",)' }),
+            line({ scenario: '行數不是整數', category: 'error', args: '("""one\nalpha""",)' }),
+            line({ scenario: '參數過多（故意壞列）', category: 'error', args: '(1, 2)' })
+        ].join(',\n').replace(/\\n/g, '\n') + '\n]\n```']
+    }
 ];
 
 for (const scenario of scenarios) {
@@ -217,6 +229,17 @@ for (const scenario of scenarios) {
             assert.ok(result.rows.some(row => row.status === 'test-passed'));
             if (scenario.name === 'bmi-suspicious-first') {
                 assert.ok(result.rows.some(row => row.origin === 'quality-analyst'), 'this golden must exercise the survivor loop');
+            }
+            if (scenario.name === 'condef-multiline') {
+                assert.equal(result.modelRequests, 1, 'format repairs need no correction request');
+                assert.equal(result.rows.filter(row => row.status === 'test-passed').length, 6);
+                assert.equal(result.rows.find(row => row.id === 'C7')?.reason, 'signature-mismatch');
+                assert.equal(result.rows[0].actual?.value, "' beta\\nalpha'");
+                assert.equal(result.rows[1].actual?.value, "'beta\\n\\nalpha'");
+                const rejections = JSON.parse(fs.readFileSync(path.join(result.directory, 'case_table_rejections.json'), 'utf8'));
+                assert.deepEqual(rejections.parseRepair.map((repair: { kind: string }) => repair.kind),
+                    ['code-fence', 'json-array', 'string-newlines']);
+                assert.ok(stage.coverage?.available && stage.coverage.linePercent === 100, 'all original fixture paths execute');
             }
             if (scenario.name === 'bmi-comment-spec') {
                 assert.ok(result.rows.some(row => row.commentBased));
@@ -269,6 +292,7 @@ for (const scenario of scenarios) {
                 fs.writeFileSync(goldenFile, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
             }
             if (update && !fs.existsSync(goldenFile)) {
+                assert.equal(scenario.name, 'condef-multiline', 'only the newly authorized PR33 golden may be created');
                 fs.mkdirSync(goldenDirectory, { recursive: true });
                 fs.writeFileSync(goldenFile, JSON.stringify(snapshot, null, 2) + '\n', 'utf8');
             }

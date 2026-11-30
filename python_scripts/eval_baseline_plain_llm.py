@@ -35,6 +35,8 @@ import time
 import urllib.request
 import uuid
 
+from mutation_score import score_mutation_counts
+
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 # Architecture 6.3, verbatim. Do not add instructions: the control group must stay a plain request.
 PROMPT_HEADER = '以下是一個 Python 函式，請為它寫 unittest'
@@ -174,9 +176,15 @@ def measure_mutation(python, workdir, test_path, file, target, import_paths, eng
     except (subprocess.TimeoutExpired, ValueError):
         return {'score': None, 'reasonCode': 'mutation-failed'}
     counts = result.get('counts') or {}
-    if run.returncode != 0 or not result.get('scoreAvailable') or not counts.get('selected'):
+    if run.returncode != 0 or result.get('baseline_passed') is not True:
         return {'score': None, 'reasonCode': 'mutation-unmeasured', 'counts': counts}
-    return {'score': 100.0 * counts['killed'] / counts['selected'], 'counts': counts, 'engine': engine}
+    try:
+        # Same mutation-score-v2 rule as v1 and v2 (timeouts count as killed; error/notRun excluded).
+        scored = score_mutation_counts(counts)
+    except ValueError:
+        return {'score': None, 'reasonCode': 'mutation-unmeasured', 'counts': counts}
+    return {'score': scored['score'], 'counts': counts, 'engine': engine, 'scoreVersion': scored['scoreVersion'],
+            'incomplete': scored['incomplete'], **({'scoreReasonCode': scored['reasonCode']} if 'reasonCode' in scored else {})}
 
 
 def evaluate_target(settings, file, target, workdir, request_fn):
@@ -234,8 +242,9 @@ def evaluate_target(settings, file, target, workdir, request_fn):
                                 settings['mutationEngine'], settings['mutationStageSeconds'], settings['mutationWorkers'])
     record['mutation'] = mutation
     record['mutationScore'] = mutation['score']
-    # Same tier rule as v1 and v2: usable requires passing tests, target called, AND a mutation score.
-    if mutation['score'] is None:
+    # Same tier rule as v1 and v2: usable requires passing tests, target called, AND a measured mutation run
+    # (a measured run with no scorable mutants is usable with mutation "not applicable").
+    if mutation['score'] is None and mutation.get('scoreReasonCode') != 'no-scorable-mutants':
         record['terminalStatus'] = 'failed'
         record['reasonCode'] = 'mutation-unmeasured'
         if mutation.get('reasonCode'):

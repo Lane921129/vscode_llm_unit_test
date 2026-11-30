@@ -2,6 +2,54 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-30 PR33 Windows 完整驗證
+- Node 2177、Python 1083，逐案對 PR31 新增失敗均 0；保留既有 38 Node fail／2 Git error，Git 另補測 2/2。
+- 17 份 golden 全過，既有 16 份零差異；補拒絕報告精確欄位斷言後整套重跑，快檢／建置／掃描通過，不合併、不 push。
+
+## 2026-11-30 PR33 多行字串輸入
+- 新增程式碼框、全物件 JSON 陣列及字串換行的格式修復與來源紀錄；拒絕摘錄先遮蔽再限 4000 字元，維持原 Python 驗證。
+- 僅條件式加入核准提示句；相關 31 案與摘錄整合通過，新 ConDef 交付 6 測試、覆蓋率 100%、突變 87.5%；完整回歸接續，不合併、不 push。
+
+## 2026-11-30 PR31 Windows 完整驗證
+- Node 2170 對 PR30 2161、Python 1083 對同數，逐案新增失敗均 0；既有 38 Node fail／2 Python Git error 保留，Git 兩案另補跑通過。
+- v1 5／v2 11 份 golden 全過且零差異；型別、lint、compile、Webview、快速驗證與正式建置通過，完整來源與逐案證據另存，不合併、不 push。
+
+## 2026-11-30 PR31 長報告效能補修
+- email 遮蔽不再反覆掃描同一段長文字，509 案與舊規則逐字相同；12 萬字元由超過 5 秒降至約 0.1 秒（含子行程啟動）。
+- 新增相容性及有界效能回歸，相關 Node 12/12、完整 lint 通過；原生 Python 1083 案與 PR30 同 2 Git error／6 skip，新增失敗 0，完整 Node 重新驗證。
+
+## 2026-11-30 PR30 Windows 完整驗證
+- Node 2161 對主線 2142，同 38 fail／2 skip；Python 1083 對 1070，同 2 個 Git error／6 skip，逐案新增失敗均 0，原失敗紀錄保留。
+- v1 僅核准政策 14 處、v2 11 份零差異；來源前後雜湊一致，型別／lint／Webview／建置／歷史密鑰掃描通過，不宣稱全套或真模型通過。
+
+## 2026-11-30 PR31 寫入前遮蔽
+- 單函式成功與失敗報告在首次寫入前即遮蔽已知密鑰，保留原始執行資料；修正先寫入再整理的缺口。
+- 真實 Python 管線逐次攔截 Markdown 寫入，相關 Node 10/10、完整 lint 通過；完整 Windows 比對接續。
+
+## 2026-11-30 PR #31 Windows 補修
+- 新增報告與錯誤備援沿用密鑰／email 遮蔽；已知金鑰僅在輸出時暫存傳入，不寫入批次紀錄，且先遮蔽再截短。
+- 保留原始 JSON、測量數值與專案相對連結；相關 Node 16/16、lint 通過，完整 Windows 驗證仍在進行。
+- 報告與備援皆無法寫入時保留已完成批次與原摘要，輸出靜態警示；重現後相關 Node 13/13、完整 lint 通過。
+
+## 2026-11-30 PR #31（報告重寫，只改 Markdown）
+- 批次資料夾新增繁中 `報告.md`：總結、每個函式一行、可能的 bug（引文、投票、候選修正）、待確認（審查員意見不計入 bug）、失敗原因分組與建議、名詞說明。
+- v2 `final_report.md` 改為結論先行（含可能的 bug）、中文測資表、時間與請求數，原量測行保留，附錄與名詞說明在最後。
+- `batch_summary.md` 的 v2 目標改讀 `v2_result.json`，不再顯示「缺少完整通過證據」與 N/A；JSON、判定與測試檔不變。詳 `docs/PR31_結報_2026_11_29.md`。
+
+## 2026-11-30 PR30 Windows 計分回歸補修
+- 補齊舊品質判定 fixture 的完整突變計數，保留原 10 案全部斷言；新增 80% 含逾時、未完成量測、零分母、缺欄位拒絕四案，相關 Node 15/15、lint 通過。
+- 首輪完整 2157 案的原始 48 個失敗保留；修正版本與主線完整逐案比較接續，不修改產品計分或門檻。
+
+## PR30 Windows 政策快照（2026-11-30）
+
+- 型別、lint、建置、Webview通過；標準v1錄製的full 8處／stub 6處恰為已核准政策欄位，分數、終態及其餘三份快照零差異，僅保存通過白名單的兩份實際輸出；完整回歸接續。
+
+
+## 2026-11-29 PR #30（突變計分 mutation-score-v2 與超過 64 檔批次）
+- 突變分數統一為 (killed＋timeout)/(killed＋survived＋timeout)，error／notRun 另計並標 incomplete；v1、v2、純 LLM、兩種引擎同一函式（TS／Python 共用測資），分母 0 判 usable（不適用）、平均排除並註明題數。
+- v1 依監督核准新增 `contracts/quality-policy-v2.json`（逾時算被殺），v1 契約保留可讀；舊 v1 證據標示需重新量測。golden 只差政策欄位與雜湊。
+- 新增 `recompute_mutation_scores.py` 離線重算（舊 v2 結果給保守值與上限），x28 修正版結果在 `docs/PR30_x28_mutation_recompute.md`。
+- 初始化與 SQLite 規劃超過 64 檔時依路徑分組合併；分組後仍超過上限時批次報告寫白話原因。詳 `docs/PR30_結報_2026_11_29.md`。
 ## 2026-11-30 PR #29b（規格先行的兩個修正）
 - `src/roles/specReference.ts`（`parseSpecReference`）：規則缺少 `quote` 但 `text` 為非空字串時，以完全相同的 `basisSource(text, spec, true)` 逐字核對；通過則採 `text` 為 `quote` 並標記 `quoteFromText: true`，未通過照舊記 `invalid-rule`。不改提示詞與其餘驗證規則。
 - `src/pipeline/caseTable/specFirstSettings.ts` 與 `specFirst.ts`：目標函式依賴全部屬於白名單（`io.StringIO`、`sys.stdin`/`sys.stdout`、`contextlib.redirect_stdout`/`redirect_stderr`、`input`、`print`）且測試列不需要 mock 時，不再以 `has-dependencies` 跳過規格先行；白名單外依賴照舊跳過，沙盒 9 模組限制不變。

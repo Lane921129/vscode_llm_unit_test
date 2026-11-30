@@ -1,5 +1,6 @@
 import * as assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createHash } from 'node:crypto';
 import {
     CASE_SCENARIO_ROW_LIMIT, CaseScenarioPromptFacts, getCaseRowCorrectionPrompt, getCaseScenarioPrompt, parseCaseRows
 } from '../roles/semanticAnalyzer';
@@ -15,6 +16,34 @@ const facts: CaseScenarioPromptFacts = {
     dependencies: [{ name: 'store.read' }],
     source: 'def clamp(value, low=0, high=10):\n    """Clamp value into [low, high]."""\n    if low > high:\n        raise ValueError("range")\n'
 };
+
+test('only string inputs or multiline/stdin docs append the one approved scenario sentence', () => {
+    const base: CaseScenarioPromptFacts = { signature: 'solve(value)', className: null, methodKind: 'module', isAsync: false,
+        docstring: null, branches: [], raises: [], dependencies: [], source: 'def solve(value):\n    return value\n' };
+    const approved = String.raw`Write line breaks inside string values as \n; each row must stay on one line.`;
+    const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+    // Collected from the unmodified PR31 build, before changing prompt construction.
+    assert.equal(hash(getCaseScenarioPrompt(base, [])), '47728fc2f8e5de11c20d2427dabce3d6248e3d645c353d8cc82b2b949f2e828a');
+    for (const parameter of [{ annotation: 'str', default: null }, { annotation: "'str'", default: null },
+        { annotation: 'Optional[str]', default: null }, { annotation: null, default: "'value'" }]) {
+        const input = { ...base, parameters: [parameter] };
+        const prompt = getCaseScenarioPrompt(input, []);
+        assert.ok(prompt.user.endsWith('\n' + approved));
+        assert.equal(prompt.user.split(approved).length, 2);
+        assert.equal(hash({ ...prompt, user: prompt.user.slice(0, -approved.length - 1) }),
+            '47728fc2f8e5de11c20d2427dabce3d6248e3d645c353d8cc82b2b949f2e828a');
+        assert.equal(hash(getCaseRowCorrectionPrompt('broken', 'invalid-json', undefined, input, [])),
+            'fd28361fbf6f0e6e8a1cc16f2fedaf87f9758675b92377e18729220177124356');
+    }
+    for (const docstring of ['Read standard input.', 'Read stdin.', 'Preserve multi-line values.', '處理多行標準輸入']) {
+        assert.ok(getCaseScenarioPrompt({ ...base, docstring }, []).user.endsWith(approved));
+    }
+    for (const annotation of ['int', 'list[str]', 'bytes']) {
+        assert.equal(hash(getCaseScenarioPrompt({ ...base, parameters: [{ annotation, default: null }] }, [])),
+            '47728fc2f8e5de11c20d2427dabce3d6248e3d645c353d8cc82b2b949f2e828a');
+    }
+    assert.ok(!getCaseScenarioPrompt({ ...base, signature: 'solve(value) -> str' }, []).user.includes(approved));
+});
 
 test('scenario prompt carries source, branches, dependencies and requirements, and caps the rows at eight', () => {
     const prompt = getCaseScenarioPrompt(facts, [{ id: 'R1', text: 'value above high returns high' }]);
@@ -57,7 +86,7 @@ test('parseCaseRows keeps the first eight accepted rows and records the rest as 
     assert.equal(parsed.rows.length, 8);
     assert.deepEqual(parsed.rowLines, [1, 2, 4, 5, 6, 7, 8, 9]);
     assert.deepEqual(parsed.overLimit.map(item => item.line), [10, 11, 12]);
-    assert.deepEqual(parsed.rejected, [{ line: 3, reason: 'invalid-json' }]);
+    assert.deepEqual(parsed.rejected, [{ line: 3, reason: 'invalid-json', rawExcerpt: 'not json' }]);
     assert.equal(parseCaseRows(lines.join('\n'), { origin: 'analyst', requirementIds: [], limit: 1 }).rows.length, 1);
 });
 

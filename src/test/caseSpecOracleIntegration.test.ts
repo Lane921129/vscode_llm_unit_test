@@ -138,3 +138,22 @@ test('a spec request failure that is not a model failure still aborts the target
         'value equal to high': [budget]
     }), (error: unknown) => error === budget);
 });
+
+test('the readable final_report.md opens with a conclusion naming the possible bug and ends with the glossary', async () => {
+    const { files } = await run(buggy(true), {
+        'value below high': Array(3).fill(spec('return 5', 'Return value, but never more than high.')),
+        'value equal to high': Array(3).fill(spec('return 10', 'Values equal to high are returned unchanged.'))
+    });
+    const report = files('final_report.md')!;
+    const order = ['# clamp 測試報告', '## 結論', '## 測資', '## 時間與請求數', '## 量測紀錄（原始欄位）', '## 附錄', '## 名詞說明'];
+    const positions = order.map(heading => report.indexOf(heading));
+    assert.ok(positions.every(position => position >= 0), JSON.stringify(positions));
+    assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'sections appear in the planned order');
+    assert.match(report, /## 結論\n\n交出 1 個測試，覆蓋率 [\d.]+%，突變分數 [\d.]+%。發現 1 個可能的 bug：輸入 `clamp\(10\)` 時規格要求 `10`，實際是 `9`。/);
+    assert.match(report, /\| C2 \| value equal to high \| `clamp\(10\)` \| `10` \| 規格不符 \| 規格不符，未放進正式測試/);
+    assert.match(report, /\| C1 \| value below high \| `clamp\(5\)` \| `5` \| 規格確認 \| 已交出測試 \|/);
+    assert.match(report, /- 模型時間 [\d.]+ (秒|分鐘)；程式執行時間 [\d.]+ (秒|分鐘)；總時間 /);
+    assert.match(report, /- \[spec_mismatch\.md\]\(spec_mismatch\.md\)/);
+    assert.ok(report.trimEnd().endsWith(report.slice(report.indexOf('## 名詞說明')).trimEnd()), 'the glossary is the last section');
+    assert.match(report, /- Terminal: \*\*usable\*\*/, 'the original measurement lines are kept');
+});

@@ -198,7 +198,7 @@ test('mutation code snapshots survive persisted reads without changing counts or
     assert.equal(parseBuiltinMutationRun(original, context).mutants[0].codeChange, undefined);
 });
 
-test('sampling and timeout never constitute complete mutation validation', () => {
+test('sampling never constitutes complete mutation validation; a timeout counts as killed (mutation-score-v2)', () => {
     const sample = builtin(); sample.counts.available = 40; sample.status = 'partial';
     sample.candidateIds = ['c'.repeat(64), ...Array.from({ length: 39 }, (_, index) => index.toString(16).padStart(64, '0'))];
     sample.candidateSetId = mutationCandidateSetId(sample.candidateIds);
@@ -208,9 +208,11 @@ test('sampling and timeout never constitute complete mutation validation', () =>
     const timed = builtin(); timed.counts.killed = 0; timed.counts.timeout = 1;
     timed.mutants[0].status = 'TIMEOUT'; timed.scoreAvailable = false; timed.status = 'partial';
     const timeout = parseBuiltinMutationRun(timed, context);
-    assert.equal(timeout.status, 'partial');
+    assert.equal(timeout.status, 'partial', 'the runner completeness claim is unchanged');
     assert.equal(timeout.counts.timeout, 1);
-    assert.equal(mutationScore(timeout), null);
+    // PR #30: a mutant that hangs under the calibrated limit is detected (PIT convention), so it scores as killed.
+    assert.equal(mutationScore(timeout), 100);
+    assert.equal(mutationMeetsThreshold(timeout), true);
 });
 
 test('candidate universe identity is order independent and rejects undeclared selected mutants', () => {

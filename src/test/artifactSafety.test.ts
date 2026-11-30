@@ -3,11 +3,42 @@ import { test } from 'node:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { containsCredential, normalizeKnownSecrets, redactCredentialStrings, WITHHELD_SENSITIVE_CONTENT } from '../pipeline/artifactSafety';
+import { spawnSync } from 'node:child_process';
+import { containsCredential, normalizeKnownSecrets, redactCredentialStrings, redactReportText, WITHHELD_SENSITIVE_CONTENT } from '../pipeline/artifactSafety';
 import { AnalysisJournal, evidenceHash } from '../pipeline/analysisJournal';
 import { RejectedCandidateStore } from '../pipeline/rejectedCandidateStore';
 
 const fakeSecret = 'fixture-private-value-12345678';
+
+test('report email masking preserves the original greedy and repeated-match rules', () => {
+    const samples = ['plain text', 'a@b.cd', 'a@x.com1@host.com', 'a@x.c@host.com', 'x@y.example-invalid',
+        'a@..com', 'a@.co', 'a+b@example.invalid next@example.invalid', '中文 a@example.invalid\nsecond@other.invalid'];
+    let seed = 0x5031;
+    const alphabet = 'abZ09._%+-@ /[]:;\n';
+    for (let index = 0; index < 500; index++) {
+        let value = '';
+        for (let character = 0; character < 96; character++) {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            value += alphabet[seed % alphabet.length];
+        }
+        samples.push(value);
+    }
+    for (const sample of samples) {
+        const legacy = sample.split('\n').map(line => String(redactCredentialStrings(line))
+            .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted-email]')).join('\n');
+        assert.equal(redactReportText(sample), legacy);
+    }
+});
+
+test('long ordinary report lines and invalid email suffixes finish within a bounded child process', () => {
+    const module = path.resolve(__dirname, '../pipeline/artifactSafety.js');
+    const script = 'const m=require(process.argv[1]);const s=require("node:fs").readFileSync(0,"utf8");process.stdout.write(m.redactReportText(s));';
+    for (const value of ['a'.repeat(120000), 'a'.repeat(120000) + '@patch']) {
+        const result = spawnSync(process.execPath, ['-e', script, module], { input: value, encoding: 'utf8', timeout: 5000 });
+        assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+        assert.equal(result.stdout, value);
+    }
+});
 
 test('credential detection is shared, exact for configured secrets, and excludes short configuration mistakes', () => {
     assert.deepEqual(normalizeKnownSecrets(['', 'a', '1234567', fakeSecret, fakeSecret]), [fakeSecret]);

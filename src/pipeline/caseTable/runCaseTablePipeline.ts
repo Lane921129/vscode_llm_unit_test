@@ -30,6 +30,7 @@ import { getSpecDraftPrompt, parseSpecDraftResponse, shouldDraftSpec, SpecDraftI
 import { buildTargetConfirmationItems, ConfirmationQueueSetting, upsertConfirmationQueue } from './confirmationQueue';
 import { readUserDecisions } from './userDecisions';
 import { writeDesignFindings } from './designFindings';
+import { appendReadableTail, readTiming, renderReadableHead } from './readableReport';
 import { OptionalModelFailureRecord, optionalModelRequestFailure, summarizeOptionalModelFailures } from './optionalModelFailure';
 import { CaseTableQualityAssessment, writeCaseTableQuality } from './caseTableQuality';
 import { reviewCaseTable, appendCaseTableReviewReport } from './reviewCaseTable';
@@ -48,7 +49,7 @@ import { SpecMismatchSummary, writeSpecMismatchArtifacts } from './specMismatchR
 import { TestFocus } from '../testFocus';
 import { isRunnerDiagnostic } from './runnerFailure';
 import { ROW_RUN_DIRECTORY } from './artifactNames';
-import { redactCredentialStrings } from '../artifactSafety';
+import { redactCredentialStrings, redactReportText } from '../artifactSafety';
 import { createHash, randomUUID } from 'node:crypto';
 
 export type PipelineVersion = 'v1' | 'v2-case-table';
@@ -164,7 +165,7 @@ export interface CaseTableCardSummary {
 }
 
 export interface RecordedRejection extends RejectedCaseLine {
-    source: 'scenario' | 'correction';
+    source: 'scenario' | 'correction' | 'coverage-followup';
     /** For scenario lines: whether the single correction produced a usable row. */
     corrected?: boolean;
 }
@@ -191,13 +192,16 @@ interface CaseTableExecutionState {
     modelRequestsByStep: ModelRequestsByStep;
     specOracleUsed: boolean;
     specFirst?: SpecFirstReport;
+    /** PR #31: total time shown in the readable report. */
+    startedAt?: number;
 }
 
 /** A v2 failure must leave the same terminal/provenance artifacts the batch verifies. */
 export async function runCaseTablePipeline(options: CaseTablePipelineOptions): Promise<CaseTablePipelineResult> {
     const directory = createAnalysisDirectory(options.outputPath || path.dirname(options.filePath), options.sessionDate,
         options.filePath, options.funcName, options.projectName, options.projectRoot, options.batchDirectory);
-    const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, modelRequestsByStep: emptyModelRequestSteps(), specOracleUsed: false };
+    const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, modelRequestsByStep: emptyModelRequestSteps(), specOracleUsed: false,
+        startedAt: Date.now() };
     try {
         options.onTargetDirectory?.(directory);
         return await runWithProcessTiming(event => {
@@ -224,7 +228,8 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
         writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: state.rows, testFocus: failureTestFocus });
         writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : { exception },
             undefined, { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting),
-                ...(state.specFirst ? { specFirst: state.specFirst } : {}) });
+                ...(state.specFirst ? { specFirst: state.specFirst } : {}) },
+            { roleEvents: state.roleEvents, startedAt: state.startedAt, knownSecrets: options.knownSecrets });
         fs.appendFileSync(path.join(directory, 'final_report.md'),
             `\n- Failure stage: ${failureStage}\n- Failure category: ${category}\n`
                 + `- Failure: ${exception.message}\n- Exception class: ${exception.errorClass}\n`
@@ -235,6 +240,7 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
             caseTableResult: { mutationScore: null, lineCoveragePercent: null, coverageReasonCode: null,
                 testPassedRows: 0, totalRows: state.rows.length, needsReviewCount: specMismatch.needsReviewCount }
         });
+        appendReadableTail(directory, options.knownSecrets);
         postResultCard(options, directory, state.rows, stage, specMismatch.specMismatchCount);
         throw error;
     }
@@ -308,7 +314,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const scenarioPrompt = getCaseScenarioPrompt(facts, requirements, { testFocus });
     const response = await ask(scenarioPrompt.system, scenarioPrompt.user, { role: 'analyst-scenario' });
     const requirementIds = requirements.map(entry => entry.id);
-    const parsed = parseCaseRows(response, { origin: 'analyst', requirementIds });
+    const parsed = parseCaseRows(response, { origin: 'analyst', requirementIds, knownSecrets: options.knownSecrets });
+    const parseRepair = parsed.parseRepair.map(repair => ({ ...repair, source: 'scenario' }));
     let rows = [...parsed.rows];
     if (testFocus === 'boundary') {
         const boundaryOrError = rows.filter(r => r.category === 'boundary' || r.category === 'error');
@@ -325,8 +332,10 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             continue;
         }
         const correction = getCaseRowCorrectionPrompt(original, rejection.reason, rejection.field, facts, requirements);
-        const corrected = parseCaseRows(await ask(correction.system, correction.user, { role: 'analyst-scenario-correction' }),
-            { origin: 'analyst', requirementIds, firstIndex: nextCaseRowIndex(rows), limit: 1 });
+        const correctionReply = await ask(correction.system, correction.user, { role: 'analyst-scenario-correction' });
+        const corrected = parseCaseRows(correctionReply,
+            { origin: 'analyst', requirementIds, firstIndex: nextCaseRowIndex(rows), limit: 1, knownSecrets: options.knownSecrets });
+        parseRepair.push(...corrected.parseRepair.map(repair => ({ ...repair, source: 'correction' })));
         if (corrected.rows.length) {
             rows.push(corrected.rows[0]);
             rejected.push({ ...rejection, source: 'scenario', corrected: true });
@@ -334,6 +343,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
             rejected.push({ ...rejection, source: 'scenario', corrected: false });
             const reason = corrected.rejected[0]?.reason ?? 'invalid-json';
             rejected.push({ line: rejection.line, reason, ...(corrected.rejected[0]?.field ? { field: corrected.rejected[0].field } : {}),
+                rawExcerpt: corrected.rejected[0]?.rawExcerpt ?? Array.from(redactReportText(correctionReply, options.knownSecrets)).slice(0, 4000).join(''),
                 source: 'correction' });
         }
     }
@@ -484,8 +494,11 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                     origin: 'analyst',
                     requirementIds,
                     firstIndex: nextCaseRowIndex(finalRows),
-                    limit: remainingLimit
+                    limit: remainingLimit,
+                    knownSecrets: options.knownSecrets
                 });
+                parseRepair.push(...suppParsed.parseRepair.map(repair => ({ ...repair, source: 'coverage-followup' })));
+                rejected.push(...suppParsed.rejected.map(rejection => ({ ...rejection, source: 'coverage-followup' as const, corrected: false })));
                 if (suppParsed.rows.length > 0) {
                     const suppValidationRequest = buildCaseRowValidationRequest(suppParsed.rows, {
                         source, target: options.funcName,
@@ -569,13 +582,14 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: finalRows, testFocus });
     fs.writeFileSync(path.join(directory, CASE_TABLE_REJECTIONS_FILE), JSON.stringify({
         version: 'case-table-rejections-v1', target: options.funcName, rejected, overLimit: parsed.overLimit,
-        decorated: outcome.decorated, modelRequests, specOracle: options.specOracle
+        decorated: outcome.decorated, modelRequests, specOracle: options.specOracle, parseRepair
     }, null, 2) + '\n', 'utf8');
     if (stage) {
         postResultCard(options, directory, finalRows, stage, specMismatch!.specMismatchCount);
         writeStageResult(directory, options.funcName, finalRows, stage, modelRequests, specOracleUsed, specMismatch!, testFocus, undefined,
             { spec: specDecider?.requestFailures ?? [], optional: [...optionalFailures, ...(patternDecider?.requestFailures ?? [])] },
-            { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting), ...(specFirst ? { specFirst: specFirst.report } : {}) });
+            { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting), ...(specFirst ? { specFirst: specFirst.report } : {}) },
+            { roleEvents, startedAt: state.startedAt, knownSecrets: options.knownSecrets });
         writeBatchRecords(directory, options.filePath, options.funcName, roleEvents, { terminal: stage.terminal, reasonCode: stage.reasonCode,
             specMismatchCount: specMismatch!.specMismatchCount, qualityAssessment: stage.qualityAssessment, diagnostic: stage.mutation?.diagnostic, caseTableResult: {
                 mutationScore: stage.mutation?.score ?? null, lineCoveragePercent: stage.coverage?.available ? stage.coverage.linePercent : null,
@@ -641,8 +655,19 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         throw new AnalysisStageError('model-format', 'case-scenario', 'No usable case row was produced.',
             { reasonCode: 'no-valid-case-rows', directory });
     }
+    appendReadableTail(directory, options.knownSecrets);
     return { directory, rows: finalRows, rejected, overLimit: parsed.overLimit, decorated: outcome.decorated, modelRequests,
         specOracleUsed, modelRequestsByStep: { ...state.modelRequestsByStep }, ...(stage ? { stage } : {}), ...(specMismatch ? { specMismatch } : {}) };
+}
+
+/** mutation-score-v2 line: score (or why there is none) and the counts behind it. */
+function mutationScoreLine(stage: RowStageResult): string {
+    const scoring = stage.mutation?.scoring;
+    if (!scoring) { return 'unavailable'; }
+    const { killed, survived, timeout, error, notRun } = scoring.counts;
+    const detail = `${scoring.scoreVersion}: killed ${killed}, timeout ${timeout} (counted as killed), survived ${survived}; `
+        + `not scored: error ${error}, notRun ${notRun}${scoring.incomplete ? '; incomplete' : ''}`;
+    return scoring.score === null ? `not applicable (${scoring.reasonCode}; ${detail})` : `${scoring.score} (${detail})`;
 }
 
 function postResultCard(options: CaseTablePipelineOptions, directory: string, rows: CaseRow[], stage: RowStageResult, specMismatch: number): void {
@@ -711,7 +736,8 @@ function writeBatchRecords(directory: string, file: string, target: string,
 function writeStageResult(directory: string, target: string, rows: CaseRow[], stage: RowStageResult, modelRequests: number,
     specOracleUsed: boolean, specMismatch: SpecMismatchSummary, testFocus: TestFocus = 'full', diagnostic?: unknown,
     failures: { spec: OptionalModelFailureRecord[]; optional: OptionalModelFailureRecord[] } = { spec: [], optional: [] },
-    requests: { byStep: ModelRequestsByStep; routing: OracleRouting; specFirst?: SpecFirstReport } = { byStep: emptyModelRequestSteps(), routing: 'suspicious-first' }): void {
+    requests: { byStep: ModelRequestsByStep; routing: OracleRouting; specFirst?: SpecFirstReport } = { byStep: emptyModelRequestSteps(), routing: 'suspicious-first' },
+    readable: { roleEvents?: CaseTableExecutionState['roleEvents']; startedAt?: number; knownSecrets?: readonly string[] } = {}): void {
     const specFailures = summarizeOptionalModelFailures(failures.spec);
     const optionalFailures = summarizeOptionalModelFailures(failures.optional);
     const codes = (summary: ReturnType<typeof summarizeOptionalModelFailures>) =>
@@ -727,7 +753,11 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             testPassed: count('test-passed'), testFailed: count('test-failed') },
         testFile: stage.testFile ? path.relative(directory, stage.testFile).replace(/\\/g, '/') : null,
         mutation: run ? { engine: run.engine, score: stage.mutation?.score ?? null, killed: run.counts.killed,
-            survived: run.counts.survived, executed: run.counts.executed } : { score: null, failure: stage.mutation?.failure ?? null },
+            survived: run.counts.survived, executed: run.counts.executed,
+            ...(stage.mutation?.scoring ? { scoreVersion: stage.mutation.scoring.scoreVersion, counts: stage.mutation.scoring.counts,
+                incomplete: stage.mutation.scoring.incomplete,
+                ...(stage.mutation.scoring.reasonCode ? { reasonCode: stage.mutation.scoring.reasonCode } : {}) } : {}) }
+            : { score: null, failure: stage.mutation?.failure ?? null },
         coverage: stage.coverage ?? null,
         specOracle: { used: specOracleUsed, specMismatchCount: specMismatch.specMismatchCount, needsReviewCount: specMismatch.needsReviewCount,
             mismatchTestFile: specMismatch.testFile ? path.basename(specMismatch.testFile) : null,
@@ -739,8 +769,15 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
         ...(requests.specFirst ? { specFirst: requests.specFirst } : {})
     };
     fs.writeFileSync(path.join(directory, CASE_TABLE_RESULT_FILE), JSON.stringify(summary, null, 2) + '\n', 'utf8');
+    const timing = readTiming(directory, readable.roleEvents);
     const lines = [
-        `# v2 case table: ${target}`, '',
+        // PR #31: readable Chinese sections first; the original measurement lines follow unchanged.
+        ...renderReadableHead({ target, rows, terminal: stage.terminal, reasonCode: stage.reasonCode,
+            coveragePercent: stage.coverage?.available ? stage.coverage.linePercent : null, mutationScore: stage.mutation?.score ?? null,
+            mutationNotApplicable: stage.mutation?.scoring?.reasonCode === 'no-scorable-mutants',
+            timing: { ...timing, ...(readable.startedAt ? { totalMs: Date.now() - readable.startedAt } : {}) },
+            requestsByStep: { ...requests.byStep }, modelRequests }),
+        '## 量測紀錄（原始欄位）', '',
         `- Terminal: **${stage.terminal}** (${stage.reasonCode})`,
         `- Oracle routing: ${requests.routing}; model requests: ${modelRequests}`,
         '', '| Model step | Requests |', '| --- | --- |',
@@ -748,7 +785,7 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             .map(step => `| ${step} | ${requests.byStep[step]} |`), '',
         `- Rows: ${summary.rows.total} total, ${summary.rows.testPassed} passing tests, ${summary.rows.testFailed} failing, `
             + `${summary.rows.captureFailed} capture-failed, ${summary.rows.invalid} invalid`,
-        `- Mutation score: ${summary.mutation.score ?? 'unavailable'}`,
+        `- Mutation score: ${mutationScoreLine(stage)}`,
         `- Coverage: ${stage.coverage?.available ? `${stage.coverage.linePercent}% of target lines; branches ${stage.coverage.branchesCovered === null ? 'unknown'
             : stage.coverage.branchesCovered ? 'all covered' : `missing ${stage.coverage.missingBranches.join(', ')}`}`
             : `unavailable (${stage.coverage?.reasonCode ?? 'not-measured'})`}`,
@@ -763,7 +800,7 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
         ...rows.map(row => `| ${row.id} | ${row.category} | ${row.status}${row.reason ? ` (${row.reason})` : ''} | ${row.oracleStatus ?? '-'} | `
             + `${row.scenario.replace(/\|/g, '\\|')}${row.commentBased ? ' [comment-based / 註解依據]' : ''} |`)
     ];
-    fs.writeFileSync(path.join(directory, 'final_report.md'), lines.join('\n') + '\n', 'utf8');
+    fs.writeFileSync(path.join(directory, 'final_report.md'), redactReportText(lines.join('\n') + '\n', readable.knownSecrets), 'utf8');
 }
 
 function readAllRequirementsFiles(legacyFile: string | undefined, files: readonly string[] | undefined, projectRoot: string): { entries: RequirementEntry[]; resolvedFiles: string[] } {

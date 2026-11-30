@@ -97,6 +97,27 @@ class PlainBaselineTests(unittest.TestCase):
             self.assertEqual(knowledge['detail'], 'mutation-unmeasured')
             self.assertIsNone(knowledge['mutationScore'])
 
+    def test_no_scorable_mutants_keeps_a_passing_baseline_usable(self):
+        """mutation-score-v2: a measured run with nothing to score is "not applicable", not a failure."""
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            project = os.path.join(directory, 'project')
+            os.mkdir(project)
+            with open(os.path.join(project, 'calc.py'), 'w', encoding='utf-8') as handle:
+                handle.write(MODULE)
+            targets = os.path.join(project, 'targets.json')
+            with open(targets, 'w', encoding='utf-8') as handle:
+                json.dump({'version': 'test', 'targets': {'calc.py': ['add']}}, handle)
+            settings = {'model': 'fake-model', 'ollamaUrl': 'http://unused', 'numCtx': 8192, 'localThinkingMode': 'disabled',
+                        'mutationEngine': 'builtin', 'mutationStageSeconds': 60, 'mutationWorkers': 1,
+                        'requestTimeoutSeconds': 30, 'testTimeoutSeconds': 60, 'python': sys.executable}
+            measured = {'score': None, 'scoreReasonCode': 'no-scorable-mutants', 'scoreVersion': 'mutation-score-v2',
+                        'incomplete': False, 'counts': {}}
+            with patch('eval_baseline_plain_llm.measure_mutation', return_value=measured):
+                manifest = run_baseline(settings, targets, os.path.join(directory, 'baseline'), request_fn=FakeModel())
+            self.assertEqual(manifest['targets'][0]['terminalStatus'], 'usable')
+            self.assertEqual(manifest['statusCounts'], {'usable': 1})
+
     def test_four_outcomes_are_counted_and_aggregated_as_a_third_group(self):
         with tempfile.TemporaryDirectory() as directory:
             project = os.path.join(directory, 'project')

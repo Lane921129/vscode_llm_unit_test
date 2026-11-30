@@ -20,6 +20,69 @@ const valid = (overrides: Record<string, unknown> = {}) => line({
     scenario: 'BMI 剛好 18.5 為健康下界', category: 'boundary', args: '(18.5, 100)', kwargs: '{}', mocks: '', requirement: 'R2', ...overrides
 });
 
+test('scenario formatting repairs fences, an all-object array and physical string newlines with provenance', () => {
+    const row = valid({ scenario: '保留每一行', args: '("""first\n second\n""",)' });
+    const physical = row.replace(/\\n/g, '\n');
+    const fenced = parseCaseRows(['```json', valid(), '```'].join('\n'), options);
+    assert.deepStrictEqual(fenced.parseRepair, [{ line: 1, kind: 'code-fence' }]);
+    assert.deepStrictEqual(fenced.rowLines, [2]);
+    const array = parseCaseRows('[\n' + valid() + ',\n' + valid({ requirement: '' }) + '\n]', options);
+    assert.deepStrictEqual(array.rows.map(item => item.id), ['C1', 'C2']);
+    assert.deepStrictEqual(array.rowLines, [2, 3]);
+    assert.deepStrictEqual(array.parseRepair, [{ line: 1, kind: 'json-array' }]);
+    const multiline = parseCaseRows(physical + '\n' + valid(), options);
+    assert.strictEqual(multiline.rows.length, 2);
+    assert.deepStrictEqual(multiline.rowLines, [1, 4]);
+    assert.deepStrictEqual(multiline.rows[0].call, { args: '("""first\n second\n""",)', kwargs: '{}' });
+    assert.deepStrictEqual(multiline.parseRepair, [{ line: 1, kind: 'string-newlines' }]);
+    assert.deepStrictEqual(multiline.rejected, []);
+    const combined = parseCaseRows('```json\n[' + physical + ',' + valid() + ']\n```', options);
+    assert.strictEqual(combined.rows.length, 2);
+    assert.deepStrictEqual(combined.parseRepair.map(item => item.kind), ['code-fence', 'json-array', 'string-newlines']);
+});
+
+test('format repair preserves JSON escapes and leaves invalid shapes and row rules rejected', () => {
+    const escaped = valid({ args: String.raw`('line\nwith "quotes" and \\backslash',)` });
+    assert.deepStrictEqual(parseCaseRows('[' + escaped + ']', options).rows[0].call,
+        parseCaseRows(escaped, options).rows[0].call);
+    for (const response of ['[' + valid() + ', 1]', '[' + valid() + ', null]', 'prefix\n[' + valid() + ']',
+        '{"scenario":"broken\n' + valid(), '{\n"scenario":"pretty JSON is not a supported repair"\n}',
+        valid().replace('"boundary"', 'boundary')]) {
+        const parsed = parseCaseRows(response, options);
+        assert.ok(parsed.rejected.length, response);
+        assert.ok(!parsed.parseRepair.some(item => item.kind === 'json-array'), response);
+    }
+    const invalid = parseCaseRows('[' + valid({ category: 'mystery' }) + ']', options);
+    assert.strictEqual(invalid.rows.length, 0);
+    assert.strictEqual(invalid.rejected[0].reason, 'unknown-category');
+    assert.strictEqual(invalid.rejected[0].rawExcerpt, valid({ category: 'mystery' }));
+    const malformed = parseCaseRows('{"scenario":"not closed\n' + valid(), options);
+    assert.strictEqual(malformed.rows.length, 1, 'a bad earlier line never swallows an independent row');
+    assert.deepStrictEqual(malformed.rowLines, [2]);
+    for (const response of ['[\n1,\n' + valid() + '\n]', '[\n' + valid() + ',\nnull\n]']) {
+        assert.strictEqual(parseCaseRows(response, options).rows.length, 0, 'mixed arrays are not row arrays');
+    }
+});
+
+test('multiline repair preserves CRLF input and fence-looking text within string values', () => {
+    const raw = valid({ args: '("""one\n```\n two""",)' }).replace(/\\n/g, '\r\n');
+    const result = parseCaseRows(raw, options);
+    assert.strictEqual(result.rows.length, 1);
+    assert.deepStrictEqual(result.rows[0].call, { args: '("""one\n```\n two""",)', kwargs: '{}' });
+    assert.deepStrictEqual(result.parseRepair, [{ line: 1, kind: 'string-newlines' }]);
+});
+
+test('rejected excerpts redact credentials and email before the 4000-character cap', () => {
+    const secret = 'fake-pr33-private-value-0123456789';
+    const response = 'x'.repeat(3995) + secret + ' person@example.invalid';
+    const rejected = parseCaseRows(response, { ...options, knownSecrets: [secret] }).rejected[0];
+    assert.strictEqual(rejected.rawExcerpt, '[withheld-sensitive-content]');
+    assert.strictEqual(parseCaseRows('message person@example.invalid', options).rejected[0].rawExcerpt, 'message [redacted-email]');
+    const long = parseCaseRows('界'.repeat(4100), options).rejected[0].rawExcerpt!;
+    assert.strictEqual(Array.from(long).length, 4000);
+    assert.ok(!long.includes(secret));
+});
+
 test('a broken line is recorded and dropped without affecting the lines around it', () => {
     const text = [
         valid(),
@@ -34,9 +97,9 @@ test('a broken line is recorded and dropped without affecting the lines around i
         ['C2', '查無車輛', 'proposed']
     ]);
     assert.deepStrictEqual(result.rejected, [
-        { line: 2, reason: 'invalid-json' },
-        { line: 3, reason: 'unknown-category', field: 'category' },
-        { line: 4, reason: 'invalid-json' }
+        { line: 2, reason: 'invalid-json', rawExcerpt: '{"scenario": "unterminated' },
+        { line: 3, reason: 'unknown-category', field: 'category', rawExcerpt: valid({ scenario: '負數身高', category: 'mystery' }) },
+        { line: 4, reason: 'invalid-json', rawExcerpt: 'Here are the rows you asked for:' }
     ]);
     assert.deepStrictEqual(result.rows[1].mocks, [{ dependency: 'db.fetchone', behavior: 'return', value: 'None' }]);
     assert.strictEqual(result.rows[1].requirementId, undefined);
@@ -57,7 +120,7 @@ test('category must be one of the five listed values', () => {
             assert.strictEqual(result.rows[0].category, 'normal', 'surrounding whitespace is not a different category');
             continue;
         }
-        assert.deepStrictEqual(result.rejected, [{ line: 1, reason: 'unknown-category', field: 'category' }], category);
+        assert.deepStrictEqual(result.rejected, [{ line: 1, reason: 'unknown-category', field: 'category', rawExcerpt: valid({ category }) }], category);
     }
     assert.ok(['normal', 'boundary', 'error', 'dependency-failure', 'state'].every(isCaseCategory));
     assert.strictEqual(isCaseCategory('Normal'), false);
@@ -65,9 +128,9 @@ test('category must be one of the five listed values', () => {
 
 test('a requirement id that is not in the requirements list is rejected', () => {
     assert.deepStrictEqual(parseCaseRows(valid({ requirement: 'R9' }), options).rejected,
-        [{ line: 1, reason: 'unknown-requirement', field: 'requirement' }]);
+        [{ line: 1, reason: 'unknown-requirement', field: 'requirement', rawExcerpt: valid({ requirement: 'R9' }) }]);
     assert.deepStrictEqual(parseCaseRows(valid({ requirement: 'R1' }), { ...options, requirementIds: [] }).rejected,
-        [{ line: 1, reason: 'unknown-requirement', field: 'requirement' }], 'no requirements file means no requirement id can match');
+        [{ line: 1, reason: 'unknown-requirement', field: 'requirement', rawExcerpt: valid({ requirement: 'R1' }) }], 'no requirements file means no requirement id can match');
     assert.strictEqual(parseCaseRows(valid({ requirement: ' R1 ' }), options).rows[0].requirementId, 'R1');
 });
 
@@ -77,28 +140,30 @@ test('needs-setup rows become a setup description instead of a literal call', ()
     assert.ok(needsSetup(row.call));
     for (const args of ['<needs-setup:>', '<needs-setup:   >', '<needs-setup 少冒號>']) {
         assert.deepStrictEqual(parseCaseRows(valid({ args }), options).rejected,
-            [{ line: 1, reason: 'invalid-needs-setup', field: 'args' }], args);
+            [{ line: 1, reason: 'invalid-needs-setup', field: 'args', rawExcerpt: valid({ args }) }], args);
     }
 });
 
 test('scenario text must be present and at most 80 characters', () => {
-    assert.deepStrictEqual(parseCaseRows(valid({ scenario: '   ' }), options).rejected, [{ line: 1, reason: 'scenario-empty', field: 'scenario' }]);
+    assert.deepStrictEqual(parseCaseRows(valid({ scenario: '   ' }), options).rejected,
+        [{ line: 1, reason: 'scenario-empty', field: 'scenario', rawExcerpt: valid({ scenario: '   ' }) }]);
     assert.strictEqual(parseCaseRows(valid({ scenario: '界'.repeat(80) }), options).rows.length, 1, '80 CJK characters is within the limit');
     assert.deepStrictEqual(parseCaseRows(valid({ scenario: 'a'.repeat(81) }), options).rejected,
-        [{ line: 1, reason: 'scenario-too-long', field: 'scenario' }]);
+        [{ line: 1, reason: 'scenario-too-long', field: 'scenario', rawExcerpt: valid({ scenario: 'a'.repeat(81) }) }]);
 });
 
 test('missing or mistyped fields are rejected; optional fields may be absent', () => {
     assert.deepStrictEqual(parseCaseRows(line({ category: 'normal', args: '()' }), options).rejected,
-        [{ line: 1, reason: 'missing-field', field: 'scenario' }]);
+        [{ line: 1, reason: 'missing-field', field: 'scenario', rawExcerpt: line({ category: 'normal', args: '()' }) }]);
     assert.deepStrictEqual(parseCaseRows(valid({ args: [1, 2] }), options).rejected,
-        [{ line: 1, reason: 'field-type', field: 'args' }]);
+        [{ line: 1, reason: 'field-type', field: 'args', rawExcerpt: valid({ args: [1, 2] }) }]);
     assert.deepStrictEqual(parseCaseRows(valid({ args: '  ' }), options).rejected,
-        [{ line: 1, reason: 'missing-field', field: 'args' }]);
+        [{ line: 1, reason: 'missing-field', field: 'args', rawExcerpt: valid({ args: '  ' }) }]);
     assert.deepStrictEqual(parseCaseRows(valid({ kwargs: {} }), options).rejected,
-        [{ line: 1, reason: 'field-type', field: 'kwargs' }]);
+        [{ line: 1, reason: 'field-type', field: 'kwargs', rawExcerpt: valid({ kwargs: {} }) }]);
     assert.deepStrictEqual(parseCaseRows('[1, 2]\n"text"\nnull', options).rejected,
-        [{ line: 1, reason: 'not-an-object' }, { line: 2, reason: 'not-an-object' }, { line: 3, reason: 'not-an-object' }]);
+        [{ line: 1, reason: 'not-an-object', rawExcerpt: '[1, 2]' }, { line: 2, reason: 'not-an-object', rawExcerpt: '"text"' },
+            { line: 3, reason: 'not-an-object', rawExcerpt: 'null' }]);
     const [row] = parseCaseRows(line({ scenario: '空字串', category: 'normal', args: "('',)" }), options).rows;
     assert.deepStrictEqual(row.call, { args: "('',)", kwargs: '{}' });
     assert.deepStrictEqual(row.mocks, []);
@@ -120,7 +185,7 @@ test('mocks parse return literals and raised exception names; malformed segments
     assert.deepStrictEqual(parseCaseMocks(''), []);
     for (const mocks of ['db.fetchone None', '-> None', 'db.fetchone -> ', 'db.fetchone -> raise ValueError("x")', '1db -> 2']) {
         assert.deepStrictEqual(parseCaseRows(valid({ mocks }), options).rejected,
-            [{ line: 1, reason: 'invalid-mocks', field: 'mocks' }], mocks);
+            [{ line: 1, reason: 'invalid-mocks', field: 'mocks', rawExcerpt: valid({ mocks }) }], mocks);
     }
 });
 
@@ -199,7 +264,7 @@ test('mocks split only on semicolons outside string literals and brackets', () =
     assert.deepStrictEqual(row.mocks, [{ dependency: 'db.fetchone', behavior: 'return', value: '("A;B", "x -> y")' }]);
     for (const mocks of ['db.fetchone -> "open', 'db.fetchone -> (1, 2', 'db.fetchone -> 1)', 'db.fetchone -> [1)']) {
         assert.deepStrictEqual(parseCaseRows(valid({ mocks }), options).rejected,
-            [{ line: 1, reason: 'invalid-mocks', field: 'mocks' }], mocks);
+            [{ line: 1, reason: 'invalid-mocks', field: 'mocks', rawExcerpt: valid({ mocks }) }], mocks);
     }
 });
 

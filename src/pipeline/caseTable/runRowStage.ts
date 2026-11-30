@@ -306,8 +306,9 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
     const coverage = await measureCoverage(runtime, merged);
     const mutation = await measureMutation(runtime, mergedRun.testFile, { ...options.mutation, className: facts.className ?? '' });
     options.log(`[v2] ${passing.size} passing row tests; line coverage ${coverage.available ? `${coverage.linePercent}%` : `unavailable (${coverage.reasonCode})`}; `
-        + `mutation score ${mutation.score ?? 'unavailable'}.`);
-    if (mutation.score === null) {
+        + `mutation score ${mutation.score ?? (mutation.scoring ? 'not applicable (no scorable mutants)' : 'unavailable')}.`);
+    // mutation-score-v2: only an unmeasured run fails; a measured run with no scorable mutants is "not applicable".
+    if (!mutation.scoring) {
         return { rows, terminal: 'failed', reasonCode: 'mutation-unmeasured', testFile: mergedRun.testFile, mutation, coverage, passingMethods: passing.size, setups, ...(callChecksEnabled ? { callChecks: callCheckRecords } : {}) };
     }
 
@@ -565,5 +566,5 @@ export async function finalizeRowStageScan(options: Pick<RowStageOptions, 'runti
     if (!(run.passed && run.targetObserved)) { return { ...result, terminal: 'failed', reasonCode: 'merged-test-failed' }; }
     result.coverage = await measureCoverage(runtime, code);
     result.mutation = await measureMutation(runtime, run.testFile, { ...options.mutation, className: facts.className ?? '' });
-    return result.mutation.score === null ? { ...result, terminal: 'failed', reasonCode: 'mutation-unmeasured' } : result;
+    return result.mutation.scoring ? result : { ...result, terminal: 'failed', reasonCode: 'mutation-unmeasured' };
 }
