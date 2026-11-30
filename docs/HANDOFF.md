@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR30 Windows 已驗證（2026-11-30，Codex）**：bc0014e 核准政策快照 14 處，ad35599 補齊舊品質判定 fixture（保留原 10 案斷言，另加 4 案，相關 15/15）。修正後完整 Node 2161／38 fail／2 skip，主線 92ea9cf 2142／同 38 fail／2 skip，逐案新增失敗 0；Python 1083 對 1070，同 2 個 Git 環境 error／6 skip，新增失敗 0，兩個 Git 案例各補跑 2/2。v1 5 份只差核准政策 14 處，v2 11 份零差異；型別／lint／Webview／正式建置／歷史密鑰掃描通過，1105 個受測檔案前後雜湊相同。首輪 48 fail 原始紀錄保留，不宣稱全套通過。完整逐案清單及雜湊見 docs/validation/PR30_Windows_full_verification_2026_11_30.json，結報第 9 節。主線乾淨、仍為 92ea9cf；不合併主線、不 push。接續 PR31 Windows 驗證，再依優先順序 31→33→32。AOCI 禁寫待監督對齊。
+
 **PR31 寫入前遮蔽補修（2026-11-30，Codex）**：逐次攔截真實管線的 `final_report.md` 寫入，重現原修補只在最後整理才移除已知密鑰；現在成功與失敗報告首次落盤前即遮蔽，原始 capture／JSON 不改。相關 Node 10/10、完整 lint 通過；完整 Node／golden 尚未開始，Python 完整進行中。已在 PR31 整合 PR30 的 bc0014e／ad35599（本機 merge b6ab261），保留兩份交接的所有內容；不合併主線、不 push、不動 .aoci／.codex。詳 PR31 結報第 6 節。
 
 **PR31 報告寫入補修（2026-11-30，Codex）**：先以同名資料夾重現報告與備援均無法寫入會令 `finish()` 拋錯，修為靜態警示並保留原批次結果／摘要。相關 Node 13/13、完整 lint 通過；尚待完整 Windows 驗證，不宣稱全套通過。詳 PR31 結報第 6 節。
@@ -185,7 +187,7 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 | 24 | 擴充輸入、呼叫／靜態檢查、防護候選 | 已合併主線（`f5ad845`）；本輪補齊原先缺少的中英文側欄設定 | `lane_edition`／介面補充在 PR23 | 2026-11-25 Codex 核對 Git |
 | 25 | 可疑列優先判定與共享二選一預算 | 實作及驗證完成，可送驗收；既有失敗保留，新增回歸 0。僅本機提交，未合併／push | `pr/25-suspicious-first`（基底 `dab047d`） | 2026-11-26 Codex |
 | 20 | 結果資料夾流水號、舊結果相容讀取 | 完成，Windows 指定回歸通過，待使用者驗收；未合併／push | `pr/20-readable-folders`（基底 6961ceb） | 2026-11-19 Codex |
-| 30 | 突變計分 mutation-score-v2、v1 品質政策 v2、離線重算、超過 64 檔分組規劃 | 實作完成；VM 非正式驗證通過，**待使用者 Windows 執行 `log\pr30-windows-verify.cmd`**；未合併、未 push | `pr/30-mutation-scoring`（基底 92ea9cf，worktree `D:\read\專題\test\pr30-mutation-scoring`） | 2026-11-30 Claude Code |
+| 30 | 突變計分 mutation-score-v2、v1 品質政策 v2、離線重算、超過 64 檔分組規劃 | Windows 完整 Node 2161／Python 1083，相對 92ea9cf 逐案新增失敗 0；原 38 Node fail、2 Python Git error 保留；golden 只差核准政策 14 處，v2 零差異；待使用者驗收，不合併、不 push | `pr/30-mutation-scoring`（補修 bc0014e、ad35599，結報本分支 HEAD） | 2026-11-30 Codex |
 | 31 | 報告重寫（報告.md、batch_summary v2、final_report 結論先行） | 實作完成；VM 非正式驗證通過，待 Windows 驗證；未合併、未 push | `pr/31-readable-reports`（基底 pr/30 0eeb7b4，worktree `D:\read\專題\test\pr31-readable-reports`） | 2026-11-30 Claude Code |
 
 評估集以架構文件 6.1 節為準：BMI、add、markupsafe、validators、learn-python、bottle、車輛管理主程式（排除副本與 `old backup/`）。
@@ -1368,6 +1370,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-30（Codex／PR30 Windows）：使用者明確禁止修改 `.aoci/`、`.codex/`，因此未呼叫可能寫入認知資產的 overview／maintain，未建立或宣稱正式 AOCI 全索引認知。Windows 補修只更動品質判定測試、核准快照及交接證據；連同原 mutation-score-v2／64 檔分組變更待監督解除禁寫後統一對齊。CodeGraph 工作樹未索引，未 init、未刪索引。
+
 - 2026-11-30（Claude Code／PR #31）：無 AOCI MCP；穩定後依 `git diff 0eeb7b4..pr/31-readable-reports --name-only` 維護（新增 readableReport.ts、readableBatchReport.ts）。未修改 `.codex/`／`.aoci/`。
 
 - 2026-11-30（Claude Code／PR #30）：本輪無 AOCI MCP，未呼叫；請具工具能力的 agent 在穩定後依 `git diff 92ea9cf..pr/30-mutation-scoring --name-only` 維護一次（新增 mutationScore.ts、mutation_score.py、recompute_mutation_scores.py、quality-policy-v2.json）。未修改 `.codex/`／`.aoci/`。
@@ -1494,6 +1498,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-30（Codex／PR30，Windows 原生）：執行指定驗證腳本及主線新基底。v1 full 8／stub 6 處恰為核准政策欄位，保存 bc0014e；首輪 Node 2157／48 fail，其中 10 案因 fixture 缺完整計數，保留原斷言補修 ad35599，相關 15/15。再跑完整 2161／38 fail／2 skip，與主線 2142／同 38 fail／2 skip 逐案相同；Python 1083 對 1070 同 2 Git error／6 skip，新增失敗 0，Git 兩案各補跑 2/2。v2 11/11 零差異；型別、lint、Webview、建置、歷史密鑰掃描通過。受測 1105 檔前後雜湊一致，首輪及所有失敗日誌保留；詳細清單與日誌摘要在 PR30 Windows validation JSON。不合併主線、不 push、不改提示詞／突變算子／計畫文件／.aoci／.codex。
 
 - 2026-11-30（Claude Code／PR #31，VM 非正式）：報告重寫（只改 Markdown）。新增測試通過；斷言 final_report 的 10 個 v2 整合檔新增失敗 0。PR32／33 與 Windows 驗證交給 Codex。
 
