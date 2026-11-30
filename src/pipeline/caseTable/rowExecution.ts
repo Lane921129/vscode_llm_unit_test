@@ -52,6 +52,8 @@ export interface CaptureReport {
     id: string;
     status: 'captured' | 'capture-failed';
     reason?: string;
+    timeoutMs?: number;
+    elapsedMs?: number;
     actual?: { kind: 'return' | 'raise'; value: string };
     materialized?: 'list';
     exception?: { name: string; mro: string[]; reference: ExceptionReference | null };
@@ -67,10 +69,20 @@ export interface RowRuntime {
     importPaths: string[];
     artifacts: string;
     knownSecrets?: readonly string[];
+    /** Optional per-row capture timeout override in milliseconds (PR #34; defaults to 30000ms). */
+    captureTimeoutMs?: number;
 }
 
 const CAPTURE_TIMEOUT_MS = 30000;
 const METHOD_TIMEOUT_MS = 30000;
+
+export function isRowRunnerTimeout(error: unknown): error is AnalysisStageError & { diagnostic: RunnerDiagnostic & { timeoutMs?: number } } {
+    return error instanceof AnalysisStageError
+        && error.category === 'timeout'
+        && error.stage === 'case-table-runner'
+        && isRunnerDiagnostic(error.diagnostic)
+        && error.diagnostic.reasonCode === 'runner-timeout';
+}
 
 export function sha256File(file: string): string {
     return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -84,8 +96,24 @@ export async function captureRow(runtime: RowRuntime, row: CaptureRequestRow, de
     options?: { callChecks?: boolean }): Promise<CaptureReport> {
     const request = { version: 'case-capture-request-v1', file: runtime.sourceFile, target: runtime.target,
         importPaths: runtime.importPaths, dependencies, row, ...(options?.callChecks ? { callChecks: true } : {}) };
-    const run = await runRowProcess(runtime.python, ['-B', pythonToolPath('caseCapture')],
-        { cwd: runtime.artifacts, env: environment(runtime), timeout: CAPTURE_TIMEOUT_MS, input: JSON.stringify(request) }, 'capture', { rowId: row.id, knownSecrets: runtime.knownSecrets });
+    const timeoutMs = runtime.captureTimeoutMs && runtime.captureTimeoutMs > 0 ? runtime.captureTimeoutMs : CAPTURE_TIMEOUT_MS;
+    const startedAt = Date.now();
+    let run: Awaited<ReturnType<typeof runRowProcess>>;
+    try {
+        run = await runRowProcess(runtime.python, ['-B', pythonToolPath('caseCapture')],
+            { cwd: runtime.artifacts, env: environment(runtime), timeout: timeoutMs, input: JSON.stringify(request) }, 'capture', { rowId: row.id, knownSecrets: runtime.knownSecrets });
+    } catch (error) {
+        if (isRowRunnerTimeout(error)) {
+            return {
+                id: row.id,
+                status: 'capture-failed',
+                reason: 'capture-timeout',
+                timeoutMs: error.diagnostic.timeoutMs ?? timeoutMs,
+                elapsedMs: Math.max(0, Date.now() - startedAt)
+            };
+        }
+        throw error;
+    }
     if (run.code !== 0) { throw runnerCrashed('capture', run.code, { ...run, rowId: row.id, knownSecrets: runtime.knownSecrets }); }
     let report: CaptureReport & { error?: string };
     try { report = JSON.parse(run.stdout); } catch { throw runnerCrashed('capture', run.code, { ...run, rowId: row.id, knownSecrets: runtime.knownSecrets }); }

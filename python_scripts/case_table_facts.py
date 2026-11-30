@@ -156,7 +156,7 @@ def _raises(node):
     return names
 
 
-def _dependencies(node, module_names, parameter_names):
+def _dependencies(node, module_names, parameter_names, self_dotted=None):
     """Collect patchable dependencies in source order."""
     locals_chain = {}   # local name -> (patch root, chain)
     found = {}
@@ -165,6 +165,8 @@ def _dependencies(node, module_names, parameter_names):
         """Return (name, patch, chain) for a call's callee, or None."""
         dotted = _dotted(call.func)
         if not dotted:
+            return None
+        if self_dotted and dotted == self_dotted:
             return None
         root = dotted[0]
         if root in locals_chain:
@@ -278,7 +280,8 @@ def collect_facts(source, target):
         'commentsTruncated': comments_truncated,
         'branches': _branches(node),
         'raises': _raises(node),
-        'dependencies': _dependencies(node, _module_names(tree), names),
+        'dependencies': _dependencies(node, _module_names(tree), names,
+                                      self_dotted=[owner.name, node.name] if owner is not None else [node.name]),
         'source': segment,
         'startLine': node.lineno,
         'classContext': _class_context(source, owner),

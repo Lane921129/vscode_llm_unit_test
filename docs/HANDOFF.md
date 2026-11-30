@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR #34 實作與驗證完成（2026-11-30，Antigravity）**：從 `lane_edition = 447eddb` 開獨立 worktree `d:\read\專題\vscode_llm_unit_test_pr34`、分支 `pr/34-teacher-flow`。新增 `llmUnitTest.oracleMode`（預設 `"teacher"`／`"hybrid"`，個別設定覆寫）、每列 `expectedSource` 與報告中文統計、修正遞迴自我呼叫誤判依賴（`sf15` 離線檢查 15/15 適用，含 `qb_gcd`、`qb_kth`）、實作單列 `capture-timeout` 隔離與 `confirmation_queue.json` `timeout` 項目及 `eval_seeded_bugs.py` `timeoutSignal`（不計入列層偵測）。新增 `bmi-teacher-mode.json` 與 `row-timeout.json` 兩份 golden，既有 golden 零差異；`compile`、`test:webview`、`test:fast`（Node 850/850、Python 56/56）、唯讀 `test:golden`、完整 `test:python`（1085 案＋密鑰掃描）全數通過。未合併、未 push、未跑真模型、未動 `.aoci/`／`.codex/`／提示詞／計畫文件（AOCI 留待監督對齊）。詳 `docs/PR34_結報_2026_11_30.md`。
+
 **PR33 Windows 完整驗證（2026-11-30，Codex）**：凍結 `c6ced1d`；Node 2177（2137 pass／38 fail／2 skip）、Python 1083（1075 pass／2 Git error／6 skip），對 PR31 逐案新增失敗均 0。首輪新增 2 個拒絕報告欄位預期已保留原斷言補 rawExcerpt，4/4 後整套重跑；原失敗仍保留，Git 另補測 2/2。17 份 golden 全過、既有 16 份 bytes 零差異；快檢／建置／掃描通過。完整結報與逐案 proof 已完成，不合併主線、不 push；PR32 在獨立工作樹補修診斷後重跑。
 
 **PR33 實作與相關驗證（2026-11-30，Codex）**：從完成 Windows 驗證的 PR31 `57f4107` 開 `pr/33-multiline-inputs`／獨立 worktree，堆疊依優先順序 **31→33→32**。已做拒絕摘錄先遮蔽再限 4000 字元、三種格式修復與 parseRepair、唯一核准條件提示句；相關 31/31、真實摘錄整合 1/1，新 ConDef golden 1/1（6 列交付、100% 行覆蓋、87.5% 突變）。完整 Node／Python、既有 golden 只讀核對待執行。主線另由外部工作推進至 `9b0033c`（PR29b），本輪未改或合併主線；既有 PR30 比較的 `92ea9cf` 是當時實跑基底。PR32 尚未開始，不 push，詳 PR33 結報。

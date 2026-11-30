@@ -83,6 +83,9 @@
   "contributes.configuration.properties.llmUnitTest.confirmationQueue.description": "僅 v2：將規格不一致列、待人工確認列與規格草稿彙整至 confirmation_queue.json。",
   "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.0": "產生待確認清單供側邊欄回覆（預設）。",
   "contributes.configuration.properties.llmUnitTest.confirmationQueue.enumDescriptions.1": "不產生待確認清單。",
-  "contributes.configuration.properties.llmUnitTest.specFirst.description": "先依獨立規格參考實作判定，再做逐列確認；預設關閉。",
+  "contributes.configuration.properties.llmUnitTest.oracleMode.description": "v2 流程模式：'teacher'（預設）先由看不到程式碼的 LLM 依規格產生參考實作來決定預期輸出；'hybrid' 維持原本的可疑列分流與候選修正差分。若使用者另外明確設定 specFirst、bugPatterns 或 nonSuspiciousScan，以個別設定為準。",
+  "contributes.configuration.properties.llmUnitTest.oracleMode.enumDescriptions.0": "老師的流程（預設）：specFirst=auto、bugPatterns=off、nonSuspiciousScan=off。",
+  "contributes.configuration.properties.llmUnitTest.oracleMode.enumDescriptions.1": "混合流程：specFirst=off、bugPatterns=auto、nonSuspiciousScan=auto。",
+  "contributes.configuration.properties.llmUnitTest.specFirst.description": "先依獨立規格參考實作判定，再做逐列確認；未單獨設定時依 oracleMode 決定。",
   "contributes.configuration.properties.llmUnitTest.specFirstSamples.description": "規格參考實作的獨立樣本數，1～5，預設3。"
 }

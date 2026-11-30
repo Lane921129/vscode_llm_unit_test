@@ -176,3 +176,39 @@ test('PR #29b: ConDefects-style stdio wrapper applies spec-first while real depe
     assert.equal(sfReport.rules[0].quoteFromText, true);
     assert.equal(sfReport.matched, 1);
 });
+
+test('PR #34: recursive self-call applies spec-first while real external dependency still skips', async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'reference-recursive-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    const filePath = path.join(directory, 'recursive_gcd.py');
+    fs.writeFileSync(filePath, [
+        'def gcd(a: int, b: int) -> int:',
+        '    """Return the greatest common divisor of non-negative integers a and b."""',
+        '    if b == 0:',
+        '        return a',
+        '    return gcd(b, a % b)',
+        ''
+    ].join('\n'), 'utf8');
+    const root = path.resolve(__dirname, '../..'), python = resolvePythonExecutable(undefined, root);
+    const refReply = JSON.stringify({
+        rules: [{ id: 'R1', text: 'Return the greatest common divisor of non-negative integers a and b.', quote: 'Return the greatest common divisor of non-negative integers a and b.' }],
+        code: 'def reference(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n'
+    });
+    const result = await runCaseTablePipeline({
+        filePath, funcName: 'gcd', projectRoot: directory,
+        outputPath: path.join(directory, 'out'), sessionDate: 'rec', pythonExecutable: python,
+        oracleMode: 'teacher', specOracle: 'auto', specFirstSamples: 2,
+        staticChecks: 'off', edgeVariants: 'off', extendedVariants: 'off',
+        callChecks: 'off', caseTableReview: 'off', qualityAnalyst: 'off', specDrafts: 'off', confirmationQueue: 'off',
+        log: () => undefined,
+        requestModel: async (_system, _user, request) => {
+            if (request?.role === 'spec-reference') { return refReply; }
+            return '{"scenario":"two positive integers","category":"normal","args":"(12, 8)","kwargs":"{}","mocks":"","requirement":""}';
+        }
+    });
+    const sfReport = JSON.parse(fs.readFileSync(path.join(result.directory, 'spec_first.json'), 'utf8'));
+    assert.equal(sfReport.applied, true);
+    assert.equal(sfReport.skippedReason, null);
+    assert.equal(sfReport.matched, 1);
+    assert.equal(result.rows[0].expectedSource, 'spec-reference');
+});

@@ -11,14 +11,14 @@ import { renameAtomicSync } from '../../utils/atomicRename';
 import { isTestFocus } from '../testFocus';
 import {
     CASE_ORIGINS, CASE_ROW_STATUSES, CASE_TABLE_VERSION, CaseRow, CaseTableFile, EXPECTED_SOURCES,
-    ORACLE_STATUSES, OUTCOME_KINDS, SCENARIO_MAX_LENGTH, SPEC_MISMATCH_SOURCES, isCaseCategory
+    ORACLE_STATUSES, OUTCOME_KINDS, ROW_EXPECTED_SOURCES, SCENARIO_MAX_LENGTH, SPEC_MISMATCH_SOURCES, isCaseCategory
 } from './caseTable';
 
 export const CASE_TABLE_FILE = 'case_table.json';
 const PENDING_FILE = 'case_table.pending.json';
 const ROW_ID = /^C[1-9]\d*$/;
 const ROW_KEYS = new Set(['id', 'origin', 'scenario', 'category', 'call', 'mocks', 'requirementId', 'parentRowId', 'operator', 'predictions',
-    'docstringExpected', 'actual', 'expected', 'oracleStatus', 'oracleSource', 'status', 'reason', 'testMethod', 'normalizations', 'reviewFlags', 'commentBased', 'materialized', 'downgradeReason', 'specFirst']);
+    'docstringExpected', 'actual', 'expected', 'oracleStatus', 'oracleSource', 'expectedSource', 'timeoutMs', 'elapsedMs', 'status', 'reason', 'testMethod', 'normalizations', 'reviewFlags', 'commentBased', 'materialized', 'downgradeReason', 'specFirst']);
 
 export class CaseTableFormatError extends Error {
     readonly code = 'case-table-invalid';
@@ -118,6 +118,15 @@ function validateRow(value: unknown, at: string): CaseRow {
     }
     if (row.oracleStatus !== undefined) { result.oracleStatus = oneOf(row.oracleStatus, ORACLE_STATUSES, `${at}.oracleStatus`); }
     if (row.oracleSource !== undefined) { result.oracleSource = oneOf(row.oracleSource, SPEC_MISMATCH_SOURCES, `${at}.oracleSource`); }
+    if (row.expectedSource !== undefined) { result.expectedSource = oneOf(row.expectedSource, ROW_EXPECTED_SOURCES, `${at}.expectedSource`); }
+    if (row.timeoutMs !== undefined) {
+        if (typeof row.timeoutMs !== 'number' || !Number.isFinite(row.timeoutMs) || row.timeoutMs < 0) { fail(`${at}.timeoutMs`, 'must be a non-negative number'); }
+        result.timeoutMs = row.timeoutMs;
+    }
+    if (row.elapsedMs !== undefined) {
+        if (typeof row.elapsedMs !== 'number' || !Number.isFinite(row.elapsedMs) || row.elapsedMs < 0) { fail(`${at}.elapsedMs`, 'must be a non-negative number'); }
+        result.elapsedMs = row.elapsedMs;
+    }
     if (row.downgradeReason !== undefined) { result.downgradeReason = oneOf(row.downgradeReason, ['dependency-failure', 'representation-only'] as const, `${at}.downgradeReason`); }
     if (row.specFirst !== undefined) {
         const where = `${at}.specFirst`, item = exactRecord(row.specFirst, where, ['status', 'results', 'representationOnly']);

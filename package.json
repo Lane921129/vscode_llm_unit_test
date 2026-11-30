@@ -209,6 +209,16 @@
           "default": "suspicious-first",
           "description": "%contributes.configuration.properties.llmUnitTest.oracleRouting.description%"
         },
+        "llmUnitTest.oracleMode": {
+          "type": "string",
+          "enum": ["teacher", "hybrid"],
+          "default": "teacher",
+          "enumDescriptions": [
+            "%contributes.configuration.properties.llmUnitTest.oracleMode.enumDescriptions.0%",
+            "%contributes.configuration.properties.llmUnitTest.oracleMode.enumDescriptions.1%"
+          ],
+          "description": "%contributes.configuration.properties.llmUnitTest.oracleMode.description%"
+        },
         "llmUnitTest.bugPatterns": {
           "type": "string",
           "enum": ["auto", "off"],

@@ -581,8 +581,39 @@ def evaluate_row_level_detection(target_dir: Path,
     replay_failures: list[dict[str, Any]] = []
     detected_mismatch = False
     detected_review = False
+    timeout_signal = False
 
     for row in table.get('rows', []):
+        if row.get('status') == 'capture-failed' and row.get('reason') == 'capture-timeout':
+            call = row.get('call') or {}
+            if 'args' in call and 'kwargs' in call:
+                req = {
+                    'version': 'case-capture-request-v1',
+                    'file': str(clean_source_file),
+                    'target': target,
+                    'importPaths': [str(clean_source_file.parent)],
+                    'dependencies': dependencies,
+                    'row': {
+                        'id': row.get('id', 'C1'),
+                        'args': call['args'],
+                        'kwargs': call['kwargs'],
+                        'mocks': row.get('mocks', []),
+                    }
+                }
+                try:
+                    proc = subprocess.run(
+                        [python, '-B', str(capture_script)],
+                        input=json.dumps(req),
+                        capture_output=True,
+                        text=True,
+                        timeout=15
+                    )
+                    rep = json.loads(proc.stdout) if proc.stdout.strip() else {}
+                    if rep.get('status') == 'captured':
+                        timeout_signal = True
+                except Exception:
+                    pass
+            continue
         oracle_status = row.get('oracleStatus')
         if oracle_status not in ('spec-mismatch', 'needs-review'):
             continue
@@ -653,7 +684,8 @@ def evaluate_row_level_detection(target_dir: Path,
         'detectedMismatchWithoutComments': any(r['oracleStatus'] == 'spec-mismatch' and not r['commentBased'] for r in caught_rows),
         'detectedNeedsReviewWithoutComments': any(not r['commentBased'] for r in caught_rows),
         'caughtRows': caught_rows,
-        'replayFailures': replay_failures
+        'replayFailures': replay_failures,
+        'timeoutSignal': timeout_signal
     }
 
 

@@ -5,7 +5,7 @@ import { createVerdictPostprocessor, countVerdictDowngrades } from './verdictPos
 import { pipelineException, PipelineException, safePipelineLines } from './pipelineException';
 import { runWithProcessTiming, processFailureTiming } from '../../utils/processTiming';
 import { REQUIREMENTS_COVERAGE_JSON, REQUIREMENTS_COVERAGE_MD, DESIGN_FINDINGS_MD } from './artifactNames';
-import { NonSuspiciousScan, readNonSuspiciousScan, readPairwiseBudget } from './caseTableSettings';
+import { NonSuspiciousScan, OracleMode, readPairwiseBudget, resolveOracleModeSettings } from './caseTableSettings';
 /**
  * v2 case-table pipeline entry (llmUnitTest.pipelineVersion = "v2-case-table").
  *
@@ -20,7 +20,7 @@ import { createAnalysisDirectory } from '../analysisOutput';
 import { pythonToolPath } from '../pythonTools';
 import { runSpawn } from '../../utils/processRunner';
 import { AnalysisStageError, classifyExecutionFailure, ExecutionFailureCategory } from '../../utils/executionFailureCategory';
-import { CASE_TABLE_VERSION, CaseRow, caseRowId, needsSetup, nextCaseRowIndex } from './caseTable';
+import { CASE_TABLE_VERSION, CaseRow, caseRowId, deriveExpectedSource, needsSetup, nextCaseRowIndex } from './caseTable';
 import { RejectedCaseLine } from './caseRowParser';
 import { applyCaseRowValidation, buildCaseRowValidationRequest } from './caseRowValidation';
 import { CaseTableFacts, readCaseTableFacts } from './caseTableFacts';
@@ -131,6 +131,10 @@ export interface CaseTablePipelineOptions {
     callChecks?: CallChecksSetting;
     /** PR #24: pure-AST static bug checks on target function (default 'auto'; 'off' disables). */
     staticChecks?: StaticChecksSetting;
+    /** PR #34: flow mode ('teacher' defaults specFirst=auto, bugPatterns=off, nonSuspiciousScan=off; 'hybrid' keeps legacy defaults). */
+    oracleMode?: OracleMode;
+    /** PR #34: optional per-row capture timeout override in milliseconds. */
+    captureTimeoutMs?: number;
     /** PR #23: specification-only comparison of source alternatives (requires a specification). */
     bugPatterns?: BugPatternsSetting;
     oracleRouting?: OracleRouting;
@@ -196,12 +200,25 @@ interface CaseTableExecutionState {
     startedAt?: number;
 }
 
+function annotateExpectedSources(rows: CaseRow[]): CaseRow[] {
+    return rows.map(row => {
+        const expectedSource = deriveExpectedSource(row);
+        return expectedSource ? { ...row, expectedSource } : row;
+    });
+}
+
 /** A v2 failure must leave the same terminal/provenance artifacts the batch verifies. */
 export async function runCaseTablePipeline(options: CaseTablePipelineOptions): Promise<CaseTablePipelineResult> {
     const directory = createAnalysisDirectory(options.outputPath || path.dirname(options.filePath), options.sessionDate,
         options.filePath, options.funcName, options.projectName, options.projectRoot, options.batchDirectory);
     const state: CaseTableExecutionState = { roleEvents: [], rows: [], modelRequests: 0, modelRequestsByStep: emptyModelRequestSteps(), specOracleUsed: false,
         startedAt: Date.now() };
+    const resolvedOracle = resolveOracleModeSettings({
+        oracleMode: options.oracleMode,
+        specFirst: options.specFirst,
+        bugPatterns: options.bugPatterns,
+        nonSuspiciousScan: options.nonSuspiciousScan
+    });
     try {
         options.onTargetDirectory?.(directory);
         return await runWithProcessTiming(event => {
@@ -220,6 +237,7 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
             : timing ? { reasonCode: timing.status === 'timeout' ? 'python-tool-timeout' : 'python-tool-failed', ...timing } : undefined;
         const reason = (diagnostic as { reasonCode?: unknown } | undefined)?.reasonCode;
         const reasonCode = typeof reason === 'string' ? reason : 'v2-pipeline-error';
+        state.rows = annotateExpectedSources(state.rows);
         const stage: RowStageResult = { terminal: 'failed', reasonCode, rows: state.rows,
             passingMethods: 0, setups: new Map() };
         const specMismatch = { specMismatchCount: state.rows.filter(row => row.oracleStatus === 'spec-mismatch').length,
@@ -228,6 +246,8 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
         writeCaseTable(directory, { version: CASE_TABLE_VERSION, target: options.funcName, rows: state.rows, testFocus: failureTestFocus });
         writeStageResult(directory, options.funcName, state.rows, stage, state.modelRequests, state.specOracleUsed, specMismatch, failureTestFocus, isRunnerDiagnostic(diagnostic) ? diagnostic : { exception },
             undefined, { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting),
+                oracleMode: resolvedOracle.oracleMode,
+                effectiveOracleSettings: { specFirst: resolvedOracle.specFirst, bugPatterns: resolvedOracle.bugPatterns, nonSuspiciousScan: resolvedOracle.nonSuspiciousScan },
                 ...(state.specFirst ? { specFirst: state.specFirst } : {}) },
             { roleEvents: state.roleEvents, startedAt: state.startedAt, knownSecrets: options.knownSecrets });
         fs.appendFileSync(path.join(directory, 'final_report.md'),
@@ -249,10 +269,17 @@ export async function runCaseTablePipeline(options: CaseTablePipelineOptions): P
 async function runCaseTableStages(options: CaseTablePipelineOptions, directory: string,
     state: CaseTableExecutionState): Promise<CaseTablePipelineResult> {
     const runTool = options.runPythonTool ?? ((script, args, input) => defaultRunPythonTool(options.pythonExecutable, script, args, input));
-    const specFirstSetting = readSpecFirst(options.specFirst), specFirstSamples = readSpecFirstSamples(options.specFirstSamples);
+    const resolvedOracle = resolveOracleModeSettings({
+        oracleMode: options.oracleMode,
+        specFirst: options.specFirst,
+        bugPatterns: options.bugPatterns,
+        nonSuspiciousScan: options.nonSuspiciousScan
+    });
+    const specFirstSetting = resolvedOracle.specFirst, specFirstSamples = readSpecFirstSamples(options.specFirstSamples);
     if (specFirstSetting === 'auto') { state.modelRequestsByStep['spec-first'] = 0; }
+    const bugPatternsSetting = resolvedOracle.bugPatterns;
     const pairwiseBudget = readPairwiseBudget(options.pairwiseBudget);
-    const nonSuspiciousScan = readNonSuspiciousScan(options.nonSuspiciousScan);
+    const nonSuspiciousScan = resolvedOracle.nonSuspiciousScan;
     const source = fs.readFileSync(options.filePath, 'utf8');
     const { entries: requirements, resolvedFiles: resolvedReqFiles } = readAllRequirementsFiles(options.requirementsFile, options.requirementsFiles, options.projectRoot);
     const userDecisions = readUserDecisions(options.projectRoot).decisions;
@@ -266,7 +293,7 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     const earlyStatic = routing === 'suspicious-first' && staticChecksSetting !== 'off'
         ? await runStaticBugChecks({ source, target: options.funcName, runTool }) : undefined;
     if (earlyStatic) { writeStaticFindingsArtifact(directory, options.funcName, earlyStatic); }
-    const preparedSource = routing === 'suspicious-first' && specOracleUsed && options.bugPatterns !== 'off' && options.runRows !== false
+    const preparedSource = routing === 'suspicious-first' && specOracleUsed && bugPatternsSetting !== 'off' && options.runRows !== false
         ? createPatternSource({ file: path.resolve(options.filePath), target: options.funcName, source,
             importPaths: [...new Set([path.dirname(path.resolve(options.filePath)), path.resolve(options.projectRoot)])],
             dependencies: facts.dependencies, runTool }, true) : undefined;
@@ -403,7 +430,8 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
     if (options.runRows !== false && validBeforeRows > 0) {
         const runtime = { python: options.pythonExecutable, sourceFile: path.resolve(options.filePath), target: options.funcName,
             importPaths: [...new Set([path.dirname(path.resolve(options.filePath)), path.resolve(options.projectRoot)])],
-            artifacts: path.join(directory, ROW_RUN_DIRECTORY), knownSecrets: options.knownSecrets };
+            artifacts: path.join(directory, ROW_RUN_DIRECTORY), knownSecrets: options.knownSecrets,
+            ...(options.captureTimeoutMs ? { captureTimeoutMs: options.captureTimeoutMs } : {}) };
         const needsDecider = legacySpecOracleUsed
             || (options.specOracle !== 'off' && (docstringRows.length > 0 || (variantRows.length > 0 && Boolean(spec.returns?.trim()))));
         specDecider = !options.decideExpected && needsDecider
@@ -418,15 +446,15 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
                 importPaths: runtime.importPaths, dependencies: facts.dependencies, runTool, ask, decideExpected,
                 ...(specFirst ? { specFirst, fallbackSpec: options.specOracle !== 'off' } : {}) };
             patternDecider = readOracleRouting(options.oracleRouting) === 'suspicious-first' && (options.specOracle !== 'off' || specFirst?.report.applied)
-                ? createSuspiciousDecider({ ...patternOptions, patterns: legacySpecOracleUsed && options.bugPatterns !== 'off',
+                ? createSuspiciousDecider({ ...patternOptions, patterns: legacySpecOracleUsed && bugPatternsSetting !== 'off',
                     preparedSource, pairwiseBudget, nonSuspiciousScan,
                     remainingLogicalRequests: () => {
                         const snapshot = currentTargetBudget()?.snapshot();
                         return snapshot ? snapshot.limits.logicalRequests - snapshot.used.logicalRequests : 128 - state.modelRequests;
                     },
                     compare: (specDecider ?? createSpecDecider({ spec, functionName: options.funcName, ask, python: options.pythonExecutable })).compare })
-                : (legacySpecOracleUsed && options.bugPatterns !== 'off') || specFirst?.report.applied
-                    ? createPatternDecider({ ...patternOptions, patterns: legacySpecOracleUsed && options.bugPatterns !== 'off' }) : undefined;
+                : (legacySpecOracleUsed && bugPatternsSetting !== 'off') || specFirst?.report.applied
+                    ? createPatternDecider({ ...patternOptions, patterns: legacySpecOracleUsed && bugPatternsSetting !== 'off' }) : undefined;
         }
         const qualityAnalystEnabled = typeof options.qualityAnalyst === 'boolean'
             ? options.qualityAnalyst
@@ -571,7 +599,10 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         options.log(`[v2] spec oracle ${specOracleUsed ? 'on' : 'off'}: ${specMismatch.specMismatchCount} spec mismatches, `
             + `${specMismatch.needsReviewCount} rows need manual review.`);
     }
+    finalRows = annotateExpectedSources(finalRows);
+    state.rows = finalRows;
     if (stage) {
+        stage.rows = finalRows;
         stage.qualityAssessment = writeCaseTableQuality(directory, options.filePath, options.funcName, stage,
             finalRows, options.caseTableReview !== 'off');
         if (stage.qualityAssessment?.fullyPassed) {
@@ -588,7 +619,10 @@ async function runCaseTableStages(options: CaseTablePipelineOptions, directory: 
         postResultCard(options, directory, finalRows, stage, specMismatch!.specMismatchCount);
         writeStageResult(directory, options.funcName, finalRows, stage, modelRequests, specOracleUsed, specMismatch!, testFocus, undefined,
             { spec: specDecider?.requestFailures ?? [], optional: [...optionalFailures, ...(patternDecider?.requestFailures ?? [])] },
-            { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting), ...(specFirst ? { specFirst: specFirst.report } : {}) },
+            { byStep: state.modelRequestsByStep, routing: readOracleRouting(options.oracleRouting),
+                oracleMode: resolvedOracle.oracleMode,
+                effectiveOracleSettings: { specFirst: resolvedOracle.specFirst, bugPatterns: resolvedOracle.bugPatterns, nonSuspiciousScan: resolvedOracle.nonSuspiciousScan },
+                ...(specFirst ? { specFirst: specFirst.report } : {}) },
             { roleEvents, startedAt: state.startedAt, knownSecrets: options.knownSecrets });
         writeBatchRecords(directory, options.filePath, options.funcName, roleEvents, { terminal: stage.terminal, reasonCode: stage.reasonCode,
             specMismatchCount: specMismatch!.specMismatchCount, qualityAssessment: stage.qualityAssessment, diagnostic: stage.mutation?.diagnostic, caseTableResult: {
@@ -736,7 +770,13 @@ function writeBatchRecords(directory: string, file: string, target: string,
 function writeStageResult(directory: string, target: string, rows: CaseRow[], stage: RowStageResult, modelRequests: number,
     specOracleUsed: boolean, specMismatch: SpecMismatchSummary, testFocus: TestFocus = 'full', diagnostic?: unknown,
     failures: { spec: OptionalModelFailureRecord[]; optional: OptionalModelFailureRecord[] } = { spec: [], optional: [] },
-    requests: { byStep: ModelRequestsByStep; routing: OracleRouting; specFirst?: SpecFirstReport } = { byStep: emptyModelRequestSteps(), routing: 'suspicious-first' },
+    requests: {
+        byStep: ModelRequestsByStep;
+        routing: OracleRouting;
+        oracleMode?: OracleMode;
+        effectiveOracleSettings?: { specFirst: SpecFirstSetting; bugPatterns: BugPatternsSetting; nonSuspiciousScan: NonSuspiciousScan };
+        specFirst?: SpecFirstReport;
+    } = { byStep: emptyModelRequestSteps(), routing: 'suspicious-first' },
     readable: { roleEvents?: CaseTableExecutionState['roleEvents']; startedAt?: number; knownSecrets?: readonly string[] } = {}): void {
     const specFailures = summarizeOptionalModelFailures(failures.spec);
     const optionalFailures = summarizeOptionalModelFailures(failures.optional);
@@ -765,6 +805,8 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             requestFailures: { count: specFailures.count, reasonCodes: specFailures.reasonCodes, rowIds: specFailures.rows.map(item => item.rowId) } },
         optionalModelFailures: optionalFailures,
         modelRequests, modelRequestsByStep: { ...requests.byStep }, oracleRouting: requests.routing,
+        ...(requests.oracleMode ? { oracleMode: requests.oracleMode } : {}),
+        ...(requests.effectiveOracleSettings ? { effectiveOracleSettings: requests.effectiveOracleSettings } : {}),
         downgrades: countVerdictDowngrades(rows),
         ...(requests.specFirst ? { specFirst: requests.specFirst } : {})
     };
@@ -776,7 +818,7 @@ function writeStageResult(directory: string, target: string, rows: CaseRow[], st
             coveragePercent: stage.coverage?.available ? stage.coverage.linePercent : null, mutationScore: stage.mutation?.score ?? null,
             mutationNotApplicable: stage.mutation?.scoring?.reasonCode === 'no-scorable-mutants',
             timing: { ...timing, ...(readable.startedAt ? { totalMs: Date.now() - readable.startedAt } : {}) },
-            requestsByStep: { ...requests.byStep }, modelRequests }),
+            requestsByStep: { ...requests.byStep }, modelRequests, oracleMode: requests.oracleMode }),
         '## 量測紀錄（原始欄位）', '',
         `- Terminal: **${stage.terminal}** (${stage.reasonCode})`,
         `- Oracle routing: ${requests.routing}; model requests: ${modelRequests}`,
