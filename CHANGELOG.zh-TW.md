@@ -2,6 +2,11 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-30 PR #29b（規格先行的兩個修正）
+- `src/roles/specReference.ts`（`parseSpecReference`）：規則缺少 `quote` 但 `text` 為非空字串時，以完全相同的 `basisSource(text, spec, true)` 逐字核對；通過則採 `text` 為 `quote` 並標記 `quoteFromText: true`，未通過照舊記 `invalid-rule`。不改提示詞與其餘驗證規則。
+- `src/pipeline/caseTable/specFirstSettings.ts` 與 `specFirst.ts`：目標函式依賴全部屬於白名單（`io.StringIO`、`sys.stdin`/`sys.stdout`、`contextlib.redirect_stdout`/`redirect_stderr`、`input`、`print`）且測試列不需要 mock 時，不再以 `has-dependencies` 跳過規格先行；白名單外依賴照舊跳過，沙盒 9 模組限制不變。
+- 離線重算 `sf15` 54 份樣本：有效樣本 `24/54 -> 49/54`，`validSamples >= 2` 題數由 `8/18 -> 18/18`，且 ConDefects 4 題全數可套用規格先行；詳見 `docs/PR29b_結報_2026_11_30.md`。
+
 ## PR #29 最終驗證與入口清單補修
 
 - 完整Node2142案原始結果2100 pass／40 fail／2 skip；兩個新增失敗是Python清單73→74檔的固定斷言未同步，已保留原49檔順序hash及完整性檢查、補上新模組並重跑該檔16/16。產品未再變動，結算未解決38案全部同基線，新增未解決失敗0；沒有改寫原始full結果或再跑第二輪全套。

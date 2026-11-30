@@ -54,3 +54,35 @@ test('independent reference samples use 0.7 then 0.6, same blind request, and do
     assert.equal(modelRequestStep('spec-reference'), 'spec-first');
     assert.equal('spec-first' in emptyModelRequestSteps(), false, 'off-mode counters preserve old golden shape');
 });
+
+test('PR #29b: missing quote falls back to verbatim text check with quoteFromText=true; non-verbatim text stays invalid-rule', () => {
+    // 1. Only text, verbatim in spec -> valid, quoteFromText: true
+    const textOnlyValid = parseSpecReference(JSON.stringify({
+        code: 'def reference(x):\n    return x\n',
+        rules: [{ id: 'R1', text: spec.docstring }]
+    }), spec);
+    assert.equal(textOnlyValid.reason, undefined);
+    assert.equal(textOnlyValid.rules.length, 1);
+    assert.equal(textOnlyValid.rules[0].quote, spec.docstring);
+    assert.equal(textOnlyValid.rules[0].quoteFromText, true);
+    assert.equal(textOnlyValid.rules[0].basisSource, 'docstring');
+
+    // 2. Only text, NOT in spec -> dropped as invalid-rule
+    const textOnlyInvalid = parseSpecReference(JSON.stringify({
+        code: 'def reference(x):\n    return x\n',
+        rules: [{ id: 'R1', text: 'Multiply input by two.' }]
+    }), spec);
+    assert.equal(textOnlyInvalid.reason, 'no-valid-rules');
+    assert.equal(textOnlyInvalid.rules.length, 0);
+    assert.equal(textOnlyInvalid.droppedRules.length, 1);
+    assert.equal(textOnlyInvalid.droppedRules[0].reason, 'invalid-rule');
+
+    // 3. Both text and quote -> identical to legacy behavior (no quoteFromText)
+    const both = parseSpecReference(JSON.stringify({
+        code: 'def reference(x):\n    return x\n',
+        rules: [{ id: 'R1', text: 'same value', quote: spec.docstring }]
+    }), spec);
+    assert.equal(both.rules.length, 1);
+    assert.equal(both.rules[0].quoteFromText, undefined);
+    assert.equal(both.rules[0].quote, spec.docstring);
+});

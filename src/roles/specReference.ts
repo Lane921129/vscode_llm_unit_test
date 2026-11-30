@@ -8,7 +8,7 @@ export interface SpecReferenceInput {
     defaults: { name: string; value: string | null }[];
     specification: Pick<SpecSources, 'docstring' | 'comments' | 'requirements'>;
 }
-export interface ReferenceRule { id: string; text: string; quote: string; basisSource: BasisSource }
+export interface ReferenceRule { id: string; text: string; quote: string; basisSource: BasisSource; quoteFromText?: boolean }
 export interface DroppedReferenceRule {
     id: string | null; reason: 'invalid-rule' | 'quote-not-in-spec' | 'duplicate-id' | 'sensitive-rule';
     quote?: string; text?: string;
@@ -67,18 +67,33 @@ export function parseSpecReference(response: string, spec: SpecSources, knownSec
     for (const raw of entry.rules) {
         const rule = raw as Record<string, unknown> | null;
         const id = typeof rule?.id === 'string' ? rule.id : null;
-        if (!id || !/^R[1-9]\d*$/.test(id) || typeof rule?.text !== 'string' || !rule.text.trim() || rule.text.length > 2000
-            || typeof rule.quote !== 'string' || rule.quote.length > 2000) {
+        if (!id || !/^R[1-9]\d*$/.test(id) || typeof rule?.text !== 'string' || !rule.text.trim() || rule.text.length > 2000) {
             drop(id, 'invalid-rule', rule); continue;
+        }
+        const hasQuote = typeof rule.quote === 'string';
+        if (hasQuote && (rule.quote as string).length > 2000) {
+            drop(id, 'invalid-rule', rule); continue;
+        }
+        if (!hasQuote) {
+            const textSource = basisSource(rule.text, spec, true);
+            if (!textSource) { drop(id, 'invalid-rule', rule); continue; }
+            if (seen.has(id)) { drop(id, 'duplicate-id', rule); continue; }
+            seen.add(id);
+            if (privateReferenceText(rule.text, knownSecrets) !== rule.text) {
+                drop(id, 'sensitive-rule', rule); continue;
+            }
+            rules.push({ id, text: rule.text, quote: rule.text, basisSource: textSource, quoteFromText: true });
+            continue;
         }
         if (seen.has(id)) { drop(id, 'duplicate-id', rule); continue; }
         seen.add(id);
-        const source = basisSource(rule.quote, spec, true);
+        const quote = rule.quote as string;
+        const source = basisSource(quote, spec, true);
         if (!source) { drop(id, 'quote-not-in-spec', rule); continue; }
-        if (privateReferenceText(rule.quote, knownSecrets) !== rule.quote || privateReferenceText(rule.text, knownSecrets) !== rule.text) {
+        if (privateReferenceText(quote, knownSecrets) !== quote || privateReferenceText(rule.text, knownSecrets) !== rule.text) {
             drop(id, 'sensitive-rule', rule); continue;
         }
-        rules.push({ id, text: rule.text, quote: rule.quote, basisSource: source });
+        rules.push({ id, text: rule.text, quote, basisSource: source });
     }
     return { code: entry.code, rules, droppedRules, ...(!rules.length ? { reason: 'no-valid-rules' } : {}) };
 }

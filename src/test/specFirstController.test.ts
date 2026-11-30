@@ -128,3 +128,51 @@ for (const [name, source, target, reason] of [
         else { assert.equal(JSON.parse(fs.readFileSync(reportFile, 'utf8')).skippedReason, reason); assert.equal(result.modelRequestsByStep['spec-first'], 0); }
     });
 }
+
+test('PR #29b: ConDefects-style stdio wrapper applies spec-first while real dependency still skips', async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'reference-condef-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    const filePath = path.join(directory, 'stdio_wrapper.py');
+    fs.writeFileSync(filePath, [
+        'import contextlib',
+        'import io',
+        'import sys',
+        '',
+        'def solve(input_text: str) -> str:',
+        '    """Read one integer N from stdin and print N * 2 followed by a newline."""',
+        '    old_stdin = sys.stdin',
+        '    sys.stdin = io.StringIO(input_text)',
+        '    buf = io.StringIO()',
+        '    try:',
+        '        with contextlib.redirect_stdout(buf):',
+        '            n = int(input().strip())',
+        '            print(n * 2)',
+        '    finally:',
+        '        sys.stdin = old_stdin',
+        '    return buf.getvalue()',
+        ''
+    ].join('\n'), 'utf8');
+    const root = path.resolve(__dirname, '../..'), python = resolvePythonExecutable(undefined, root);
+    const refReply = JSON.stringify({
+        rules: [{ id: 'R1', text: 'Read one integer N from stdin and print N * 2 followed by a newline.' }],
+        code: 'def reference(input_text):\n    return str(int(input_text.strip()) * 2) + "\\n"\n'
+    });
+    const result = await runCaseTablePipeline({
+        filePath, funcName: 'solve', projectRoot: directory,
+        outputPath: path.join(directory, 'out'), sessionDate: 'condef', pythonExecutable: python,
+        specOracle: 'auto', specFirst: 'auto', specFirstSamples: 2,
+        bugPatterns: 'off', staticChecks: 'off', edgeVariants: 'off', extendedVariants: 'off',
+        callChecks: 'off', caseTableReview: 'off', qualityAnalyst: 'off', specDrafts: 'off', confirmationQueue: 'off',
+        log: () => undefined,
+        requestModel: async (_system, _user, request) => {
+            if (request?.role === 'spec-reference') { return refReply; }
+            return '{"scenario":"positive integer","category":"normal","args":"(\'5\\\\n\',)","kwargs":"{}","mocks":"","requirement":""}';
+        }
+    });
+    const sfReport = JSON.parse(fs.readFileSync(path.join(result.directory, 'spec_first.json'), 'utf8'));
+    assert.equal(sfReport.applied, true);
+    assert.equal(sfReport.skippedReason, null);
+    assert.equal(sfReport.validSamples, 2);
+    assert.equal(sfReport.rules[0].quoteFromText, true);
+    assert.equal(sfReport.matched, 1);
+});
