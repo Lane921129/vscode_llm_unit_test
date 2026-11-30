@@ -7,6 +7,8 @@
 
 ## 0. 固定資訊
 
+**PR31 Windows 完整比對（2026-11-30，Codex）**：受測 `0eed21d`；完整 Node 2170（2130 pass／38 fail／2 skip）對 PR30 2161，Python 1083（1075 pass／2 Git error／6 skip）對同數，失敗逐案完全相同，新增均 0；Git 兩案另補跑 2/2。v1 5 份、v2 11 份 golden 全過且零差異，型別／lint／compile／Webview／快速驗證／正式建置通過。原失敗與不完整診斷紀錄保留，不稱全套通過。逐案證據見 PR31 結報第 7 節與 docs/validation/PR31_Windows_full_verification_2026_11_30.json；完成本機文件提交後依優先順序 31→33→32，不合併主線、不 push。
+
 **PR31 Windows 補修與重新驗證（2026-11-30，Codex）**：原生 Python 1083 案／同 PR30 的 2 Git error／6 skip，新增失敗 0，Git 兩案另補跑 2/2；前兩輪非完整程序紀錄保留、不算通過。新增報告 email 遮蔽的長字串效能問題已重現，改為不反覆回掃；509 案維持舊規則，12 萬字元超過 5 秒→約 0.1 秒，相關 Node 12/12、lint 通過。首輪 PR31 Windows 腳本在 full 前保存並停止，v1 golden 11 標記通過、v2 未完成；修補後重新跑，不推定 full 已通過。仍只修改報告與驗證紀錄，不改提示詞、判定或突變算子；不合併主線、不 push。結報第 6 節、PR31 Windows redaction performance JSON 有證據。
 
 **PR30 Windows 已驗證（2026-11-30，Codex）**：bc0014e 核准政策快照 14 處，ad35599 補齊舊品質判定 fixture（保留原 10 案斷言，另加 4 案，相關 15/15）。修正後完整 Node 2161／38 fail／2 skip，主線 92ea9cf 2142／同 38 fail／2 skip，逐案新增失敗 0；Python 1083 對 1070，同 2 個 Git 環境 error／6 skip，新增失敗 0，兩個 Git 案例各補跑 2/2。v1 5 份只差核准政策 14 處，v2 11 份零差異；型別／lint／Webview／正式建置／歷史密鑰掃描通過，1105 個受測檔案前後雜湊相同。首輪 48 fail 原始紀錄保留，不宣稱全套通過。完整逐案清單及雜湊見 docs/validation/PR30_Windows_full_verification_2026_11_30.json，結報第 9 節。主線乾淨、仍為 92ea9cf；不合併主線、不 push。接續 PR31 Windows 驗證，再依優先順序 31→33→32。AOCI 禁寫待監督對齊。
@@ -190,7 +192,7 @@ PR #11／#9／#14 的既有成果仍各在 `87c18ea`／`e90c1e5`／`9b65391`，�
 | 25 | 可疑列優先判定與共享二選一預算 | 實作及驗證完成，可送驗收；既有失敗保留，新增回歸 0。僅本機提交，未合併／push | `pr/25-suspicious-first`（基底 `dab047d`） | 2026-11-26 Codex |
 | 20 | 結果資料夾流水號、舊結果相容讀取 | 完成，Windows 指定回歸通過，待使用者驗收；未合併／push | `pr/20-readable-folders`（基底 6961ceb） | 2026-11-19 Codex |
 | 30 | 突變計分 mutation-score-v2、v1 品質政策 v2、離線重算、超過 64 檔分組規劃 | Windows 完整 Node 2161／Python 1083，相對 92ea9cf 逐案新增失敗 0；原 38 Node fail、2 Python Git error 保留；golden 只差核准政策 14 處，v2 零差異；待使用者驗收，不合併、不 push | `pr/30-mutation-scoring`（補修 bc0014e、ad35599，結報本分支 HEAD） | 2026-11-30 Codex |
-| 31 | 報告重寫（報告.md、batch_summary v2、final_report 結論先行） | 實作完成；VM 非正式驗證通過，待 Windows 驗證；未合併、未 push | `pr/31-readable-reports`（基底 pr/30 0eeb7b4，worktree `D:\read\專題\test\pr31-readable-reports`） | 2026-11-30 Claude Code |
+| 31 | 報告重寫（報告.md、batch_summary v2、final_report 結論先行） | Windows Node 2170／Python 1083，相對 PR30 逐案新增失敗 0；golden v1 5／v2 11 份零差異，既有 38 Node fail 與 2 Python Git error 保留；待使用者驗收，未合併、未 push | `pr/31-readable-reports`（原基底 0eeb7b4，已整合 PR30 Windows 補修；結報以本分支 HEAD 為準） | 2026-11-30 Codex |
 
 評估集以架構文件 6.1 節為準：BMI、add、markupsafe、validators、learn-python、bottle、車輛管理主程式（排除副本與 `old backup/`）。
 
@@ -1372,6 +1374,8 @@ PROJECT_RULES／CHANGELOG 頂端仍是舊兩模式文字，第 4.5 步尚未執�
 
 ## 4. AOCI 待辦（由具工具能力的 agent 處理）
 
+- 2026-11-30（Codex／PR31 Windows）：明確禁寫 `.aoci/`、`.codex/` 持續有效，未執行會更新資產的 overview／maintain。除原報告重寫外，穩定差異包含 artifactSafety.ts、readableReport.ts、readableBatchReport.ts、batchJournal.ts、orchestrator.ts、runCaseTablePipeline.ts 的報告遮蔽／備援及相應回歸；待監督解除禁寫後一併對齊。未索引的 CodeGraph worktree 沒有 init 或刪除動作。
+
 - 2026-11-30（Codex／PR30 Windows）：使用者明確禁止修改 `.aoci/`、`.codex/`，因此未呼叫可能寫入認知資產的 overview／maintain，未建立或宣稱正式 AOCI 全索引認知。Windows 補修只更動品質判定測試、核准快照及交接證據；連同原 mutation-score-v2／64 檔分組變更待監督解除禁寫後統一對齊。CodeGraph 工作樹未索引，未 init、未刪索引。
 
 - 2026-11-30（Claude Code／PR #31）：無 AOCI MCP；穩定後依 `git diff 0eeb7b4..pr/31-readable-reports --name-only` 維護（新增 readableReport.ts、readableBatchReport.ts）。未修改 `.codex/`／`.aoci/`。
@@ -1500,6 +1504,8 @@ Windows `npm run test:python`：973 項、1 failure、4 skipped，exit 1。唯�
 ---
 
 ## 6. 工作階段紀錄（最新的放最上面）
+
+- 2026-11-30（Codex／PR31 Windows）：原生完整 Node 2170／38 fail／2 skip、Python 1083／2 Git error／6 skip，相對本次已完成的 PR30 原生基底逐案新增失敗 0；16 份 golden 零差異，快檢與正式建置通過。PR30 基底重用有 1105 檔相同來源及原始 log 雜湊證明；路徑引號錯誤造成的不完整重跑另存，不計入驗證。新增報告補修與完整證據見 PR31 結報第 6～7 節。主線保持 92ea9cf，不合併、不 push；接續 PR33，再視時間做 PR32。
 
 - 2026-11-30（Codex／PR30，Windows 原生）：執行指定驗證腳本及主線新基底。v1 full 8／stub 6 處恰為核准政策欄位，保存 bc0014e；首輪 Node 2157／48 fail，其中 10 案因 fixture 缺完整計數，保留原斷言補修 ad35599，相關 15/15。再跑完整 2161／38 fail／2 skip，與主線 2142／同 38 fail／2 skip 逐案相同；Python 1083 對 1070 同 2 Git error／6 skip，新增失敗 0，Git 兩案各補跑 2/2。v2 11/11 零差異；型別、lint、Webview、建置、歷史密鑰掃描通過。受測 1105 檔前後雜湊一致，首輪及所有失敗日誌保留；詳細清單與日誌摘要在 PR30 Windows validation JSON。不合併主線、不 push、不改提示詞／突變算子／計畫文件／.aoci／.codex。
 
