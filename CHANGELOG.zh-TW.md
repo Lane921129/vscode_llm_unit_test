@@ -2,6 +2,13 @@
 
 本檔記錄每個已完成、已驗證並提交的專案改動；不記錄 API Key、Token 或其他密鑰。
 
+## 2026-11-30 PR #34 回到老師的流程（規格先行為預設）＋單列逾時
+- 新增 `llmUnitTest.oracleMode`（預設 `"teacher"`，另有 `"hybrid"`；個別設定優先覆寫），寫入 `v2_result.json` 與報告結論段；`run_overnight_v2.js` 維持不變。
+- 每列補上 `expectedSource`（`spec-reference`／`docstring-example`／`pairwise`／`observed`），`final_report.md` 與 `報告.md` 顯示中文來源與規格先行不適用清單。
+- 修正 `case_table_facts.py` 遞迴自我呼叫不再誤判為外部依賴（`sf15` 離線檢查 15/15 全部適用規格先行，含 `qb_gcd`、`qb_kth`）。
+- 補上單列逾時隔離（`capture-timeout`，含合併執行逾時退回單列隔離、進入 `confirmation_queue.json` `timeout` 項目、`eval_seeded_bugs.py` `timeoutSignal` 參考欄位不計入列層偵測）。
+- 新增 `bmi-teacher-mode.json` 與 `row-timeout.json` 兩份 golden，既有 golden 零差異；`compile`、`test:webview`、`test:fast`（Node 850/850、Python 56/56）、唯讀 `test:golden`、完整 `test:python`（1085 案＋密鑰掃描）通過，不合併、不 push。詳 `docs/PR34_結報_2026_11_30.md`。
+
 ## 2026-11-30 PR33 Windows 完整驗證
 - Node 2177、Python 1083，逐案對 PR31 新增失敗均 0；保留既有 38 Node fail／2 Git error，Git 另補測 2/2。
 - 17 份 golden 全過，既有 16 份零差異；補拒絕報告精確欄位斷言後整套重跑，快檢／建置／掃描通過，不合併、不 push。

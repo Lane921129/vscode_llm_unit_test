@@ -4,8 +4,40 @@
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { CaseOutcome, CaseRow, needsSetup } from './caseTable';
+import { CaseOutcome, CaseRow, deriveExpectedSource, needsSetup, RowExpectedSource } from './caseTable';
+import { OracleMode } from './caseTableSettings';
 import { redactReportText } from '../artifactSafety';
+
+export function oracleModeLabel(mode: OracleMode): string {
+    return mode === 'teacher'
+        ? '老師版（預期輸出由看不到程式碼的 LLM 依規格算出）'
+        : '混合版（可疑列分流＋候選修正差分）';
+}
+
+export const EXPECTED_SOURCE_LABELS: Record<RowExpectedSource, string> = {
+    'spec-reference': '規格（參考實作）',
+    'docstring-example': '規格（docstring 範例）',
+    'pairwise': '規格（二選一裁判）',
+    'observed': '實際結果（未經規格確認）'
+};
+
+export const SPEC_FIRST_SKIP_LABELS: Record<string, string> = {
+    'no-spec': '沒有規格',
+    'has-dependencies': '需要 mock／外部依賴',
+    'instance-method': '實例方法',
+    'async-function': 'async 函式',
+    'no-valid-samples': '沒有有效的參考實作',
+    'no-valid-rules': '沒有有效的規格規則'
+};
+
+/** Plain Chinese for the expected-value source of a row (PR #34 expectedSource first). */
+export function expectedSourceLabel(row: Pick<CaseRow, 'origin' | 'status' | 'expectedSource' | 'oracleStatus' | 'oracleSource' | 'specFirst' | 'expected'>): string {
+    const src = row.expectedSource ?? deriveExpectedSource(row);
+    if (src) {
+        return EXPECTED_SOURCE_LABELS[src];
+    }
+    return oracleLabel(row);
+}
 
 /** Plain Chinese for the expected-value source of a row. */
 export function oracleLabel(row: Pick<CaseRow, 'oracleStatus' | 'oracleSource'>): string {
@@ -153,6 +185,7 @@ export interface ReadableHeadInput {
     timing: ReadableTiming;
     requestsByStep: Record<string, number>;
     modelRequests: number;
+    oracleMode?: OracleMode;
 }
 
 /** 結論 (one to three sentences), 測資, 時間與請求數. */
@@ -160,6 +193,7 @@ export function renderReadableHead(input: ReadableHeadInput): string[] {
     const passed = input.rows.filter(row => row.status === 'test-passed').length;
     const mismatches = input.rows.filter(row => row.oracleStatus === 'spec-mismatch');
     const review = input.rows.filter(row => row.oracleStatus === 'needs-review' || row.oracleStatus === 'prediction-unstable');
+    const timeouts = input.rows.filter(row => row.status === 'capture-failed' && row.reason === 'capture-timeout');
     const delivered = input.terminal === 'usable' || input.terminal === 'quality-passed';
     const coverage = percent(input.coveragePercent);
     const mutation = input.mutationNotApplicable ? '突變測試不適用（沒有可計分的突變體）' : percent(input.mutationScore) ? `突變分數 ${percent(input.mutationScore)}` : '突變分數未量到';
@@ -174,14 +208,17 @@ export function renderReadableHead(input: ReadableHeadInput): string[] {
         sentences.push('沒有發現與規格不符的結果。');
     }
     if (review.length) { sentences.push(`另有 ${review.length} 列待確認。`); }
+    if (timeouts.length) { sentences.push(`另有 ${timeouts.length} 列執行逾時（已排除於正式測試）。`); }
     const steps = Object.entries(input.requestsByStep).filter(([, count]) => count > 0);
     return [
         `# ${input.target} 測試報告`, '',
-        '## 結論', '', sentences.join(''), '',
+        '## 結論', '',
+        ...(input.oracleMode ? [`流程：${oracleModeLabel(input.oracleMode)}。`, ''] : []),
+        sentences.join(''), '',
         '## 測資', '',
         '| 列 | 情境 | 輸入 | 預期結果 | 預期的來源 | 結果 |', '| --- | --- | --- | --- | --- | --- |',
         ...input.rows.map(row => `| ${row.id} | ${cell(row.scenario)} | ${code(callText(input.target, row))} | `
-            + `${row.expected ? code(outcomeText(row.expected)) : row.actual ? code(outcomeText(row.actual)) : '—'} | ${oracleLabel(row)} | ${cell(rowStatusLabel(row))} |`),
+            + `${row.expected ? code(outcomeText(row.expected)) : row.actual ? code(outcomeText(row.actual)) : '—'} | ${expectedSourceLabel(row)} | ${cell(rowStatusLabel(row))} |`),
         '',
         '## 時間與請求數', '',
         `- 模型時間 ${seconds(input.timing.modelMs)}；程式執行時間 ${seconds(input.timing.toolMs)}`

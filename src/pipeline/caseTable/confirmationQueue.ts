@@ -18,7 +18,7 @@ export const CONFIRMATION_QUEUE_VERSION = 'confirmation-queue-v1';
 export const CONFIRMATION_QUEUE_FILE = 'confirmation_queue.json';
 export type ConfirmationQueueSetting = 'auto' | 'off';
 
-export type ConfirmationItemType = 'mismatch' | 'needs-review' | 'draft';
+export type ConfirmationItemType = 'mismatch' | 'needs-review' | 'draft' | 'timeout';
 export type ConfirmationItemStatus = 'open' | 'answered' | 'skipped';
 
 export interface SuggestedFixInfo {
@@ -47,6 +47,8 @@ export interface ConfirmationQueueItem {
     suggestedFix?: SuggestedFixInfo | null;
     equivalentCandidates?: EquivalentCandidate[];
     referenceResults?: ReferenceOutcome[];
+    timeoutMs?: number;
+    elapsedMs?: number;
     draftText?: string;
     answer?: {
         action: string;
@@ -154,6 +156,22 @@ export function buildTargetConfirmationItems(options: {
                 oracleSource: row.oracleSource ?? 'spec-oracle',
                 bases,
                 reason: row.oracleSource ?? row.reason ?? 'needs-review'
+            });
+        } else if (row.status === 'capture-failed' && row.reason === 'capture-timeout') {
+            const callKey = canonicalCallKey(row.call);
+            items.push({
+                id: stableConfirmationId(targetKey, 'timeout', `${row.id}::${callKey}`),
+                type: 'timeout',
+                status: 'open',
+                targetFile,
+                funcName,
+                targetDirectory,
+                rowId: row.id,
+                call: row.call,
+                callDisplay: formatCallDisplay(row.call),
+                reason: '這個輸入在時限內跑不完',
+                ...(row.timeoutMs !== undefined ? { timeoutMs: row.timeoutMs } : {}),
+                ...(row.elapsedMs !== undefined ? { elapsedMs: row.elapsedMs } : {})
             });
         }
     }

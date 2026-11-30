@@ -13,7 +13,7 @@ import { CaseRow, needsSetup, nextCaseRowIndex, transitionCaseRow } from './case
 import { CaseTableFacts } from './caseTableFacts';
 import { TestFocus } from '../testFocus';
 import { buildCaseTableTestFile, buildRowTestMethod, RowExpectation, RowTestContext, rowTestMethodName } from './rowToTest';
-import { captureRow, captureSurvivorRow, CaptureReport, CoverageMeasurement, fixPreservesContract, measureCoverage, measureMutation, MutationMeasurement, RowRuntime, runTestFile, validateRowSetup, ArgumentMutationRecord, MockCallRecord, RepeatCallRecord } from './rowExecution';
+import { captureRow, captureSurvivorRow, CaptureReport, CoverageMeasurement, fixPreservesContract, isRowRunnerTimeout, measureCoverage, measureMutation, MutationMeasurement, RowRuntime, runTestFile, validateRowSetup, ArgumentMutationRecord, MockCallRecord, RepeatCallRecord } from './rowExecution';
 import { CallChecksSetting } from './caseVariants';
 import { findUserDecision, UserDecisionEntry } from './userDecisions';
 import { getRowSetupPrompt, parseRowSetupResponse, RowSetupPromptInput } from '../../roles/unittestWriter';
@@ -191,7 +191,14 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
             : { id: row.id, args: row.call.args, kwargs: row.call.kwargs, ...(setup ? { setup } : {}), mocks: row.mocks },
             facts.dependencies, { callChecks: callChecksEnabled });
         if (capture.status !== 'captured' || !capture.actual) {
-            rows[index] = transitionCaseRow(row, 'capture-failed', capture.reason || 'capture-failed');
+            rows[index] = {
+                ...transitionCaseRow(row, 'capture-failed', capture.reason || 'capture-failed'),
+                ...(capture.timeoutMs !== undefined ? { timeoutMs: capture.timeoutMs } : {}),
+                ...(capture.elapsedMs !== undefined ? { elapsedMs: capture.elapsedMs } : {})
+            };
+            if (capture.reason === 'capture-timeout') {
+                options.log(`[v2] ${row.id}: capture timed out after ${capture.elapsedMs ?? capture.timeoutMs ?? 0}ms; isolating row and continuing.`);
+            }
             return;
         }
         return { row: { ...transitionCaseRow(row, 'captured'), ...(capture.materialized ? { materialized: capture.materialized } : {}) },
@@ -297,9 +304,46 @@ export async function runRowStage(options: RowStageOptions): Promise<RowStageRes
         }
     }
     if (!passing.size) { return { rows, terminal: 'failed', reasonCode: 'no-passing-row-tests', passingMethods: 0, setups, ...(callChecksEnabled ? { callChecks: callCheckRecords } : {}) }; }
-    const merged = buildCaseTableTestFile(context, rows.filter(row => passing.has(row.id)).map(row => passing.get(row.id)!));
+    let merged = buildCaseTableTestFile(context, rows.filter(row => passing.has(row.id)).map(row => passing.get(row.id)!));
     const mergedModuleName = mergedTestModule(suffix);
-    const mergedRun = await runTestFile(runtime, mergedModuleName, merged);
+    let mergedRun: Awaited<ReturnType<typeof runTestFile>>;
+    try {
+        mergedRun = await runTestFile(runtime, mergedModuleName, merged);
+    } catch (error) {
+        if (!isRowRunnerTimeout(error)) { throw error; }
+        options.log(`[v2] Merged test file timed out; falling back to per-row isolation.`);
+        for (let idx = 0; idx < rows.length; idx++) {
+            const r = rows[idx];
+            const methodCode = passing.get(r.id);
+            if (!methodCode) { continue; }
+            const isoStarted = Date.now();
+            try {
+                const isoRun = await runTestFile(runtime, rowTestModule(r.id, 99, `${suffix}_iso`), buildCaseTableTestFile(context, [methodCode]), false, r.id);
+                if (!(isoRun.passed && isoRun.targetObserved)) {
+                    passing.delete(r.id);
+                    const { testMethod: _m, ...rest } = r;
+                    rows[idx] = { ...rest, status: 'test-failed', reason: isoRun.passed ? 'target-not-called' : 'test-failed' };
+                }
+            } catch (rowError) {
+                if (!isRowRunnerTimeout(rowError)) { throw rowError; }
+                passing.delete(r.id);
+                const { testMethod: _m, ...rest } = r;
+                rows[idx] = {
+                    ...rest,
+                    status: 'capture-failed',
+                    reason: 'capture-timeout',
+                    timeoutMs: rowError.diagnostic.timeoutMs ?? runtime.captureTimeoutMs ?? 30000,
+                    elapsedMs: Math.max(0, Date.now() - isoStarted)
+                };
+                options.log(`[v2] ${r.id}: timed out during merged-run isolation; excluded from formal tests.`);
+            }
+        }
+        if (!passing.size) {
+            return { rows, terminal: 'failed', reasonCode: 'no-passing-row-tests', passingMethods: 0, setups, ...(callChecksEnabled ? { callChecks: callCheckRecords } : {}) };
+        }
+        merged = buildCaseTableTestFile(context, rows.filter(row => passing.has(row.id)).map(row => passing.get(row.id)!));
+        mergedRun = await runTestFile(runtime, mergedTestModule(`${suffix}_retry`), merged);
+    }
     if (!(mergedRun.passed && mergedRun.targetObserved)) {
         return { rows, terminal: 'failed', reasonCode: 'merged-test-failed', testFile: mergedRun.testFile, passingMethods: passing.size, setups, ...(callChecksEnabled ? { callChecks: callCheckRecords } : {}) };
     }

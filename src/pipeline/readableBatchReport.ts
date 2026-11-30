@@ -4,9 +4,10 @@
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { CaseRow } from './caseTable/caseTable';
-import { callText, cell, code, DOWNGRADE_TEXT, FAILURE_REASONS, failureText, outcomeText, percent, readTiming,
-    renderGlossary, seconds } from './caseTable/readableReport';
+import { CaseRow, deriveExpectedSource, RowExpectedSource } from './caseTable/caseTable';
+import { OracleMode } from './caseTable/caseTableSettings';
+import { callText, cell, code, DOWNGRADE_TEXT, EXPECTED_SOURCE_LABELS, FAILURE_REASONS, failureText, oracleModeLabel, outcomeText, percent, readTiming,
+    renderGlossary, seconds, SPEC_FIRST_SKIP_LABELS } from './caseTable/readableReport';
 import { classifyOutcomeTier } from './resultPresentation';
 import type { TargetReportSummary } from './targetReport';
 import { redactReportText } from './artifactSafety';
@@ -27,6 +28,13 @@ interface TargetFacts {
     delivered: boolean; terminal: string; reasonCode: string | null;
     tests: number | null; coverage: number | null; mutation: number | null; mutationNotApplicable: boolean;
     bugs: BugItem[]; review: ReviewItem[]; requests: number | null; modelMs: number; toolMs: number; elapsedMs: number | null;
+    oracleMode?: OracleMode;
+    expectedSources: Record<RowExpectedSource, number>;
+    specFirstSkippedReason?: string | null;
+}
+
+function emptyExpectedSources(): Record<RowExpectedSource, number> {
+    return { 'spec-reference': 0, 'docstring-example': 0, 'pairwise': 0, 'observed': 0 };
 }
 
 /** Event timestamps when they differ; otherwise an estimate from the target budget each tool call saw
@@ -76,10 +84,22 @@ function caseTableFacts(directory: string, file: string, target: string, link: s
             target, row: row.id, kind: row.downgradeReason ? '降級' : row.oracleStatus === 'prediction-unstable' ? '規格預測不一致' : 'needs-review',
             text: `${code(callText(target, row))}：${row.downgradeReason ? DOWNGRADE_TEXT[row.downgradeReason] ?? row.downgradeReason
                 : row.oracleStatus === 'prediction-unstable' ? '幾次規格預測的答案不一致，先採用實際結果' : '規格依據無法核對，先採用實際結果'}` })),
+        ...rows.filter(row => row.status === 'capture-failed' && row.reason === 'capture-timeout').map(row => ({
+            target, row: row.id, kind: '執行逾時',
+            text: `${code(callText(target, row))}：這個輸入在時限內跑不完（已排除於正式測試）` })),
         ...(Array.isArray(readJson(path.join(directory, 'review.json'))?.flags) ? readJson(path.join(directory, 'review.json')).flags : [])
             .map((flag: any) => ({ target, row: typeof flag?.id === 'string' ? flag.id : undefined, kind: '審查員意見',
                 text: `${String(flag?.reason ?? '').trim()}（審查員意見，未經規格裁判確認，不計入 bug 數）` }))
     ];
+    const expectedSources = emptyExpectedSources();
+    for (const row of rows) {
+        const src = row.expectedSource ?? deriveExpectedSource(row);
+        if (src) { expectedSources[src] += 1; }
+    }
+    const specFirstInfo = result.specFirst ?? readJson(path.join(directory, 'spec_first.json'));
+    const specFirstSkippedReason = specFirstInfo && specFirstInfo.applied === false && typeof specFirstInfo.skippedReason === 'string'
+        ? specFirstInfo.skippedReason : null;
+    const oracleMode: OracleMode | undefined = result.oracleMode === 'teacher' || result.oracleMode === 'hybrid' ? result.oracleMode : undefined;
     const terminal = String(result.terminal ?? 'failed');
     return { file, target, link, method: 'v2', delivered: terminal === 'usable' || terminal === 'quality-passed', terminal,
         reasonCode: typeof result.reasonCode === 'string' ? result.reasonCode : null,
@@ -89,7 +109,8 @@ function caseTableFacts(directory: string, file: string, target: string, link: s
         mutationNotApplicable: result.mutation?.reasonCode === 'no-scorable-mutants',
         bugs: bugsOf(target, rows, Array.isArray(findings) ? findings : []), review,
         requests: Number.isSafeInteger(result.modelRequests) ? result.modelRequests : null,
-        modelMs: timing.modelMs, toolMs: timing.toolMs, elapsedMs: elapsedOf(events, directory) };
+        modelMs: timing.modelMs, toolMs: timing.toolMs, elapsedMs: elapsedOf(events, directory),
+        ...(oracleMode ? { oracleMode } : {}), expectedSources, specFirstSkippedReason };
 }
 
 function legacyFacts(directory: string, file: string, target: string, link: string | null, terminalStatus: string): TargetFacts {
@@ -99,7 +120,8 @@ function legacyFacts(directory: string, file: string, target: string, link: stri
     const timing = readTiming(runDirectory, events);
     if (!knowledge) {
         return { file, target, link, method: 'missing', delivered: false, terminal: terminalStatus, reasonCode: terminalStatus, tests: null, coverage: null,
-            mutation: null, mutationNotApplicable: false, bugs: [], review: [], requests: null, modelMs: 0, toolMs: 0, elapsedMs: null };
+            mutation: null, mutationNotApplicable: false, bugs: [], review: [], requests: null, modelMs: 0, toolMs: 0, elapsedMs: null,
+            expectedSources: emptyExpectedSources() };
     }
     const tier = classifyOutcomeTier(knowledge);
     const assessment = knowledge.coverage?.assessment;
@@ -111,7 +133,8 @@ function legacyFacts(directory: string, file: string, target: string, link: stri
         tests: null, coverage, mutation: typeof knowledge.mutationScore === 'number' ? knowledge.mutationScore : null,
         mutationNotApplicable: knowledge.terminalStatus === 'no-mutation-candidates', bugs: [], review: [],
         requests: events.filter(event => event?.stage === 'model-request' && event.status === 'requested').length,
-        modelMs: timing.modelMs, toolMs: timing.toolMs, elapsedMs: elapsedOf(events, runDirectory) };
+        modelMs: timing.modelMs, toolMs: timing.toolMs, elapsedMs: elapsedOf(events, runDirectory),
+        expectedSources: emptyExpectedSources() };
 }
 
 /** batch_summary.md row for a v2 target, read from v2_result.json (the v1 summary has no v2 evidence and showed N/A). */
@@ -161,11 +184,42 @@ export function renderReadableBatchReport(batchDirectory: string, knownSecrets: 
         failures.set(key, [...(failures.get(key) ?? []), item]);
     }
     const name = (item: TargetFacts) => `${code(path.posix.basename(item.file.replace(/\\/g, '/')))} :: ${code(item.target)}`;
+    const modes = [...new Set(facts.map(item => item.oracleMode).filter((m): m is OracleMode => Boolean(m)))];
+    const modeLine = modes.length === 1
+        ? `- 流程：${oracleModeLabel(modes[0])}。`
+        : modes.length > 1
+            ? `- 流程：${modes.map(m => `${oracleModeLabel(m)} ${facts.filter(item => item.oracleMode === m).length} 題`).join('；')}。`
+            : null;
+    const totalSources = emptyExpectedSources();
+    for (const item of facts) {
+        for (const key of Object.keys(totalSources) as RowExpectedSource[]) {
+            totalSources[key] += item.expectedSources[key];
+        }
+    }
+    const totalSourceRows = Object.values(totalSources).reduce((a, b) => a + b, 0);
+    const sourceLine = totalSourceRows > 0
+        ? `- 預期值來源：${(['spec-reference', 'docstring-example', 'pairwise', 'observed'] as const)
+            .map(key => `${EXPECTED_SOURCE_LABELS[key]} ${totalSources[key]} 列`).join('、')}。`
+        : null;
+    const skippedReasons = new Map<string, number>();
+    for (const item of facts) {
+        if (item.specFirstSkippedReason) {
+            skippedReasons.set(item.specFirstSkippedReason, (skippedReasons.get(item.specFirstSkippedReason) ?? 0) + 1);
+        }
+    }
+    const skippedTotal = [...skippedReasons.values()].reduce((a, b) => a + b, 0);
+    const skippedLine = skippedTotal > 0
+        ? `- 規格先行不適用：${skippedTotal} 個函式（${[...skippedReasons.entries()]
+            .map(([reason, count]) => `${SPEC_FIRST_SKIP_LABELS[reason] ?? reason} ${count} 題`).join('、')}）。`
+        : null;
     return [
         '# 批次報告', '',
         '## 總結', '',
+        ...(modeLine ? [modeLine] : []),
         `- 函式數：${facts.length}；交出可用測試：${facts.filter(item => item.delivered).length}。`,
         `- 可能的 bug：${bugFunctions.length} 個函式、共 ${bugRows} 列（規格不符）；待確認：${pending.length} 項（審查員意見不計入 bug 數）。`,
+        ...(sourceLine ? [sourceLine] : []),
+        ...(skippedLine ? [skippedLine] : []),
         `- 平均突變分數：${percent(allAverage) ?? '—'}（所有函式平均，失敗算 0；沒有可計分突變體而排除 ${facts.length - scoredPool.length} 題）；`
             + `只算有分數的函式：${percent(average(scored.map(item => item.mutation!))) ?? '—'}（${scored.length} 題）。`,
         `- 平均覆蓋率：${percent(average(coverages)) ?? '—'}（有量到的 ${coverages.length} 題）。`,

@@ -1,5 +1,6 @@
 import { createResultLayout, roundDirectory, preserveCandidate } from './pipeline/resultLayout';
 import { readPipelineVersion, readQualityAnalystSetting, readSpecOracleSetting, runCaseTablePipeline } from './pipeline/caseTable/runCaseTablePipeline';
+import { readOracleMode } from './pipeline/caseTable/caseTableSettings';
 import { loadTargetProbeFixtures, ProbeFixtureIdentity } from './pipeline/probeInputFixtures';
 import { traceTimingPreferences } from './pipeline/traceStartupBudget';
 import { generatedLoadRepairFeedback, readGeneratedRunnerDiagnostics, readNativeTimeoutFeedback } from './pipeline/generatedRunnerDiagnostics';
@@ -1945,11 +1946,24 @@ async function executeSingleFileAnalysis(params: AnalysisParams, log: (text: str
             extendedVariants: config.get<string>('extendedVariants', 'auto') === 'off' ? 'off' : 'auto',
             callChecks: config.get<string>('callChecks', 'auto') === 'off' ? 'off' : 'auto',
             staticChecks: config.get<string>('staticChecks', 'auto') === 'off' ? 'off' : 'auto',
-            bugPatterns: config.get<string>('bugPatterns', 'auto') === 'off' ? 'off' : 'auto',
+            oracleMode: readOracleMode(config.get<string>('oracleMode', 'teacher')),
+            bugPatterns: (() => {
+                const inspected = config.inspect<string>('bugPatterns');
+                const v = inspected?.workspaceFolderValue ?? inspected?.workspaceValue ?? inspected?.globalValue;
+                return v === 'auto' || v === 'off' ? v : undefined;
+            })(),
             oracleRouting: config.get<string>('oracleRouting', 'suspicious-first') === 'all-rows' ? 'all-rows' : 'suspicious-first',
             pairwiseBudget: config.get<number>('pairwiseBudget', 32),
-            nonSuspiciousScan: config.get<'auto' | 'off'>('nonSuspiciousScan', 'auto'),
-            specFirst: config.get<'auto' | 'off'>('specFirst', 'off'),
+            nonSuspiciousScan: (() => {
+                const inspected = config.inspect<string>('nonSuspiciousScan');
+                const v = inspected?.workspaceFolderValue ?? inspected?.workspaceValue ?? inspected?.globalValue;
+                return v === 'auto' || v === 'off' ? v : undefined;
+            })(),
+            specFirst: (() => {
+                const inspected = config.inspect<string>('specFirst');
+                const v = inspected?.workspaceFolderValue ?? inspected?.workspaceValue ?? inspected?.globalValue;
+                return v === 'auto' || v === 'off' ? v : undefined;
+            })(),
             specFirstSamples: config.get<number>('specFirstSamples', 3),
             commentSpec: config.get<string>('commentSpec', 'auto') === 'off' ? 'off' : 'auto',
             mutation: { engine: params.mutationEngine, workers: params.mutationWorkers, stageSeconds: normalizeExecutionSettings(params).mutpyTimeout },

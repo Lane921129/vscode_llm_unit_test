@@ -150,6 +150,30 @@ def other():
                          'class Box(Base,\n          metaclass=Meta):\n    def __init__(self, size):\n        self.size = size')
         self.assertIsNone(collect_facts(source, 'top')['classContext'])
 
+    def test_recursive_self_call_is_not_a_dependency(self):
+        source = '''
+def gcd(a: int, b: int) -> int:
+    """Return greatest common divisor of a and b."""
+    if b == 0:
+        return a
+    return gcd(b, a % b)
+
+def helper(x):
+    return x + 1
+
+def calls_other(x):
+    """Calls external helper."""
+    return helper(x)
+
+class Calc:
+    @staticmethod
+    def fact(n: int) -> int:
+        return 1 if n <= 1 else n * Calc.fact(n - 1)
+'''
+        self.assertEqual(collect_facts(source, 'gcd')['dependencies'], [])
+        self.assertEqual([d['name'] for d in collect_facts(source, 'calls_other')['dependencies']], ['helper'])
+        self.assertEqual(collect_facts(source, 'Calc.fact')['dependencies'], [])
+
     def test_errors_and_cli(self):
         with self.assertRaises(FactsError):
             collect_facts(SOURCE, 'missing')

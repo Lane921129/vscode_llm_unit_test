@@ -58,6 +58,28 @@ class TestModelRequestAverage(unittest.TestCase):
                 (folder / 'v2_result.json').write_text(json.dumps(data), encoding='utf-8')
             self.assertEqual(model_request_average(root), (4.0, 3))
 
+    def test_timeout_signal_recorded_without_counting_in_row_detection(self):
+        from python_scripts.eval_seeded_bugs import evaluate_row_level_detection
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / 'sample.py'
+            source.write_text('def sample(x):\n    return x\n', encoding='utf-8')
+            rows = [
+                {'id': 'C1', 'status': 'test-passed', 'call': {'args': '(1,)', 'kwargs': '{}'}, 'mocks': [],
+                 'actual': {'kind': 'return', 'value': '1'}, 'oracleStatus': 'spec-matched'},
+                {'id': 'C2', 'status': 'capture-failed', 'reason': 'capture-timeout', 'timeoutMs': 1000, 'elapsedMs': 1005,
+                 'call': {'args': '(0,)', 'kwargs': '{}'}, 'mocks': []}
+            ]
+            (root / 'case_table.json').write_text(json.dumps({'rows': rows}), encoding='utf-8')
+            clean_ok = SimpleNamespace(stdout=json.dumps({'status': 'captured', 'actual': {'kind': 'return', 'value': '0'}}))
+            with patch('python_scripts.eval_seeded_bugs._clean_dependencies', return_value=[]), \
+                 patch('python_scripts.eval_seeded_bugs.subprocess.run', return_value=clean_ok):
+                result = evaluate_row_level_detection(root, source, 'sample', sys.executable)
+            self.assertTrue(result['timeoutSignal'])
+            self.assertFalse(result['detectedMismatch'])
+            self.assertFalse(result['detectedNeedsReview'])
+            self.assertEqual(result['caughtRows'], [])
+
     def test_no_record_is_unknown_not_zero(self):
         from python_scripts.eval_seeded_bugs import model_request_average
         self.assertEqual(model_request_average(None), (None, 0))

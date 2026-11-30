@@ -1,0 +1,87 @@
+{
+  "scenario": "row-timeout",
+  "terminal": "usable",
+  "reasonCode": "usable",
+  "modelRequests": 1,
+  "rows": [
+    {
+      "id": "C1",
+      "call": {
+        "args": "(4,)",
+        "kwargs": "{}"
+      },
+      "status": "test-passed",
+      "reason": null,
+      "timeoutMs": null,
+      "actual": {
+        "kind": "return",
+        "value": "8"
+      },
+      "expected": {
+        "kind": "return",
+        "value": "8",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "expectedSource": "observed",
+      "oracleStatus": "observed-unconfirmed",
+      "testMethod": "test_c1"
+    },
+    {
+      "id": "C2",
+      "call": {
+        "args": "(999,)",
+        "kwargs": "{}"
+      },
+      "status": "capture-failed",
+      "reason": "capture-timeout",
+      "timeoutMs": 1200,
+      "actual": null,
+      "expected": null,
+      "expectedSource": null,
+      "oracleStatus": null,
+      "testMethod": null
+    },
+    {
+      "id": "C3",
+      "call": {
+        "args": "(-1,)",
+        "kwargs": "{}"
+      },
+      "status": "test-passed",
+      "reason": null,
+      "timeoutMs": null,
+      "actual": {
+        "kind": "raise",
+        "value": "ValueError"
+      },
+      "expected": {
+        "kind": "raise",
+        "value": "ValueError",
+        "source": "observed",
+        "confirmedBySpec": false
+      },
+      "expectedSource": "observed",
+      "oracleStatus": "observed-unconfirmed",
+      "testMethod": "test_c3"
+    }
+  ],
+  "timeoutQueueItems": [
+    {
+      "type": "timeout",
+      "rowId": "C2",
+      "callDisplay": "(999,) {}",
+      "reason": "這個輸入在時限內跑不完",
+      "timeoutMs": 1200
+    }
+  ],
+  "testFile": "import unittest\nfrom unittest import mock\nimport row_timeout_fixture as target_module\n\n\nclass TestCaseTable(unittest.TestCase):\n    def test_c1(self):\n        \"\"\"C1 normal: 正常正數\"\"\"\n        result = target_module.bounded_step(*(4,), **{})\n        self.assertEqual(result, 8)\n\n    def test_c3(self):\n        \"\"\"C3 error: 負數拋出 ValueError\"\"\"\n        with self.assertRaises(ValueError):\n            target_module.bounded_step(*(-1,), **{})\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+  "mutation": {
+    "engine": "builtin",
+    "selected": 34,
+    "executed": 34,
+    "killed": 17,
+    "survived": 13,
+    "score": 61.76470588235294
+  }
+}

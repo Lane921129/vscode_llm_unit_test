@@ -23,6 +23,8 @@ export const SPEC_MISMATCH_SOURCES = ['spec-oracle', 'docstring-example', 'relat
 export type SpecMismatchSource = typeof SPEC_MISMATCH_SOURCES[number];
 export const EXPECTED_SOURCES = ['spec', 'observed'] as const;
 export type ExpectedSource = typeof EXPECTED_SOURCES[number];
+export const ROW_EXPECTED_SOURCES = ['spec-reference', 'docstring-example', 'observed', 'pairwise'] as const;
+export type RowExpectedSource = typeof ROW_EXPECTED_SOURCES[number];
 export const OUTCOME_KINDS = ['return', 'raise'] as const;
 export type OutcomeKind = typeof OUTCOME_KINDS[number];
 export type MockBehavior = OutcomeKind;
@@ -99,6 +101,11 @@ export interface CaseRow {
     expected?: CaseExpected;
     oracleStatus?: OracleStatus;
     oracleSource?: SpecMismatchSource;
+    /** PR #34: explicit provenance of the row's expected outcome. */
+    expectedSource?: RowExpectedSource;
+    /** PR #34: per-row capture timeout diagnostics when reason === 'capture-timeout'. */
+    timeoutMs?: number;
+    elapsedMs?: number;
     downgradeReason?: 'dependency-failure' | 'representation-only';
     specFirst?: ReferenceRowEvidence;
     commentBased?: boolean;
@@ -120,6 +127,25 @@ export interface CaseTableFile {
 
 export function isCaseCategory(value: unknown): value is CaseCategory {
     return typeof value === 'string' && (CASE_CATEGORIES as readonly string[]).includes(value);
+}
+
+/** Derive the PR #34 expected-value source from a row's oracle/spec-first metadata. */
+export function deriveExpectedSource(
+    row: Pick<CaseRow, 'origin' | 'status' | 'oracleStatus' | 'oracleSource' | 'specFirst' | 'expectedSource' | 'expected'>
+): RowExpectedSource | undefined {
+    if (row.expectedSource) { return row.expectedSource; }
+    if (row.status === 'invalid' || row.status === 'capture-failed') { return undefined; }
+    if (row.origin === 'docstring-example' || row.oracleSource === 'docstring-example') { return 'docstring-example'; }
+    if (row.oracleSource === 'spec-first' || row.specFirst?.status === 'spec-matched'
+        || (row.specFirst?.status === 'escalate' && row.oracleStatus === 'spec-mismatch')) {
+        return 'spec-reference';
+    }
+    if (row.oracleSource === 'pattern-fix' || row.oracleSource === 'relation-pairwise'
+        || row.oracleSource === 'prediction-pairwise' || row.oracleSource === 'mutant-pairwise') {
+        return 'pairwise';
+    }
+    if (row.expected || row.oracleStatus) { return 'observed'; }
+    return undefined;
 }
 
 export function needsSetup(call: CaseCall): call is { needsSetup: string } {
